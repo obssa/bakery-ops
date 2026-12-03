@@ -68,8 +68,7 @@ export function labelTable(table: HTMLTableElement, stacked: boolean): void {
       role(row, "row");
       let column = 0;
       let titled = false;
-      const cells = Array.from(row.cells);
-      for (const cell of cells) {
+      for (const cell of Array.from(row.cells)) {
         const isHead = group === table.tHead;
         if (isHead) {
           role(cell, "columnheader");
@@ -79,7 +78,8 @@ export function labelTable(table: HTMLTableElement, stacked: boolean): void {
         let kind: CellKind = "value";
         if (cell.colSpan >= Math.max(2, names.length)) kind = "empty";
         else if (!titled && (cell.tagName === "TH" || column === 0)) kind = "title";
-        else if (onlyControls(cell) && (cell === cells[cells.length - 1] || names[column] === "")) kind = "actions";
+        // a cell of buttons under a column with no drawn name is the row's actions; under a named column (a roster's day) it keeps its label
+        else if (onlyControls(cell) && (names[column] ?? "") === "") kind = "actions";
         if (kind === "title") titled = true;
         cell.setAttribute("data-cell", kind);
         const label = kind === "value" ? (names[column] ?? "") : "";
