@@ -29,7 +29,7 @@ import {
 import { useErrorText } from "@/lib/errors";
 import { keepsKey } from "@/lib/paySheet";
 import { useDateFormat } from "@/lib/useDates";
-import { ACTIONS_CELL, CARD, FORM_GRID, TableCard } from "../admin/kit";
+import { ACTIONS_CELL, CARD, FORM_GRID, ResponsiveTableBox, TableCard } from "../admin/kit";
 import { Alert, Button, Chip, Field, IconButton, PageHeader, Panel, Status, TextInput } from "../ui";
 import { QueryBox } from "../inventory/shared";
 import { addisStamp, PaymentsNav, useChannelName } from "./shared";
@@ -279,7 +279,7 @@ function ChannelTable({ rows, onEdit }: { rows: PaymentChannel[]; onEdit: (row: 
           </summary>
           <div className="border-t border-neutral-200">
             <p className="px-5 py-3 text-[13px] text-neutral-600">{t("channels.removed_intro")}</p>
-            <div className="relative overflow-x-auto">
+            <ResponsiveTableBox caption={t("channels.removed_list")}>
               <table className="w-full min-w-[720px] border-collapse text-left text-[15px] text-neutral-900 [&_tbody_td]:h-12 [&_tbody_td]:px-3 [&_tbody_th]:px-3 [&_tbody_tr]:border-t [&_tbody_tr]:border-neutral-200 [&_thead_th]:h-11 [&_thead_th]:px-3 [&_thead_th]:text-[13px] [&_thead_th]:font-semibold [&_thead_th]:uppercase [&_thead_th]:tracking-[0.08em] [&_thead_th]:text-neutral-600 [&_tr>*:first-child]:pl-5 [&_tr>*:last-child]:pr-5">
                 <caption className="sr-only">{t("channels.removed_list")}</caption>
                 <thead>
@@ -315,7 +315,7 @@ function ChannelTable({ rows, onEdit }: { rows: PaymentChannel[]; onEdit: (row: 
                   })}
                 </tbody>
               </table>
-            </div>
+            </ResponsiveTableBox>
           </div>
         </details>
       ) : null}

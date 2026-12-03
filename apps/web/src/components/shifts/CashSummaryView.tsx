@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CashBlock, Count, Locale } from "@/lib/api/types";
 import { signedMoney, tallyKeys, toBank } from "@/lib/cash";
 import { compareDecimal, multiplyDecimal } from "@/lib/decimal";
+import { ResponsiveTableBox } from "../admin/kit";
 import { reasonName } from "./CountLines";
 import { openingFloatOf, varianceTone } from "./CashDeclaration";
 
@@ -25,7 +26,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
 
   return (
     <div className="space-y-5">
-      <div className="relative overflow-x-auto">
+      <ResponsiveTableBox caption={t("cash_side_caption")}>
         <table className="w-full min-w-[36rem] border-collapse text-left">
           <caption className="sr-only">{t("cash_side_caption")}</caption>
           <thead>
@@ -99,7 +100,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
             ) : null}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTableBox>
 
       <section aria-label={t("cash_denominations")} className="space-y-2">
         <h3 className="text-base font-semibold text-neutral-900">{t("cash_denominations")}</h3>
@@ -119,7 +120,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
       {closing && cash.channels.length > 0 ? (
         <section aria-label={t("cash_channels_title")} className="space-y-2">
           <h3 className="text-base font-semibold text-neutral-900">{t("cash_channels_title")}</h3>
-          <div className="relative overflow-x-auto">
+          <ResponsiveTableBox caption={t("cash_channels_title")}>
             <table className="w-full min-w-[36rem] border-collapse text-left">
               <caption className="sr-only">{t("cash_channels_title")}</caption>
               <thead>
@@ -155,7 +156,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
                 ))}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableBox>
         </section>
       ) : null}
 

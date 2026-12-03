@@ -122,9 +122,13 @@ function Vertical({
         })}
       </div>
       {ticks === "all" && points.length > 0 ? (
-        <div aria-hidden="true" className="mt-2 grid text-center text-xs tabular-nums text-neutral-600" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
-          {points.map((point) => (
-            <span key={point.key} className="min-w-0">
+        // a narrow chart (a phone) keeps one label in two, then one in four, so they never run into each other (ADR 0033)
+        <div aria-hidden="true" className="@container/ticks mt-2 grid text-center text-xs tabular-nums text-neutral-600" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
+          {points.map((point, index) => (
+            <span
+              key={point.key}
+              className={`min-w-0 ${points.length > 8 && index % 2 === 1 ? "@max-[40rem]/ticks:invisible" : ""} ${points.length > 8 && index % 4 !== 0 ? "@max-[26rem]/ticks:invisible" : ""}`}
+            >
               {/* a tick of two lines (an hour with its part of the day, lib/clock.ts hourTick): the second smaller */}
               {tick(point)
                 .split("\n")

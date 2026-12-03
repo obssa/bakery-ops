@@ -1108,6 +1108,8 @@
     "am": "አማርኛ"
   },
   "common": {
+    "show_filters": "Show filters",
+    "hide_filters": "Hide filters",
     "language": "Language",
     "english": "English",
     "amharic": "Amharic",

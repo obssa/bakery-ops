@@ -13,7 +13,7 @@ import { createReconciliationFeed } from "@/lib/live/payments";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { businessToday } from "@/lib/orderNo";
 import { can, useSession } from "@/lib/session";
-import { Notice, TableCard, Toolbar, ToolbarField, ToolbarSelect } from "../admin/kit";
+import { Notice, PhoneFilters, TableCard, Toolbar, ToolbarField, ToolbarSelect } from "../admin/kit";
 import { Alert, Button, PageHeader, Skeleton, Stat } from "../ui";
 import { focusRing } from "../styles";
 import { PaymentsNav, useChannelName } from "./shared";
@@ -147,29 +147,31 @@ function RangeForm({ range, onApply }: { range: Range; onApply: (range: Range) =
   }
 
   return (
-    <form role="search" aria-label={t("reconciliation.filters")} onSubmit={onSubmit} noValidate>
-      <Toolbar className="items-start">
-        <ToolbarField
-          label={t("reconciliation.from")}
-          type="date"
-          value={draft.from}
-          error={issue ? t(`reconciliation.issue_${issue}`) : undefined}
-          onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-        />
-        <ToolbarField label={t("reconciliation.to")} type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} />
-        <ToolbarSelect label={t("reconciliation.channel")} value={draft.channelId} onChange={(event) => setDraft({ ...draft, channelId: event.target.value })}>
-          <option value="">{t("reconciliation.all_channels")}</option>
-          {channels.map((channel) => (
-            <option key={channel.id} value={String(channel.id)}>
-              {channel.deleted_at ? t("list.channel_removed", { name: channelName(channel) }) : channelName(channel)}
-            </option>
-          ))}
-        </ToolbarSelect>
-        <Button type="submit" size="md">
-          {t("reconciliation.apply")}
-        </Button>
-      </Toolbar>
-    </form>
+    <PhoneFilters>
+      <form role="search" aria-label={t("reconciliation.filters")} onSubmit={onSubmit} noValidate>
+        <Toolbar className="items-start">
+          <ToolbarField
+            label={t("reconciliation.from")}
+            type="date"
+            value={draft.from}
+            error={issue ? t(`reconciliation.issue_${issue}`) : undefined}
+            onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+          />
+          <ToolbarField label={t("reconciliation.to")} type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} />
+          <ToolbarSelect label={t("reconciliation.channel")} value={draft.channelId} onChange={(event) => setDraft({ ...draft, channelId: event.target.value })}>
+            <option value="">{t("reconciliation.all_channels")}</option>
+            {channels.map((channel) => (
+              <option key={channel.id} value={String(channel.id)}>
+                {channel.deleted_at ? t("list.channel_removed", { name: channelName(channel) }) : channelName(channel)}
+              </option>
+            ))}
+          </ToolbarSelect>
+          <Button type="submit" size="md">
+            {t("reconciliation.apply")}
+          </Button>
+        </Toolbar>
+      </form>
+    </PhoneFilters>
   );
 }
 

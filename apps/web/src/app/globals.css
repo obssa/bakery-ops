@@ -263,6 +263,116 @@ body:has(.kitchen-night) {
   background-color: var(--color-night-ground);
 }
 
+/* The admin tables' two shapes (lib/responsiveTable.ts, ADR 0033), chosen from the room the table's box has. Unlayered, so these win over
+   the table's utility classes (its heights, its minimum width) where they say something.
+
+   A table that scrolls sideways in its box keeps its first column in place, on the card's white, with a hairline shadow while rows
+   scroll under it. */
+.rtable[data-scrolls] :is(thead, tbody, tfoot) > tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--color-white);
+  box-shadow: inset -1px 0 0 var(--color-neutral-200);
+}
+.rtable[data-scrolls] tbody > tr:hover > :first-child {
+  background-color: var(--color-neutral-50);
+}
+.rtable[data-scrolls] tfoot > tr > :first-child {
+  background-color: var(--color-neutral-50);
+}
+
+/* Cards: each row a card in a grid (one column on a phone, two or three where the box allows), its first cell the title, every other
+   cell a line with its column's name (data-label, from the header), a cell of buttons the last line. The header is kept for readers. */
+.rtable[data-stacked] {
+  overflow: visible;
+}
+.rtable[data-stacked] > table {
+  min-width: 0;
+  display: block;
+}
+.rtable[data-stacked] > table > thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.rtable[data-stacked] > table > tfoot {
+  padding-top: 0;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 14px;
+  padding: 0.75rem 0.875rem;
+  background-color: var(--color-white);
+}
+.rtable[data-stacked] > table > tfoot > tr {
+  background-color: var(--color-neutral-50);
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > :is(td, th) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: auto;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-label]::before {
+  content: attr(data-label);
+  flex: 0 0 auto;
+  max-width: 50%;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutral-600);
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="title"] {
+  justify-content: flex-start;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="actions"] {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-neutral-100);
+}
+.rtable[data-stacked] > table > tbody > tr:has(> [data-cell="empty"]) {
+  border-style: dashed;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="empty"] {
+  justify-content: flex-start;
+  text-align: start;
+}
+/* a table inside a card (a purchase's lines): its cards sit on the card's own padding, without a second frame around them */
+.rtable-inner[data-stacked] {
+  border: 0;
+}
+.rtable-inner[data-stacked] > table > :is(tbody, tfoot) {
+  padding: 0;
+}
+
 /* Ethiopic glyphs are taller than Latin ones: a little more line height keeps Amharic text from feeling cramped. */
 :lang(am) {
   line-height: 1.65;

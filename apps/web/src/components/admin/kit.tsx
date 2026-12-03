@@ -1,11 +1,13 @@
 "use client";
 
-import { CircleAlert, Info, Search, X } from "lucide-react";
+import { CircleAlert, Info, Search, SlidersHorizontal, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { Link } from "@/i18n/navigation";
 import { useCategories, useItems } from "@/lib/api/hooks";
 import type { ProductImageView } from "@/lib/api/types";
 import { useProductImages } from "@/lib/productImages";
+import { useResponsiveTable } from "@/lib/responsiveTable";
 import { focusRing } from "../styles";
 import { ProductImage, Table } from "../ui";
 
@@ -106,6 +108,34 @@ export function SectionTabs({ label, tabs }: { label: string; tabs: readonly Sec
 /** The row of a list's filters and actions, under the title row; it wraps on a narrow window. */
 export function Toolbar({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`flex flex-wrap items-center gap-2.5 ${className}`}>{children}</div>;
+}
+
+/**
+ * A list's filters on a phone (ADR 0033): behind one "Show filters" button, so the list starts at the top of the screen instead of under
+ * six rows of fields; open, the filters are where they always are, in the page's flow. From 600 px they are always shown and the button
+ * is not drawn. The filters stay mounted either way, so what was typed in them is kept.
+ */
+export function PhoneFilters({ children }: { children: ReactNode }) {
+  const t = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="space-y-2.5">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((now) => !now)}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-[15px] font-semibold text-neutral-900 hover:bg-neutral-100 tab:hidden ${focusRing}`}
+      >
+        <SlidersHorizontal className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+        {open ? t("hide_filters") : t("show_filters")}
+      </button>
+      <div id={id} className={open ? "" : "hidden tab:block"}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export interface Segment<T extends string> {
@@ -325,25 +355,22 @@ export function TableCard({
   children: ReactNode;
 }) {
   const id = useId();
-  // a table wider than the window scrolls sideways in its box: the box then takes the keyboard focus (named by the caption), so the
-  // arrow keys reach the columns past the edge even when no row holds a button or a link (axe scrollable-region-focusable; phase-6/
-  // stock-requests met it on an empty list at 390 px). A box that fits takes no tab stop.
+  // the table's shape from its box's room (lib/responsiveTable.ts, ADR 0033): cards when the box is clearly too narrow, else the table,
+  // whose box scrolls sideways for the rest with its first column held. A box that scrolls takes the keyboard focus (named by the caption),
+  // so the arrow keys reach the columns past the edge even when no row holds a button or a link (axe scrollable-region-focusable;
+  // phase-6/stock-requests met it on an empty list at 390 px). A box that fits takes no tab stop.
   const scroller = useRef<HTMLDivElement>(null);
-  const [scrolls, setScrolls] = useState(false);
-  useEffect(() => {
-    const box = scroller.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const measure = () => setScrolls(box.scrollWidth > box.clientWidth + 1);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
-    if (box.firstElementChild) observer.observe(box.firstElementChild);
-    return () => observer.disconnect();
-  }, []);
+  const { stacked, scrolls } = useResponsiveTable(scroller);
   // relative: a header's visually hidden label (sr-only, absolutely placed) stays inside the scroll box; without it, it is placed by the
   // page and pushes a narrow window into a sideways scroll (Templates at 390 px: 757 px wide)
   const table = (
-    <div ref={scroller} className={`relative overflow-x-auto ${scrolls ? "rounded-[inherit] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-600/35" : ""}`} {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": caption } : {})}>
+    <div
+      ref={scroller}
+      data-stacked={stacked ? "" : undefined}
+      data-scrolls={scrolls ? "" : undefined}
+      className={`rtable relative overflow-x-auto ${scrolls ? "rounded-[inherit] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-600/35" : ""}`}
+      {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": caption } : {})}
+    >
       <Table className={`${minWidth} ${compact ? `${COMPACT} [&_tr>*:first-child]:pl-5 [&_tr>*:last-child]:pr-5 ${ROWS}` : `${EDGES} ${ONE_LINE_HEAD}`}`}>
         <caption className="sr-only">{caption}</caption>
         {children}
@@ -382,11 +409,33 @@ export function TableCard({
  */
 export function InnerTable({ caption, minWidth = "min-w-[560px]", children }: { caption: string; minWidth?: string; children: ReactNode }) {
   return (
-    <div className="relative overflow-x-auto rounded-xl border border-neutral-200">
+    <ResponsiveTableBox caption={caption} inner className="rounded-xl border border-neutral-200">
       <Table className={`${minWidth} ${ROWS} [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4`}>
         <caption className="sr-only">{caption}</caption>
         {children}
       </Table>
+    </ResponsiveTableBox>
+  );
+}
+
+/**
+ * The box of a table drawn by hand (the catalog's lists, a payment method's history, a shift's cash summary): the kit's two shapes for it
+ * (lib/responsiveTable.ts, ADR 0033), cards when its box is clearly too narrow, else the table scrolling sideways with its first column
+ * held. `children` is one <table> with a minimum width; `className` draws the box (its card, its border). `inner`: a table inside a card,
+ * whose cards sit on the card's own padding.
+ */
+export function ResponsiveTableBox({ caption, inner = false, className = "", children }: { caption: string; inner?: boolean; className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const { stacked, scrolls } = useResponsiveTable(box);
+  return (
+    <div
+      ref={box}
+      data-stacked={stacked ? "" : undefined}
+      data-scrolls={scrolls ? "" : undefined}
+      className={`rtable relative overflow-x-auto ${inner ? "rtable-inner" : ""} ${scrolls ? "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-600/35" : ""} ${className}`}
+      {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": caption } : {})}
+    >
+      {children}
     </div>
   );
 }

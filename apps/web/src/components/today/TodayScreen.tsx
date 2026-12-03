@@ -352,7 +352,7 @@ function SalesByHour({ range }: { range: AnalyticsRange }) {
           <div
             role="img"
             aria-label={peak === null || max === null ? t("hourly_label_empty") : t("hourly_label", { hour: hourLabel(peak, dates), amount: amountText(max) })}
-            className="grid h-45 items-end gap-2 border-b border-neutral-200 pb-1"
+            className="grid h-45 items-end gap-1 border-b border-neutral-200 pb-1 tab:gap-2"
             style={columns}
           >
             {shown.map((hour) => {
@@ -367,12 +367,13 @@ function SalesByHour({ range }: { range: AnalyticsRange }) {
               );
             })}
           </div>
-          <div aria-hidden="true" className="mt-2 grid gap-2 text-center text-xs tabular-nums text-neutral-600" style={columns}>
+          {/* on a narrow card (a phone) one hour in two is named, so the numbers never run into each other (ADR 0033) */}
+          <div aria-hidden="true" className="@container/hours mt-2 grid gap-1 text-center text-xs tabular-nums text-neutral-600 tab:gap-2" style={columns}>
             {shown.map((hour, index) => {
               // the Ethiopian hour, and under it the part of the day where a part starts (lib/clock.ts hourTick)
               const [number, part] = hourTick(hour, dates.locale, index === 0 ? undefined : shown[index - 1]).split("\n");
               return (
-                <span key={hour} className="min-w-0">
+                <span key={hour} className={`min-w-0 ${shown.length > 8 && index % 2 === 1 ? "@max-[34rem]/hours:invisible" : ""}`}>
                   <span className="block">{number}</span>
                   {part ? <span className="block truncate text-[11px] leading-tight">{part}</span> : null}
                 </span>

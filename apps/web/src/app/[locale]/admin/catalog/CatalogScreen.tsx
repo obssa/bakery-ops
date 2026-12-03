@@ -4,6 +4,7 @@ import { ChevronRight, Tags, LayoutGrid, List, Plus, Search, X } from "lucide-re
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState, type FormEvent } from "react";
+import { ResponsiveTableBox } from "@/components/admin/kit";
 import { ICON_STROKE } from "@/components/icons";
 import { ProductCard, type ProductCardItem } from "@/components/pad/ProductCard";
 import { focusRing } from "@/components/styles";
@@ -405,7 +406,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
   const locale = useLocale() as Locale;
   const soldFrom = useSoldFrom();
   return (
-    <section className={SECTION}>
+    <ResponsiveTableBox caption={t("items")} className={SECTION}>
       <table className="w-full min-w-[760px] border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{t("items")}</caption>
         <thead>
@@ -478,7 +479,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
           })}
         </tbody>
       </table>
-    </section>
+    </ResponsiveTableBox>
   );
 }
 
@@ -486,7 +487,7 @@ function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: 
   const t = useTranslations("catalog");
   const locale = useLocale() as Locale;
   return (
-    <section className={SECTION}>
+    <ResponsiveTableBox caption={t("items")} className={SECTION}>
       <table className="w-full min-w-[640px] border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{t("items")}</caption>
         <thead>
@@ -533,7 +534,7 @@ function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: 
           })}
         </tbody>
       </table>
-    </section>
+    </ResponsiveTableBox>
   );
 }
 
