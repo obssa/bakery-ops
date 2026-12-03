@@ -263,11 +263,11 @@ export function Switch({
         aria-describedby={hintId}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`inline-flex h-8 w-13 shrink-0 items-center rounded-full p-1 motion-safe:transition-colors motion-safe:duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "bg-positive-600" : "bg-neutral-300"} ${focusRing}`}
+        className={`inline-flex h-8 w-13 shrink-0 items-center rounded-full p-1 pointer-coarse:h-11 pointer-coarse:w-[4.5rem] motion-safe:transition-colors motion-safe:duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "bg-positive-600" : "bg-neutral-300"} ${focusRing}`}
       >
         <span
           aria-hidden="true"
-          className={`size-6 rounded-full bg-white shadow-xs motion-safe:transition-transform motion-safe:duration-150 ${checked ? "translate-x-5" : "translate-x-0"}`}
+          className={`size-6 rounded-full bg-white shadow-xs motion-safe:transition-transform motion-safe:duration-150 pointer-coarse:size-9 ${checked ? "translate-x-5 pointer-coarse:translate-x-7" : "translate-x-0"}`}
         />
       </button>
     </div>

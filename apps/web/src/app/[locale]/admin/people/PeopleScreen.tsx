@@ -166,14 +166,17 @@ function OnCallCell({ user, onSaved }: { user: User; onSaved: (message: string |
 
   return (
     <td className="text-center">
-      <input
-        type="checkbox"
-        className={ROW_CHECK}
-        aria-label={t("on_call_label", { name: user.name })}
-        checked={onCall}
-        disabled={patch.isPending}
-        onChange={(event) => toggle(event.target.checked)}
-      />
+      {/* the box is 20 px; its label is the 44 px a finger needs (ADR 0033) */}
+      <label className="inline-flex size-11 cursor-pointer items-center justify-center">
+        <input
+          type="checkbox"
+          className={ROW_CHECK}
+          aria-label={t("on_call_label", { name: user.name })}
+          checked={onCall}
+          disabled={patch.isPending}
+          onChange={(event) => toggle(event.target.checked)}
+        />
+      </label>
       {patch.isError ? (
         <span role="alert" className="mt-1 block text-[13px] font-medium text-red-700">
           {errorText.message(patch.error)}

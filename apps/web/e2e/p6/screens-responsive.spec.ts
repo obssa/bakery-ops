@@ -144,8 +144,19 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (el.tagName === "A" && style.display === "inline") continue;
       // a checkbox or a radio inside its label: the label is the target
       if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio") && el.closest("label")) continue;
-      const box = el.getBoundingClientRect();
-      if (box.width === 0 || box.height === 0) continue;
+      let box = el.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1) continue;
+      // what a finger can press: a field's label, or the framed box that holds it and nothing else to press (the 44 px toolbar fields, whose
+      // input is the box less its border), or a stretched ::after that covers its card (the till's and the orders' cards: the title is the
+      // button, the whole card its tap area)
+      const after = getComputedStyle(el, "::after");
+      const field = el.tagName === "INPUT" || el.tagName === "SELECT";
+      const frame = field && el.parentElement && el.parentElement.querySelectorAll("button, a[href], select, input, textarea").length === 1 ? el.parentElement : null;
+      const holder = after.content !== "none" && after.position === "absolute" ? (style.position === "static" ? el.offsetParent : el) : field ? (el.closest("label") ?? frame) : null;
+      if (holder) {
+        const outer = holder.getBoundingClientRect();
+        if (outer.width * outer.height > box.width * box.height) box = outer;
+      }
       if (box.height >= 43.5 && box.width >= 43.5) continue;
       const name = (el.getAttribute("aria-label") ?? el.textContent ?? el.getAttribute("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 30);
       out.push(`${el.tagName.toLowerCase()} "${name}" ${Math.round(box.width)}x${Math.round(box.height)}`);

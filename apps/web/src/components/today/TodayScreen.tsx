@@ -41,7 +41,8 @@ import { Alert, Chip, PageHeader, ProductImage, Skeleton, Status, type Tone } fr
 
 const CARD = "rounded-[18px] border border-neutral-200 bg-white p-5";
 const ROW_DIVIDER = "border-b border-neutral-100 last:border-b-0";
-const LINK = `rounded-md text-sm font-semibold text-brand-600 hover:text-brand-700 ${focusRing}`;
+// a card's link: 44 px tall for a finger, its extra height taken back from the card's layout (the negative margin)
+const LINK = `-my-3 inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-brand-600 hover:text-brand-700 ${focusRing}`;
 
 /** An amount as the board writes it: digits grouped, a whole amount without its ".00" ("18,420", "112.30"). */
 function amountText(amount: string): string {

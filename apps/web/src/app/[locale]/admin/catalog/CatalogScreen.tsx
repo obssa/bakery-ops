@@ -469,7 +469,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
                   <Link
                     href={{ pathname: "/admin/catalog", query: { item: item.id } }}
                     aria-label={t("open_item", { name: name.primary })}
-                    className={`inline-flex size-10 items-center justify-center rounded-[10px] text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 ${focusRing}`}
+                    className={`inline-flex size-10 pointer-coarse:size-11 items-center justify-center rounded-[10px] text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 ${focusRing}`}
                   >
                     <ChevronRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
                   </Link>
