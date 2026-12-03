@@ -13,7 +13,7 @@ import { focusRing } from "./styles";
 // The start page's cards (step 6.2b; ADR 0027): one per screen this person can open, each named by the screen and "Open". A person with a
 // single screen is taken straight to it; a signed-out visitor gets the way to sign in (no screen opens without it).
 
-const CARD = `group flex min-h-32 flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 hover:border-brand-200 hover:bg-brand-50/40 motion-safe:transition-colors motion-safe:duration-150 ${focusRing}`;
+const CARD = `group flex min-h-32 flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 hover:border-brand-200 hover:bg-brand-50/40 active:border-brand-300 active:bg-brand-50 tab:min-h-36 tab:p-6 motion-safe:transition-colors motion-safe:duration-150 ${focusRing}`;
 
 function Card({ href, icon: Icon, name, action }: { href: string; icon: ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean | "true" }>; name: string; action: string }) {
   return (
@@ -59,7 +59,7 @@ export function StartScreens() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 tab:gap-4 lg:grid-cols-3">
       {status === "signed-out" ? (
         <Card href="/login" icon={LogIn} name={t("nav.login")} action={t("home.open")} />
       ) : (
