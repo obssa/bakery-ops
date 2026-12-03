@@ -1173,7 +1173,7 @@ will use. The survey found one layout switch at 1024 px, so a tablet held uprigh
   "Review" column's name) is placed absolutely, and a scroll box that is not `relative` let it out to the page's edge. Every sideways
   scroll box is now `relative`, and the sweep names such an escaped element.
 
-Claim restated at `7adc0a9`; the tag stays on `2f6bbd9`.
+Claim restated at `ebd42e0`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
