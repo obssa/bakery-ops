@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { addToCart, cartFrom, cartTotal, emptyCart, newOrderOf, orderLinesOf, restoresInto, useCarts, type Cart as CartState } from "@/lib/cart";
 import { useErrorText } from "@/lib/errors";
+import { useKeyboardReveal, useScrollLock } from "@/lib/layers";
+import { useLayout } from "@/lib/useLayout";
 import type { Menu } from "@/lib/api/types";
 import type { FeedSnapshot } from "@/lib/live/feed";
 import { cancelWaits } from "@/lib/outbox/logic";
@@ -16,14 +18,14 @@ import { OrderHead, TablesSheet } from "./TablesPanel";
 
 // The ordering surface shared by the waiter pad and the cashier till (fresh-counter.md 3.2 and the Pad board, step 6.3a), for one person's
 // cart (the waiter who unlocked the pad, or the signed-in cashier): the menu on the left, filling the width, and the 368 px white order
-// panel on the right, with what the order is for at its head ("Change" opens the "Tables" sheet: dine-in or takeaway, the table grid),
+// panel on the right (300 to 380 px, with the window), with what the order is for at its head ("Change" opens the "Tables" sheet: dine-in or takeaway, the table grid),
 // then the cart with its Send button. Sending goes through the outbox;
 // what the API answers is put back on the cart by `usePadOutcomes` (outcomes.ts), which the hosting screen mounts once.
 //
 // `fill` (the pad, in the shell's `fill` frame): from 1024 px the two zones hold the window's height, the menu scrolls under its search and
-// chips and the panel's lines scroll above its footer, so Send is always in reach. Below 1024 px (a tablet held upright, a phone) the panel
-// follows the menu, and a bar at the bottom of the window keeps the count and the total in sight with a link down to the order. Without
-// `fill` (the till, for now) the panel sticks beside the menu as the page scrolls.
+// chips and the panel's lines scroll above its footer, so Send is always in reach. Without `fill` (the till) the panel sticks beside the
+// menu as the page scrolls. Below 1024 px (a tablet held upright, a phone), either way, the order is a dock at the window's bottom that
+// opens the panel as a sheet (ADR 0033).
 
 const EMPTY: CartState = emptyCart();
 
@@ -108,6 +110,26 @@ export function OrderingSurface({
   const menuError = menu?.error ? t("stale") : null;
 
   const [ownSheet, setOwnSheet] = useState(false);
+  // the order sheet below 1024 px (above): open while the person looks at the order; it closes when the order is sent or emptied, on Escape
+  // and on a tap beside it, and the page behind does not scroll while it is open
+  const [expanded, setExpanded] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const layout = useLayout();
+  const sheetMode = expanded && (layout === "phone" || layout === "tabletPortrait");
+  useScrollLock(sheetMode);
+  useKeyboardReveal(panelRef, sheetMode);
+  const empty = cart.lines.length === 0;
+  useEffect(() => {
+    if (empty) setExpanded(false);
+  }, [empty]);
+  useEffect(() => {
+    if (!sheetMode) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setExpanded(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sheetMode]);
   const sheetOpen = tablesOpen ?? ownSheet;
   const setSheet = onTablesOpen ?? setOwnSheet;
   const locked = cart.serverOrderId !== null || cart.sending;
@@ -143,41 +165,82 @@ export function OrderingSurface({
     />
   );
 
+  // Below 1024 px (a tablet held upright, a phone) the order is a dock at the bottom of the window: what the order holds and its total, always
+  // in sight over the menu; a tap opens the whole order panel as a sheet over the menu (its lines, the stepper, Send), and closes it again.
+  // From 1024 px the panel is beside the menu, as wide as the window allows (300 to 380 px), and the dock is not drawn. One panel either
+  // way: the sheet is the same element with other classes, so nothing in it is mounted again when a tablet turns.
+  const panelBox = `flex flex-col gap-3.5 bg-white ${
+    expanded
+      ? "fixed inset-x-0 bottom-0 z-40 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[20px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float motion-safe:animate-sheet-in"
+      : "hidden"
+  } lg:static lg:z-auto lg:flex lg:max-h-none lg:animate-none lg:rounded-none lg:shadow-none`;
+  const sheetHead = (
+    <div className="-mb-1 flex items-center justify-between gap-3 lg:hidden">
+      <p className="text-lg font-semibold text-neutral-900">{t("items_count", { count: Number(unitsOf(cart)) })}</p>
+      <button
+        type="button"
+        onClick={() => setExpanded(false)}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[15px] font-semibold text-neutral-700 hover:bg-neutral-100 ${focusRing}`}
+      >
+        {t("hide_order")}
+        <ChevronDown className="size-5" strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  );
+  const units = Number(unitsOf(cart));
+  const dock = (
+    <div className="sticky bottom-0 z-20 -mx-px border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-float sm:px-6 lg:hidden">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={ORDER_PANEL_ID}
+        onClick={() => setExpanded(true)}
+        className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-ink-900 px-5 text-left text-white hover:bg-ink-800 ${focusRing}`}
+      >
+        <span className="min-w-0">
+          <span className="block truncate text-base font-semibold tabular-nums">
+            {units > 0 ? `${t("items_count", { count: units })} · ${currency} ${cartTotal(cart)}` : t("dock_empty")}
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-base font-semibold">
+          {t("view_order")}
+          <ChevronUp className="size-5" strokeWidth={2} aria-hidden="true" />
+        </span>
+      </button>
+    </div>
+  );
+  const scrim = expanded ? <div aria-hidden="true" className="fixed inset-0 z-30 bg-scrim lg:hidden" onClick={() => setExpanded(false)} /> : null;
+
   if (!fill) {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_368px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,32vw,380px)]">
         <div className="min-w-0">{menuPanel}</div>
-        <div className="flex max-h-[calc(100dvh-2rem)] flex-col gap-3.5 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 lg:sticky lg:top-4 lg:self-start">
+        <div
+          id={ORDER_PANEL_ID}
+          ref={panelRef}
+          className={`${panelBox} lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-hidden lg:rounded-2xl lg:border lg:border-neutral-200 lg:p-5`}
+        >
+          {sheetHead}
           {panel}
         </div>
+        {scrim}
+        {dock}
         {sheet}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_368px]">
+    <div className="flex flex-col lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_clamp(300px,32vw,380px)]">
       {/* the menu's search and chips stick to the top of this zone and bring their own top padding */}
-      <div className="min-w-0 px-4 pb-5 sm:px-6 lg:min-h-0 lg:overflow-y-auto">{menuPanel}</div>
-      <div id={ORDER_PANEL_ID} className="flex scroll-mt-4 flex-col gap-3.5 border-t border-neutral-200 bg-white p-5 lg:min-h-0 lg:border-l lg:border-t-0">
+      <div className="min-w-0 flex-1 px-4 pb-5 sm:px-6 lg:min-h-0 lg:overflow-y-auto">{menuPanel}</div>
+      <div id={ORDER_PANEL_ID} ref={panelRef} className={`${panelBox} lg:min-h-0 lg:border-l lg:border-neutral-200 lg:p-5`}>
+        {sheetHead}
         {panel}
       </div>
+      {scrim}
+      {dock}
       {sheet}
-      {cart.lines.length > 0 ? (
-        // below 1024 px the panel is under the menu: the count and the total stay in sight, with the way down to them
-        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-neutral-200 bg-white px-4 py-3 shadow-float lg:hidden">
-          <p className="min-w-0 truncate text-base font-semibold tabular-nums text-neutral-900">
-            {t("items_count", { count: Number(unitsOf(cart)) })} · {currency} {cartTotal(cart)}
-          </p>
-          <a
-            href={`#${ORDER_PANEL_ID}`}
-            className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-ink-900 px-4 text-base font-semibold text-white hover:bg-ink-800 ${focusRing}`}
-          >
-            {t("view_order")}
-            <ChevronDown className="size-5" strokeWidth={2} aria-hidden="true" />
-          </a>
-        </div>
-      ) : null}
     </div>
   );
 }

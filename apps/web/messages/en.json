@@ -135,6 +135,8 @@
     "need_table": "Pick a table first.",
     "sent": "Order sent. It is on your list.",
     "view_order": "View order",
+    "hide_order": "Hide order",
+    "dock_empty": "No items yet",
     "shortfall_hint": "Not enough stock. Reduce or remove this line, then send again.",
     "shortfall_line": "{ingredient}: short by {qty} {unit} at {station}",
     "shortfall_line_no_station": "{ingredient}: short by {qty} {unit}",
@@ -323,6 +325,7 @@
     "refund_aria": "Refund order {no}"
   },
   "kds": {
+    "lanes": "Ticket columns",
     "kitchen_title": "Kitchen",
     "bar_title": "Bar",
     "station": "Station",

@@ -226,7 +226,7 @@ export function MenuPanel({
           {loading ? t("loading_menu") : null}
         </p>
         {loading ? (
-          <ul aria-hidden="true" className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[72rem]:grid-cols-4">
+          <ul aria-hidden="true" className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,9.75rem),1fr))]">
             {Array.from({ length: SKELETON_CARDS }, (_, index) => (
               <li key={index} className="space-y-3 rounded-2xl border border-neutral-200 bg-white pb-3">
                 <Skeleton className="aspect-[4/3] rounded-b-none rounded-t-[15px]" />
@@ -314,7 +314,7 @@ export function MenuPanel({
       </p>
       <div role="tabpanel" id={panelId} aria-labelledby={current ? tabId(current.id) : undefined}>
         {current && current.items.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[72rem]:grid-cols-4">
+          <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,9.75rem),1fr))]">
             {current.items.map((item) => (
               <li key={item.item_id}>
                 <ProductCard

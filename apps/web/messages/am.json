@@ -135,6 +135,8 @@
     "need_table": "መጀመሪያ ጠረጴዛ ይምረጡ።",
     "sent": "ትዕዛዙ ተልኳል። በዝርዝርዎ ውስጥ አለ።",
     "view_order": "ትዕዛዙን እይ",
+    "hide_order": "ትዕዛዙን ደብቅ",
+    "dock_empty": "ገና ምንም አልተጨመረም",
     "shortfall_hint": "ክምችት በቂ አይደለም። ይህን ዝርዝር ይቀንሱ ወይም ያስወግዱና እንደገና ይላኩ።",
     "shortfall_line": "{ingredient}፦ {qty} {unit} ጎድሏል ({station})",
     "shortfall_line_no_station": "{ingredient}፦ {qty} {unit} ጎድሏል",
@@ -323,6 +325,7 @@
     "refund_aria": "የትዕዛዝ {no} ገንዘብ መልስ"
   },
   "kds": {
+    "lanes": "የትኬት ዓምዶች",
     "kitchen_title": "ወጥ ቤት",
     "bar_title": "ባር",
     "station": "ጣቢያ",

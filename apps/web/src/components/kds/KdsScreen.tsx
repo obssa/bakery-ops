@@ -16,6 +16,7 @@ import { useNow } from "@/lib/useNow";
 import { Alert, Chip, IconButton, Select } from "../ui";
 import { StationHeaderActions } from "../StationHeaderActions";
 import { ICON_STROKE } from "../icons";
+import { focusRing } from "../styles";
 import { ShiftBar } from "../shifts/ShiftBar";
 import { useShiftStation } from "../shifts/useShiftStation";
 
@@ -80,11 +81,11 @@ const COLUMN_EMPTY: Record<"kitchen" | "bar", Record<KdsColumn, string>> = {
   bar: { new: "column_new_empty", cooking: "column_making_empty", ready: "column_ready_empty" },
 };
 
-function Column({ kind, column, tickets, twin }: { kind: "kitchen" | "bar"; column: KdsColumn; tickets: Ticket[]; twin?: string }) {
+function Column({ kind, column, tickets, twin, laneHidden }: { kind: "kitchen" | "bar"; column: KdsColumn; tickets: Ticket[]; twin?: string; laneHidden: boolean }) {
   const t = useTranslations("kds");
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3">
+    <section aria-labelledby={titleId} className={`min-w-0 flex-col gap-3 ${laneHidden ? "hidden lg:flex" : "flex"}`}>
       <div className="flex items-center justify-between gap-3 px-1">
         <div className="flex min-w-0 items-baseline gap-2.5">
           <h2 id={titleId} className="text-lg font-semibold text-night-text">
@@ -103,7 +104,8 @@ function Column({ kind, column, tickets, twin }: { kind: "kitchen" | "bar"; colu
       {tickets.length === 0 ? (
         <p className="rounded-[18px] border border-dashed border-night-border px-4 py-6 text-center text-[15px] text-night-text-muted">{t(COLUMN_EMPTY[kind][column])}</p>
       ) : (
-        <ul aria-labelledby={titleId} className="flex flex-col gap-3">
+        // one ticket under the other in a column of three (from 1024 px) and on a phone; two abreast on a tablet held upright
+        <ul aria-labelledby={titleId} className="grid gap-3 tab:grid-cols-2 lg:grid-cols-1">
           {tickets.map((ticket) => (
             <li key={ticket.order.id}>
               <TicketCard ticket={ticket} />
@@ -134,6 +136,18 @@ export function KdsScreen({ kind, twins }: { kind: "kitchen" | "bar"; /** the Am
 
   const rail = useMemo(() => (snapshot ? railOf(snapshot.state) : []), [snapshot]);
   const columns = useMemo(() => columnsOf(rail), [rail]);
+  // the lane a tablet held upright or a phone shows (under 1024 px); "New" says so with a dot when a ticket arrives while another is shown
+  const [lane, setLane] = useState<KdsColumn>("new");
+  const newCount = columns.new.length;
+  const seenNew = useRef(newCount);
+  const [freshNew, setFreshNew] = useState(false);
+  useEffect(() => {
+    if (newCount > seenNew.current && lane !== "new") setFreshNew(true);
+    seenNew.current = newCount;
+  }, [newCount, lane]);
+  useEffect(() => {
+    if (lane === "new") setFreshNew(false);
+  }, [lane]);
 
   // the chime: a line that was not on the rail before, after the first load
   const [muted, setMuted] = useState(false);
@@ -228,9 +242,34 @@ export function KdsScreen({ kind, twins }: { kind: "kitchen" | "bar"; /** the Am
           <p role="status" className="sr-only">
             {rail.length === 0 ? t("no_tickets") : ""}
           </p>
-          <div className="grid min-h-[calc(100dvh-24rem)] items-start gap-5 md:grid-cols-3">
+          {/* under 1024 px (a tablet held upright, a phone) the three columns are lanes: one at a time, the whole width, chosen here */}
+          <div role="group" aria-label={t("lanes")} className="grid grid-cols-3 gap-1 rounded-2xl border border-night-border bg-night-surface p-1 lg:hidden">
+            {KDS_COLUMNS.map((column) => {
+              const chosen = column === lane;
+              return (
+                <button
+                  key={column}
+                  type="button"
+                  aria-pressed={chosen}
+                  onClick={() => setLane(column)}
+                  className={`relative flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-xl px-2 text-base font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
+                    chosen ? "bg-night-accent text-night-accent-ink" : "text-night-text hover:bg-night-divider"
+                  } ${focusRing}`}
+                >
+                  <span className="truncate">{t(COLUMN_TITLE[kind][column])}</span>
+                  <span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[15px] tabular-nums ${chosen ? "bg-night-accent-ink/15" : "bg-night-divider"}`}>
+                    {columns[column].length}
+                  </span>
+                  {column === "new" && freshNew && !chosen ? (
+                    <span aria-hidden="true" className="absolute right-2 top-2 size-2.5 rounded-full bg-night-waiting-text motion-safe:animate-pulse" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid min-h-[calc(100dvh-24rem)] items-start gap-5 lg:grid-cols-3">
             {KDS_COLUMNS.map((column) => (
-              <Column key={column} kind={kind} column={column} tickets={columns[column]} twin={twin[column]} />
+              <Column key={column} kind={kind} column={column} tickets={columns[column]} twin={twin[column]} laneHidden={column !== lane} />
             ))}
           </div>
         </>

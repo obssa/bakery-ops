@@ -6,6 +6,7 @@ import type { Count, CountLine, Locale, VarianceReason } from "@/lib/api/types";
 import type { LineEdit } from "@/lib/api/counts";
 import { isTouched, needsReason, prefillOf, signedQuantity, varianceOf } from "@/lib/counts";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
+import { ResponsiveTableBox } from "../admin/kit";
 import { tableNum } from "../styles";
 import { Badge, Button, Select, Table, TextInput } from "../ui";
 
@@ -206,7 +207,9 @@ export function CountLines({ count, reasons, editable, onEdit }: { count: Count;
   const lines = [...count.lines].sort((a, b) => itemName(a, locale).localeCompare(itemName(b, locale)) || a.id - b.id);
   if (lines.length === 0) return <p className="text-base text-neutral-600">{t("no_lines")}</p>;
   return (
-    <div className="-mx-1 relative overflow-x-auto px-1">
+    // a tablet held upright and a phone get one card per item (the item, then expected, counted, difference, reason and the mark, each named),
+    // a tablet on its side the table, its item column held while the rest scrolls (components/admin/kit.tsx ResponsiveTableBox, ADR 0033)
+    <ResponsiveTableBox caption={t("lines_caption")}>
       <Table className="min-w-[56rem]">
         <caption className="sr-only">{t("lines_caption")}</caption>
         <thead>
@@ -234,6 +237,6 @@ export function CountLines({ count, reasons, editable, onEdit }: { count: Count;
           ))}
         </tbody>
       </Table>
-    </div>
+    </ResponsiveTableBox>
   );
 }
