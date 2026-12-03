@@ -198,7 +198,7 @@ function CostLines({ cost, names }: { cost: RecipeCost; names: Map<number, strin
   const t = useTranslations("recipe");
   const locale = useLocale() as Locale;
   return (
-    <div className="mt-5 overflow-x-auto">
+    <div className="mt-5 relative overflow-x-auto">
       <table className="w-full border-collapse text-left text-base">
         <caption className="sr-only">{t("cost_lines", { version: cost.version })}</caption>
         <thead>
@@ -231,7 +231,7 @@ function History({ rows, viewed, onView }: { rows: { version: number; is_active:
   const t = useTranslations("recipe");
   return (
     <Panel title={t("history")}>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-left text-base">
           <caption className="sr-only">{t("history_caption")}</caption>
           <thead>
@@ -288,7 +288,7 @@ function VersionView({ product, version, onStartFrom }: { product: Item; version
             {t("yield_line", { qty: trimDecimal(recipe.data.yield_qty ?? "0"), unit: recipe.data.yield_unit_code ?? "" })}
             {recipe.data.change_note ? ` · ${recipe.data.change_note}` : ""}
           </p>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full border-collapse text-left text-base">
               <caption className="sr-only">{t("lines_caption", { version })}</caption>
               <thead>

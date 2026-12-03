@@ -83,7 +83,7 @@ export function SectionTabs({ label, tabs }: { label: string; tabs: readonly Sec
     <nav
       ref={strip}
       aria-label={label}
-      className={`scrollbar-none flex max-w-full gap-1 self-start overflow-x-auto overscroll-x-contain rounded-xl border border-neutral-200 bg-white p-1 ${fade}`}
+      className={`scrollbar-none flex max-w-full gap-1 self-start relative overflow-x-auto overscroll-x-contain rounded-xl border border-neutral-200 bg-white p-1 ${fade}`}
     >
       {tabs.map(({ href, label: name, current }) => (
         <Link
@@ -382,7 +382,7 @@ export function TableCard({
  */
 export function InnerTable({ caption, minWidth = "min-w-[560px]", children }: { caption: string; minWidth?: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200">
+    <div className="relative overflow-x-auto rounded-xl border border-neutral-200">
       <Table className={`${minWidth} ${ROWS} [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4`}>
         <caption className="sr-only">{caption}</caption>
         {children}

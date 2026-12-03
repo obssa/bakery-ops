@@ -276,7 +276,7 @@ export function MenuPanel({
             role="tablist"
             aria-label={t("menu_tabs")}
             onKeyDown={onTabKey}
-            className="-mx-1.5 flex gap-2 overflow-x-auto px-1.5 py-1.5 [scrollbar-width:thin]"
+            className="-mx-1.5 flex gap-2 relative overflow-x-auto px-1.5 py-1.5 [scrollbar-width:thin]"
           >
             {tabs.map((tab) => {
               const selected = tab.id === current?.id;

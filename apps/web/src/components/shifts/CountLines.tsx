@@ -206,7 +206,7 @@ export function CountLines({ count, reasons, editable, onEdit }: { count: Count;
   const lines = [...count.lines].sort((a, b) => itemName(a, locale).localeCompare(itemName(b, locale)) || a.id - b.id);
   if (lines.length === 0) return <p className="text-base text-neutral-600">{t("no_lines")}</p>;
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div className="-mx-1 relative overflow-x-auto px-1">
       <Table className="min-w-[56rem]">
         <caption className="sr-only">{t("lines_caption")}</caption>
         <thead>

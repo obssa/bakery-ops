@@ -25,7 +25,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
 
   return (
     <div className="space-y-5">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[36rem] border-collapse text-left">
           <caption className="sr-only">{t("cash_side_caption")}</caption>
           <thead>
@@ -119,7 +119,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
       {closing && cash.channels.length > 0 ? (
         <section aria-label={t("cash_channels_title")} className="space-y-2">
           <h3 className="text-base font-semibold text-neutral-900">{t("cash_channels_title")}</h3>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-left">
               <caption className="sr-only">{t("cash_channels_title")}</caption>
               <thead>

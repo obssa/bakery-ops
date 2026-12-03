@@ -104,8 +104,13 @@ async function overflowOf(page: Page): Promise<Overflow | null> {
       return `<${el.tagName.toLowerCase()}${cls ? ` .${cls}` : ""}> ${Math.round(box.left)}..${Math.round(box.right)}px${text ? ` "${text}"` : ""}`;
     };
     const clipped = (el: Element): boolean => {
+      // an absolutely placed element (a reader-only label in a table's cell) is clipped only by a box that holds its containing block:
+      // a scroll box that is not `relative` lets it out, and the page scrolls sideways for it
+      const absolute = getComputedStyle(el).position === "absolute";
+      const holder = absolute && el instanceof HTMLElement ? el.offsetParent : null;
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
         const style = getComputedStyle(p);
+        if (absolute && !(holder && (holder === p || p.contains(holder)))) continue;
         if (/(auto|scroll|hidden|clip)/.test(style.overflowX)) {
           const box = p.getBoundingClientRect();
           if (box.right <= vw + 1 && box.left >= -1) return true;

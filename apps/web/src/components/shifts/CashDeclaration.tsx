@@ -190,7 +190,7 @@ export function CashDeclaration({
           <h3 className="text-base font-semibold text-neutral-900">{t("cash_denominations")}</h3>
           <p className="text-[13px] text-neutral-600">{t("cash_denominations_hint")}</p>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <Table className="max-w-xl">
             <caption className="sr-only">{t("cash_denominations")}</caption>
             <thead>
@@ -312,7 +312,7 @@ export function CashDeclaration({
           {channelRows.length === 0 ? (
             <p className="text-base text-neutral-600">{t("cash_channels_none")}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <Table className="min-w-[40rem]">
                 <caption className="sr-only">{t("cash_channels_title")}</caption>
                 <thead>

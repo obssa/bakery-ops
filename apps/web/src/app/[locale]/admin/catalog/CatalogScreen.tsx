@@ -39,7 +39,7 @@ import { useSeen } from "@/lib/useSeen";
 type View = "table" | "grid";
 
 const KINDS: readonly ItemKind[] = ["ingredient", "product"];
-const SECTION = "overflow-x-auto rounded-[18px] border border-neutral-200 bg-white";
+const SECTION = "relative overflow-x-auto rounded-[18px] border border-neutral-200 bg-white";
 const TH = "px-3 py-3.5 font-semibold";
 const TD = "px-3 py-2.5";
 
