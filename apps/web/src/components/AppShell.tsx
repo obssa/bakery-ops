@@ -374,7 +374,7 @@ function StationBar({ fill }: { fill: boolean }) {
         <div className="flex w-full flex-wrap items-center justify-end gap-1.5 tab:w-auto tab:shrink-0 tab:flex-nowrap tab:gap-2">
           <div ref={setActions} className="contents" />
           {signedIn ? <SyncChip compact /> : null}
-          <span className={`contents ${BAR_NARROW_HIDDEN}`}>
+          <span className={`contents ${signedIn ? BAR_NARROW_HIDDEN : ""}`}>
             <Suspense fallback={<LanguageSwitcher look="toggle" />}>
               <LanguageSwitcherWithQuery look="toggle" />
             </Suspense>
