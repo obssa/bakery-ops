@@ -12,7 +12,7 @@ import { frameOf, isCurrent, isNightScreen } from "@/lib/screens";
 import { signOutTarget, useSession } from "@/lib/session";
 import { barMode, type BarMode } from "@/lib/shifts";
 import { useStationChrome } from "@/lib/station";
-import { useTopBarSlots } from "@/lib/topBar";
+import { BAR_NARROW_HIDDEN, BAR_WIDE_HIDDEN, useTopBarSlots } from "@/lib/topBar";
 import { useIsoDay } from "@/lib/useDates";
 import { useOnline } from "@/lib/useOnline";
 import { DateDisplaySwitch } from "./DateDisplaySwitch";
@@ -26,7 +26,7 @@ import { buttonClass, focusRing } from "./styles";
 import { Avatar, Chip, type Tone } from "./ui";
 
 // The frame around every page (steps 6.2b, 6.3a and 6.4a, fresh-counter.md 3 and 4.1). A station screen (the pad, the till, the kitchen and
-// bar displays, the production board, the count, and the start page) has exactly one 68 px bar, as its design board does (StationBar):
+// bar displays, the production board, the count, and the start page) has exactly one bar, as its design board does (StationBar; 64 px and sticky from 600 px, two short rows on a phone, ADR 0033):
 // the station mark, the screen's title with its Amharic name and a line with the shift and the person; on the right the screen's own
 // buttons (lib/topBar.ts), the sync chip, the language button, the bell, the "Screens" menu and the person's menu (the dates' calendar and
 // "Sign out" are in it); then the place for a screen's band under the bar (the shift's attention strip, in the page's flow), the outbox's
@@ -144,7 +144,7 @@ export function SyncChip({ compact = false }: { compact?: boolean }) {
     <Chip tone={tone} dot className="whitespace-nowrap">
       {compact ? (
         <>
-          <span aria-hidden="true">{short}</span>
+          <span aria-hidden="true" className={BAR_NARROW_HIDDEN}>{short}</span>
           <span className="sr-only">{text}</span>
         </>
       ) : (
@@ -182,7 +182,7 @@ const MENU_PANEL = "absolute right-0 top-full z-40 mt-2 rounded-2xl border borde
 
 /** The bar's own buttons (the menus), on white or, at night, on the kitchen display's dark ground. */
 function barButton(night: boolean): string {
-  return `inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${
+  return `inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border text-sm font-semibold pointer-coarse:h-11 ${
     night ? "border-night-border bg-night-ground text-night-text hover:bg-night-divider" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100"
   } ${focusRing}`;
 }
@@ -209,7 +209,7 @@ function ScreensMenu({ night }: { night: boolean }) {
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((now) => !now)}
-        className={`${barButton(night)} w-10`}
+        className={`${barButton(night)} w-10 pointer-coarse:w-11`}
       >
         <LayoutGrid className="size-5" strokeWidth={ICON_STROKE} aria-hidden="true" />
       </button>
@@ -285,11 +285,18 @@ function AccountMenu({ fill, night }: { fill: boolean; night: boolean }) {
         <span className="sr-only">{waiter ? `${t("pad.acting_prefix")} ${name}` : name}</span>
       </button>
       {open ? (
-        <div id={id} className={`${MENU_PANEL} w-72 space-y-3 p-4`}>
+        <div id={id} className={`${MENU_PANEL} w-[min(18rem,calc(100vw-1.5rem))] space-y-3 p-4`}>
           <div className="leading-tight">
             <p className="truncate text-[15px] font-semibold">{name}</p>
             {roleText ? <p className="truncate text-[13px] text-neutral-600">{roleText}</p> : null}
             {waiter ? <p className="truncate text-[13px] text-neutral-600">{me.user.name}</p> : null}
+          </div>
+          {/* on a narrow bar (a phone) the language button lives here instead of in the bar */}
+          <div className={`flex items-center justify-between gap-3 ${BAR_WIDE_HIDDEN}`}>
+            <span className="text-[13px] font-semibold text-neutral-700">{t("common.language")}</span>
+            <Suspense fallback={<LanguageSwitcher look="toggle" />}>
+              <LanguageSwitcherWithQuery look="toggle" />
+            </Suspense>
           </div>
           <DateDisplaySwitch />
           <FullScreenToggle onDone={() => setOpen(false)} />
@@ -312,7 +319,7 @@ function AccountMenu({ fill, night }: { fill: boolean; night: boolean }) {
 }
 
 /**
- * The one top bar of a station screen (step 6.3a; fresh-counter.md 3 and the Pad, Kitchen, Till and Production boards), 68 px: on the left
+ * The one top bar of a station screen (step 6.3a; fresh-counter.md 3 and the Pad, Kitchen, Till and Production boards), 64 px from 600 px: on the left
  * the station mark (the way home), the screen's title with its Amharic name beside it on the English page, and a line under it with the
  * shift and the person; on the right the screen's extras (lib/topBar.ts), the sync chip, the language button, the bell, the "Screens" menu
  * and the person's menu. A screen names itself with `useStationHeader`; without it the bar shows the station its shift feed published, or
@@ -336,18 +343,20 @@ function StationBar({ fill }: { fill: boolean }) {
   const bell = header?.bell !== false;
 
   return (
-    <header className={`border-b ${night ? "border-night-border bg-night-surface" : "border-neutral-200 bg-white"}`}>
-      <div className="flex min-h-17 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 md:h-17 md:flex-nowrap md:py-0">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+    // sticky from a tablet's width up (on a phone the page's own height is too precious for a bar that never scrolls away); a container,
+    // so the screen's buttons drop their words for their icons when the bar is short of room (lib/topBar.ts BAR_LABEL), whatever the window
+    <header className={`border-b pt-safe px-safe tab:sticky tab:top-0 tab:z-30 ${night ? "border-night-border bg-night-surface" : "border-neutral-200 bg-white"}`}>
+      <div className="@container/bar flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 sm:px-6 tab:h-16 tab:flex-nowrap tab:gap-x-4 tab:py-0">
+        <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
           <Link href="/" className={`flex shrink-0 items-center rounded-xl ${focusRing}`}>
             <AppMark />
             <BrandName className="sr-only" />
           </Link>
           <div className="flex min-w-0 flex-col">
             <p className="flex min-w-0 items-baseline gap-2">
-              <span className={`shrink-0 whitespace-nowrap text-lg font-semibold leading-tight ${night ? "text-night-text" : "text-neutral-900"}`}>{title}</span>
+              <span className={`truncate text-lg font-semibold leading-tight ${night ? "text-night-text" : "text-neutral-900"}`}>{title}</span>
               {titleAm && titleAm !== title ? (
-                <span lang="am" className={`truncate text-[15px] font-medium ${night ? "text-night-text-muted" : "text-neutral-600"}`}>
+                <span lang="am" className={`truncate text-[15px] font-medium @max-[48rem]/bar:hidden ${night ? "text-night-text-muted" : "text-neutral-600"}`}>
                   <span aria-hidden="true">· </span>
                   {titleAm}
                 </span>
@@ -361,13 +370,15 @@ function StationBar({ fill }: { fill: boolean }) {
             ) : null}
           </div>
         </div>
-        {/* on a phone the right-hand group wraps inside the window rather than pushing past it */}
-        <div className="flex max-w-full flex-wrap items-center gap-2 md:shrink-0">
+        {/* on a phone the buttons take a second row of their own, at its end; from 600 px they end the one row */}
+        <div className="flex w-full flex-wrap items-center justify-end gap-1.5 tab:w-auto tab:shrink-0 tab:flex-nowrap tab:gap-2">
           <div ref={setActions} className="contents" />
           {signedIn ? <SyncChip compact /> : null}
-          <Suspense fallback={<LanguageSwitcher look="toggle" />}>
-            <LanguageSwitcherWithQuery look="toggle" />
-          </Suspense>
+          <span className={`contents ${BAR_NARROW_HIDDEN}`}>
+            <Suspense fallback={<LanguageSwitcher look="toggle" />}>
+              <LanguageSwitcherWithQuery look="toggle" />
+            </Suspense>
+          </span>
           {signedIn && bell ? <NotificationBell /> : null}
           <ScreensMenu night={night} />
           <AccountMenu fill={fill} night={night} />

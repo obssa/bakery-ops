@@ -34,7 +34,7 @@ import { useOutbox } from "@/lib/outbox/store";
 import { boardSummary, dropMove, refusedMoves, type BoardSummary, type DropRefusal, type DropVerdict, type ShownMove } from "@/lib/productionBoard";
 import { useProductImages } from "@/lib/productImages";
 import { authed, can, useSession } from "@/lib/session";
-import { useStationHeader } from "@/lib/topBar";
+import { BAR_LABEL, useStationHeader } from "@/lib/topBar";
 import { useNow } from "@/lib/useNow";
 import { useWakeLock } from "@/lib/useWakeLock";
 import { ICON_STROKE } from "../icons";
@@ -323,20 +323,21 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
         {can(me, "inventory.view") ? (
           <Button type="button" variant="secondary" size="md" onClick={() => setSheet("display_case")}>
             <Store className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            <span aria-hidden="true">{t("display_case_short")}</span>
+            <span aria-hidden="true" className="@max-[70rem]/bar:hidden">{t("display_case_short")}</span>
             <span className="sr-only">{t("display_case")}</span>
           </Button>
         ) : null}
         {can(me, "transfers.request") ? (
           <Button type="button" variant="secondary" size="md" onClick={() => setSheet("request_stock")}>
             <PackagePlus className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {t("request_stock")}
+            <span className={BAR_LABEL}>{t("request_stock")}</span>
           </Button>
         ) : null}
         {can(me, "production.request") ? (
           <Button type="button" size="md" onClick={() => setSheet("new_batch")}>
             <Plus className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {t("new_batch")}
+            {/* the board's main action keeps its words down to a phone's bar */}
+            <span className="@max-[30rem]/bar:sr-only">{t("new_batch")}</span>
           </Button>
         ) : null}
       </StationHeaderActions>

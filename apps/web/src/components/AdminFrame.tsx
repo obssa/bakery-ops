@@ -7,6 +7,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { canOpen, stationScreensFor } from "@/lib/access";
 import type { Me } from "@/lib/api/types";
 import { isCurrent } from "@/lib/screens";
+import { useFocusTrap, useScrollLock } from "@/lib/layers";
 import { signOutTarget, useSession } from "@/lib/session";
 import { useOnline } from "@/lib/useOnline";
 import { AppMark, BrandName, SyncChip } from "./AppShell";
@@ -26,8 +27,10 @@ import { Avatar, IconButton } from "./ui";
 // way home); the sections in groups, each row 44 px with its 18 px line icon, the current one brand-50 with brand-700 text, Today first;
 // "Stations", the "Screens" navigation of the station screens; and at its foot the sync chip and the person's card, with the bell beside
 // it and, behind the card, the account menu: the calendar ("Dates"), the language and "Sign out". From 1024 px the sidebar holds the
-// window's height and its sections scroll between the mark and the card; below 1024 px it is a drawer behind the menu button of a 60 px
-// bar. The content column is at most 1160 px wide, with 32 px of padding (16 on a phone), under the outbox's band. Signed-in only.
+// window's height and its sections scroll between the mark and the card (240 px wide up to 1366 px, 264 px from there); below 1024 px it is
+// a drawer, behind the menu button of a tablet's 88 px rail (600 to 1023 px: the sections as icons over their names, the bell and the
+// person) or of a phone's 56 px bar, which stays at the top (ADR 0033). The content column is at most 1160 px wide, with 28 to 40 px of
+// padding (16 on a phone), under the outbox's band. Signed-in only.
 //
 // The sections and who sees them are as they were: Catalog and People (Phase 0), the live Orders board (Phase 1), Inventory with its own
 // sub-tabs (Phase 2), Shifts (Phase 3), Payments (Phase 4, step 4.5c: shown to whoever holds one of its permissions), Analytics (step 4.5e:
@@ -258,18 +261,23 @@ function AccountCard() {
   );
 }
 
-/** Below 1024 px the sidebar is a drawer; it closes on Escape, on a tap beside it, on a link, and when the window grows past 1024 px. */
+/**
+ * Below 1024 px the sidebar is a drawer, opened from the phone's top bar or the tablet's rail; it closes on Escape, on a tap beside it, on a
+ * link, and when the window grows past 1024 px. While it is open the page behind does not scroll and Tab stays inside it; closed, the focus
+ * goes back to the button that opened it.
+ */
 function useDrawer() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+  useScrollLock(open);
+  useFocusTrap(panel, open);
 
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     if (!open) return;
-    panel.current?.focus();
     const wide = window.matchMedia("(min-width: 1024px)");
     const close = () => setOpen(false);
     function onKey(event: KeyboardEvent) {
@@ -285,7 +293,79 @@ function useDrawer() {
     };
   }, [open]);
 
-  return { open, setOpen, trigger, panel };
+  /** opens the drawer from `button`, which takes the focus back when it closes */
+  function openFrom(button: HTMLButtonElement) {
+    trigger.current = button;
+    setOpen(true);
+  }
+
+  return { open, setOpen, openFrom, trigger, panel };
+}
+
+/**
+ * The rail of a tablet held upright (600 to 1023 px, ADR 0033): 88 px at the window's left, the menu button that opens the whole sidebar
+ * as a drawer, then every section the person sees as its icon over its short name (one tap to any section, as the sidebar gives from 1024
+ * px), and at its foot the bell and the person, whose menu is in the drawer. While the drawer is open the rail is inert, so the sections
+ * are named once.
+ */
+function Rail({ inert, menuOpen, panelId, onMenu }: { inert: boolean; menuOpen: boolean; panelId: string; onMenu: (button: HTMLButtonElement) => void }) {
+  const t = useTranslations("admin");
+  const pathname = usePathname();
+  const me = useSession((s) => s.me);
+  if (!me) return null;
+  const sections = groupsFor(me).flatMap((group) => group.sections);
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return (
+    <div
+      inert={inert}
+      className="sticky top-0 z-20 hidden h-dvh w-22 shrink-0 flex-col items-center gap-2 border-r border-neutral-200 bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] tab:flex lg:hidden"
+    >
+      <button
+        type="button"
+        aria-label={t("open_sections")}
+        aria-expanded={menuOpen}
+        aria-controls={panelId}
+        onClick={(event) => onMenu(event.currentTarget)}
+        className={buttonClass({ variant: "secondary", size: "md", square: true })}
+      >
+        <Menu className="size-5" strokeWidth={ICON_STROKE} aria-hidden="true" />
+      </button>
+      <nav aria-label={t("sections")} className="scrollbar-none min-h-0 w-full flex-1 overflow-y-auto px-1.5">
+        <ul className="flex flex-col gap-1">
+          {sections.map(({ href, key, target, exact }) => {
+            const current = exact ? path === href : isCurrent(pathname, href);
+            const Icon = SECTION_ICONS[key];
+            return (
+              <li key={href}>
+                <Link
+                  href={target}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-semibold leading-tight motion-safe:transition-colors motion-safe:duration-150 ${
+                    current ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
+                  } ${focusRing}`}
+                >
+                  {Icon ? <Icon className="size-5 shrink-0" strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
+                  <span className="line-clamp-2 max-w-full break-words">{t(key)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <NotificationBell placement="above" />
+      <button
+        type="button"
+        aria-label={t("account_menu")}
+        aria-expanded={menuOpen}
+        aria-controls={panelId}
+        title={me.user.name}
+        onClick={(event) => onMenu(event.currentTarget)}
+        className={`flex size-12 items-center justify-center rounded-full hover:bg-neutral-100 ${focusRing}`}
+      >
+        <Avatar name={me.user.name} />
+      </button>
+    </div>
+  );
 }
 
 /** The app's mark and name, the way home (the start page), as the board's sidebar opens. */
@@ -310,14 +390,17 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-1">
       {drawer.open ? <div aria-hidden="true" className="fixed inset-0 z-40 bg-neutral-900/40 lg:hidden" onClick={() => drawer.setOpen(false)} /> : null}
+      {signedIn ? <Rail inert={drawer.open} menuOpen={drawer.open} panelId={panelId} onMenu={drawer.openFrom} /> : null}
       <div
         id={panelId}
         ref={drawer.panel}
         tabIndex={drawer.open ? -1 : undefined}
         {...(drawer.open ? { role: "dialog", "aria-modal": true, "aria-label": t("sections") } : {})}
         className={`${
-          drawer.open ? "fixed inset-y-0 left-0 z-50 flex w-[min(264px,85vw)] shadow-float outline-none motion-safe:animate-sidebar-in" : "hidden"
-        } flex-col border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-dvh lg:w-66 lg:shrink-0 lg:animate-none lg:shadow-none`}
+          drawer.open
+            ? "fixed inset-y-0 left-0 z-50 flex w-[min(264px,85vw)] pb-safe pt-safe shadow-float outline-none motion-safe:animate-sidebar-in"
+            : "hidden"
+        } flex-col border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:animate-none lg:shadow-none desk:w-66`}
       >
         <div className="flex items-center justify-between gap-2 px-3.5 pb-3.5 pt-5">
           <Brand />
@@ -335,7 +418,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
             </IconButton>
           ) : null}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-3">
           {signedIn ? (
             <>
               <SectionsNav onFollow={follow} />
@@ -352,14 +435,16 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-15 items-center gap-3 border-b border-neutral-200 bg-white px-4 sm:px-6 lg:hidden">
+        {/* a phone's bar: the menu button and the way home, kept at the top while the page scrolls under it (a tablet has the rail instead) */}
+        <div
+          className={`sticky top-0 z-30 flex min-h-14 items-center gap-3 border-b border-neutral-200 bg-white px-3 pt-safe sm:px-6 ${signedIn ? "tab:hidden" : "lg:hidden"}`}
+        >
           <button
-            ref={drawer.trigger}
             type="button"
             aria-label={t("open_sections")}
             aria-expanded={drawer.open}
             aria-controls={panelId}
-            onClick={() => drawer.setOpen(true)}
+            onClick={(event) => drawer.openFrom(event.currentTarget)}
             className={buttonClass({ variant: "secondary", size: "md", square: true })}
           >
             <Menu className="size-5" strokeWidth={ICON_STROKE} aria-hidden="true" />
@@ -367,7 +452,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
           <Brand />
         </div>
         <PendingIndicator />
-        <main id="content" className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
+        <main id="content" className="w-full min-w-0 flex-1 px-4 py-5 sm:px-6 tab:py-6 lg:px-7 lg:py-8 desk:px-10">
           <div className="w-full max-w-[1160px]">
             <RequireAuth>
               <DeviceGate>

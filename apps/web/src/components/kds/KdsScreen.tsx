@@ -11,7 +11,7 @@ import { columnsOf, KDS_COLUMNS, playChime, storeMuted, storedMuted, unlockAudio
 import { createTicketsFeed, lineIdsOf, railOf } from "@/lib/live/tickets";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { onOutboxApplied } from "@/lib/outbox/store";
-import { useStationHeader } from "@/lib/topBar";
+import { BAR_LABEL, BAR_NARROW_HIDDEN, useStationHeader } from "@/lib/topBar";
 import { useNow } from "@/lib/useNow";
 import { Alert, Chip, IconButton, Select } from "../ui";
 import { StationHeaderActions } from "../StationHeaderActions";
@@ -63,7 +63,7 @@ function WallClock() {
   const text = clock(iso);
   const space = text.indexOf(" ");
   return (
-    <time dateTime={iso} className="whitespace-nowrap leading-none tabular-nums text-night-text">
+    <time dateTime={iso} className={`whitespace-nowrap leading-none tabular-nums text-night-text ${BAR_NARROW_HIDDEN}`}>
       <span className="text-[26px] font-semibold">{space < 0 ? text : text.slice(0, space)}</span>
       {space < 0 ? null : <span className="ml-1.5 text-[15px] font-medium">{text.slice(space + 1)}</span>}
     </time>
@@ -181,7 +181,7 @@ export function KdsScreen({ kind, twins }: { kind: "kitchen" | "bar"; /** the Am
         {stations.length > 1 ? (
           <label className="flex items-center gap-2 text-sm font-semibold text-night-text-muted">
             <span className="sr-only">{t("station")}</span>
-            <Select controlSize="md" value={stationId ?? ""} onChange={(e) => setChosen(Number(e.target.value))} className="w-48">
+            <Select controlSize="md" value={stationId ?? ""} onChange={(e) => setChosen(Number(e.target.value))} className="w-48 @max-[56rem]/bar:w-36">
               {stations.map((s) => (
                 <option key={s.id} value={s.id}>
                   {locale === "am" ? s.name_am : s.name_en}
@@ -193,7 +193,7 @@ export function KdsScreen({ kind, twins }: { kind: "kitchen" | "bar"; /** the Am
         {stationId !== null && loaded ? (
           // the rail's own state: live, or showing what was last read (the stale line below says why)
           <Chip tone={snapshot?.error ? "amber" : "positive"} dot className="min-h-[34px] px-3.5 text-sm">
-            {snapshot?.error ? t("feed_stale") : t("feed_live")}
+            <span className={BAR_LABEL}>{snapshot?.error ? t("feed_stale") : t("feed_live")}</span>
           </Chip>
         ) : null}
         <WallClock />

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Lock, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, CircleCheck, ClipboardList, Lock, Volume2, VolumeX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lockDue, useActing } from "@/lib/acting";
@@ -12,7 +12,7 @@ import type { FeedSnapshot } from "@/lib/live/feed";
 import type { OrdersState } from "@/lib/live/pad";
 import { onReconnect } from "@/lib/reconnect";
 import { useSession } from "@/lib/session";
-import { useStationHeader } from "@/lib/topBar";
+import { BAR_LABEL, BAR_SHORT_ONLY, useStationHeader } from "@/lib/topBar";
 import { StationHeaderActions } from "../StationHeaderActions";
 import { Drawer, IconButton } from "../ui";
 import { focusRing } from "../styles";
@@ -96,17 +96,25 @@ function Workspace({ userId, notice, onNoticeOff, orders, menu }: WorkspaceProps
   // the board's top bar holds the pad's own buttons (lib/topBar.ts): "Tables", "My orders · N", the chime and "Lock pad"
   const [tablesOpen, setTablesOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
-  const topButton = `inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 ${focusRing}`;
+  // 40 px, 44 on a touch screen; on a bar short of room each shows its icon only (lib/topBar.ts BAR_LABEL)
+  const topButton = `inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 pointer-coarse:h-11 pointer-coarse:min-w-11 ${focusRing}`;
 
   // the pad's touches also reach the top bar's buttons (a portal keeps React's events in this tree)
   return (
     <div className="flex flex-col lg:min-h-0 lg:flex-1" onPointerDown={unlockAudio} onKeyDown={unlockAudio}>
       <StationHeaderActions>
         <button type="button" aria-haspopup="dialog" onClick={() => setTablesOpen(true)} className={topButton}>
-          {t("tables")}
+          <Armchair className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <span className={BAR_LABEL}>{t("tables")}</span>
         </button>
         <button type="button" aria-haspopup="dialog" onClick={() => setOrdersOpen(true)} className={topButton}>
-          {t("orders_button", { count: open.length })}
+          <ClipboardList className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <span className={BAR_LABEL}>{t("orders_button", { count: open.length })}</span>
+          {open.length > 0 ? (
+            <span aria-hidden="true" className={`${BAR_SHORT_ONLY} tabular-nums`}>
+              {open.length}
+            </span>
+          ) : null}
           {readyCount > 0 ? (
             <span className="inline-flex min-h-6 items-center rounded-full bg-brand-600 px-2 text-xs font-bold tabular-nums text-white">
               {t("ready_badge", { count: readyCount })}
@@ -125,13 +133,13 @@ function Workspace({ userId, notice, onNoticeOff, orders, menu }: WorkspaceProps
             setMuted(next);
             storeMuted(next);
           }}
-          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100 ${focusRing}`}
+          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100 pointer-coarse:size-11 ${focusRing}`}
         >
           {muted ? <VolumeX className="size-5" strokeWidth={1.75} aria-hidden="true" /> : <Volume2 className="size-5" strokeWidth={1.75} aria-hidden="true" />}
         </button>
         <button type="button" onClick={() => useActing.getState().lock("manual")} className={topButton}>
           <Lock className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-          {t("lock")}
+          <span className={BAR_LABEL}>{t("lock")}</span>
         </button>
       </StationHeaderActions>
 
