@@ -1169,6 +1169,9 @@ will use. The survey found one layout switch at 1024 px, so a tablet held uprigh
   - **Widths:** 360 and 390 (en and am, mobile with touch), 768, 820, 1024, 1180 and 1366 (touch), and 1440.
   - **Fails:** when a page scrolls sideways, naming what sticks out.
   - **Records:** touch targets under 44 px, and saves every page at 390 and 820 in the artifact "screens".
+- **First run of the sweep:** the catalog and the shift history scrolled sideways on phones. A table's reader-only label (its
+  "Review" column's name) is placed absolutely, and a scroll box that is not `relative` let it out to the page's edge. Every sideways
+  scroll box is now `relative`, and the sweep names such an escaped element.
 
 Claim restated at `7adc0a9`; the tag stays on `2f6bbd9`.
 
