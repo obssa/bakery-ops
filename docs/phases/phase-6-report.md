@@ -1170,6 +1170,8 @@ will use. The survey found one layout switch at 1024 px, so a tablet held uprigh
   - **Fails:** when a page scrolls sideways, naming what sticks out.
   - **Records:** touch targets under 44 px, and saves every page at 390 and 820 in the artifact "screens".
 
+Claim restated at `7adc0a9`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
