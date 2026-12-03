@@ -18,6 +18,7 @@ import { useOnline } from "@/lib/useOnline";
 import { DateDisplaySwitch } from "./DateDisplaySwitch";
 import { DeviceGate } from "./DeviceGate";
 import { ICON_STROKE, SCREEN_ICONS } from "./icons";
+import { FullScreenToggle } from "./FullScreenToggle";
 import { LanguageSwitcher, LanguageSwitcherWithQuery } from "./LanguageSwitcher";
 import { NotificationBell } from "./NotificationBell";
 import { PendingIndicator, useSyncState } from "./PendingIndicator";
@@ -291,6 +292,7 @@ function AccountMenu({ fill, night }: { fill: boolean; night: boolean }) {
             {waiter ? <p className="truncate text-[13px] text-neutral-600">{me.user.name}</p> : null}
           </div>
           <DateDisplaySwitch />
+          <FullScreenToggle onDone={() => setOpen(false)} />
           <button
             type="button"
             onClick={async () => {
@@ -395,7 +397,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // gets shorter than 34rem: a tall band above it (the conflict tray) makes the page scroll instead of crushing the order panel.
   const fill = frame === "fill";
   return (
-    <div className={`flex min-h-screen flex-col ${fill ? "lg:h-dvh lg:min-h-0" : ""} ${night ? "kitchen-night" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${fill ? "lg:h-dvh lg:min-h-0" : ""} ${night ? "kitchen-night" : ""}`}>
       <a
         href="#content"
         className={`sr-only rounded-xl bg-white px-4 py-3 text-base font-semibold focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 ${focusRing}`}

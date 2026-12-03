@@ -247,7 +247,7 @@ function Toolbar({
               key={value}
               href={{ pathname: "/admin/catalog", query: { kind: value } }}
               aria-current={current ? "page" : undefined}
-              className={`inline-flex h-9 items-center gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
+              className={`inline-flex h-10 items-center pointer-coarse:h-11 gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
                 current ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
               } ${focusRing}`}
             >
@@ -276,7 +276,7 @@ function Toolbar({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-500 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
-          <button type="button" aria-label={t("clear_search")} onClick={() => onQuery("")} className={`-mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}>
+          <button type="button" aria-label={t("clear_search")} onClick={() => onQuery("")} className={`-mr-2 inline-flex size-10 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}>
             <X className="size-4" strokeWidth={2} aria-hidden="true" />
           </button>
         ) : null}
@@ -313,7 +313,7 @@ function Toolbar({
                 title={label}
                 aria-pressed={pressed}
                 onClick={() => chooseView(value)}
-                className={`inline-flex size-9 items-center justify-center rounded-[9px] motion-safe:transition-colors motion-safe:duration-150 ${
+                className={`inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-[9px] motion-safe:transition-colors motion-safe:duration-150 ${
                   pressed ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100"
                 } ${focusRing}`}
               >

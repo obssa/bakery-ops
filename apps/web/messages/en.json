@@ -18,6 +18,8 @@
     "sign_out": "Sign out"
   },
   "shell": {
+    "full_screen": "Full screen",
+    "leave_full_screen": "Leave full screen",
     "sync_online": "Online · all sent",
     "sync_sending": "Online · {count} waiting",
     "sync_offline": "Offline",

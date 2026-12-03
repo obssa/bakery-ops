@@ -36,6 +36,7 @@ import { useProductImages } from "@/lib/productImages";
 import { authed, can, useSession } from "@/lib/session";
 import { useStationHeader } from "@/lib/topBar";
 import { useNow } from "@/lib/useNow";
+import { useWakeLock } from "@/lib/useWakeLock";
 import { ICON_STROKE } from "../icons";
 import { StationHeaderActions } from "../StationHeaderActions";
 import { focusRing } from "../styles";
@@ -95,6 +96,8 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
   const t = useTranslations("production");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
+  // the board on the bakery's wall tablet stays on while it is open (lib/useWakeLock.ts)
+  useWakeLock(true);
   const me = useSession((s) => s.me);
   const params = useSearchParams();
 

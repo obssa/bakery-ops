@@ -14,7 +14,7 @@ import { ProductImage, Table } from "../ui";
 //   - SectionTabs: a section's own pages (Payment sections, Inventory sections) as a named navigation of links in a segment track, the
 //     current one brand-50 with brand-700 text, as the catalog's Products and Ingredients switch is drawn;
 //   - Toolbar, ToolbarSegments, ToolbarSelect, ToolbarField and SearchBox: the row of filters and actions under the title row, every control
-//     44 px tall, the segments 36 px inside their 46 px track;
+//     44 px tall, the segments 40 px (44 px on a touch screen) inside their white track;
 //   - TableCard: a table on a white card with an 18 px radius (the board's), the 13 px caps header, 48 px rows on hairline dividers, the
 //     first and last columns 20 px in, no line under the last row; a title row inside the card when the table has a visible title;
 //   - Notice: a line that says something about the screen itself (stale data, a view-only screen), amber for waiting or stale, blue for
@@ -38,16 +38,59 @@ export interface SectionTab {
   current: boolean;
 }
 
-/** A section's pages as segmented tabs: a `navigation` named `label`, each page a link, the current one `aria-current="page"`. */
+/**
+ * A section's pages as segmented tabs: a `navigation` named `label`, each page a link, the current one `aria-current="page"`. One row
+ * always: on a phone or a tablet held upright, where the tabs are wider than the window, the row scrolls sideways (no scrollbar drawn, a
+ * fade at the edge that has more) and the current tab is scrolled into view, instead of the tabs wrapping into two or three rows.
+ */
 export function SectionTabs({ label, tabs }: { label: string; tabs: readonly SectionTab[] }) {
+  const strip = useRef<HTMLElement>(null);
+  const [more, setMore] = useState({ start: false, end: false });
+  const currentHref = tabs.find((tab) => tab.current)?.href;
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const current = el.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = Math.max(0, current.offsetLeft - (el.clientWidth - current.offsetWidth) / 2);
+    }
+    function measure() {
+      if (!el) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const left = Math.abs(el.scrollLeft);
+      setMore((now) => {
+        const next = { start: left > 2, end: max - left > 2 };
+        return now.start === next.start && now.end === next.end ? now : next;
+      });
+    }
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      observer?.disconnect();
+    };
+  }, [currentHref, tabs.length]);
+  const fade = more.start && more.end
+    ? "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]"
+    : more.end
+      ? "[mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]"
+      : more.start
+        ? "[mask-image:linear-gradient(to_right,transparent,black_1.5rem)]"
+        : "";
   return (
-    <nav aria-label={label} className="flex max-w-full flex-wrap gap-1 self-start rounded-xl border border-neutral-200 bg-white p-1">
+    <nav
+      ref={strip}
+      aria-label={label}
+      className={`scrollbar-none flex max-w-full gap-1 self-start overflow-x-auto overscroll-x-contain rounded-xl border border-neutral-200 bg-white p-1 ${fade}`}
+    >
       {tabs.map(({ href, label: name, current }) => (
         <Link
           key={href}
           href={href}
           aria-current={current ? "page" : undefined}
-          className={`inline-flex h-9 items-center rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
+          className={`inline-flex h-10 shrink-0 items-center whitespace-nowrap pointer-coarse:h-11 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
             current ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
           } ${focusRing}`}
         >
@@ -94,7 +137,7 @@ export function ToolbarSegments<T extends string>({
             type="button"
             aria-pressed={pressed}
             onClick={() => onChange(segment.value)}
-            className={`inline-flex h-9 items-center gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
+            className={`inline-flex h-10 items-center pointer-coarse:h-11 gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
               pressed ? "bg-ink-100 text-ink-900" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
             } ${focusRing}`}
           >
@@ -154,7 +197,7 @@ export function SearchBox({
           type="button"
           aria-label={clearLabel}
           onClick={() => onChange("")}
-          className={`-mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}
+          className={`-mr-2 inline-flex size-10 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}
         >
           <X className="size-4" strokeWidth={2} aria-hidden="true" />
         </button>

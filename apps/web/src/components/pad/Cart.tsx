@@ -17,7 +17,7 @@ import { controlClass, focusRing } from "../styles";
 // on "My orders"). A refused send keeps the cart exactly as it was and marks the line the API names: the shortfall (ingredient, quantity
 // short, station) or another refusal, in the page language.
 
-const stepKey = `inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-[10px] bg-ground text-neutral-900 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-400 ${focusRing}`;
+const stepKey = `inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-[10px] bg-ground text-neutral-900 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-400 ${focusRing}`;
 
 function refusalText(refusal: Refusal, locale: Locale): string {
   return (locale === "am" ? refusal.message_am : refusal.message_en) || refusal.message_en || refusal.key;
@@ -131,7 +131,7 @@ function LineRow({
             value={trimDecimal(line.qty)}
             disabled={busy}
             onChange={(event) => onChange((c) => setQuantity(c, line.uuid, event.target.value))}
-            className={`block h-10 w-7 rounded-md bg-transparent text-center text-base font-semibold tabular-nums text-neutral-900 disabled:text-neutral-500 ${focusRing}`}
+            className={`block h-11 w-8 rounded-md bg-transparent text-center text-base font-semibold tabular-nums text-neutral-900 disabled:text-neutral-500 ${focusRing}`}
           />
           <button type="button" aria-label={t("increase", { name })} className={stepKey} disabled={busy} onClick={() => onChange((c) => stepLine(c, line.uuid, 1))}>
             <Plus className="size-4" strokeWidth={2.25} aria-hidden="true" />

@@ -23,6 +23,7 @@ import { StockStrip } from "./StockStrip";
 import { TicketCard } from "./TicketCard";
 import type { KdsTwins } from "./twins";
 import { useClock } from "@/lib/useDates";
+import { useWakeLock } from "@/lib/useWakeLock";
 
 // One display for a station kind (/kds/kitchen, /kds/bar): the user own station of that kind (a picker when there are several), its ticket
 // rail through the live feed, a chime on new tickets with a mute toggle. Step 6.3b (fresh-counter.md 3.3): kitchen night, the one dark
@@ -119,6 +120,8 @@ export function KdsScreen({ kind, twins }: { kind: "kitchen" | "bar"; /** the Am
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
   const { stations, loading } = useStations(kind);
+  // a display on the kitchen or bar wall stays on while it is open (lib/useWakeLock.ts)
+  useWakeLock(true);
   const [chosen, setChosen] = useState<number | null>(null);
   const stationId = stations.find((s) => s.id === chosen)?.id ?? stations[0]?.id ?? null;
   const shiftStation = useShiftStation({ stationId });

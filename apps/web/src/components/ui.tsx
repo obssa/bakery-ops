@@ -29,6 +29,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import type { ProductImageView } from "@/lib/api/types";
+import { useFocusTrap, useKeyboardReveal, useScrollLock } from "@/lib/layers";
 import {
   frameSize,
   initialsOf,
@@ -828,6 +829,10 @@ function ProductPlaceholder({ name, category, size }: { name: string; category?:
  * A dialog over the screen (the till's pay sheet and void form): named for screen readers, closed by Escape or a tap on
  * the backdrop. The page behind stays as it was; the dialog holds what must be decided before going on.
  *
+ * On a phone it is a sheet from the bottom edge, the window's whole width, clear of the home bar; from 600 px it is a card in the middle.
+ * While it is open the page behind does not scroll, Tab stays inside it, and on a touch screen a field that takes the focus is brought
+ * into view above the keyboard (lib/layers.ts).
+ *
  * `inline` shows the same dialog in the page's flow instead (the till's pay sheet beside the waiting list from 1024 px): not modal, no
  * backdrop, Escape inside it still closes it. Both looks keep one element tree, so switching between them (a tablet turned across 1024 px)
  * only changes classes: what the dialog holds is never mounted again, and a payment on its way keeps its state.
@@ -845,6 +850,10 @@ export function Modal({
   inline?: boolean;
   children: ReactNode;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useScrollLock(!inline);
+  useFocusTrap(dialog, !inline);
+  useKeyboardReveal(dialog, true);
   useEffect(() => {
     if (inline) return;
     function onKey(event: KeyboardEvent) {
@@ -855,12 +864,21 @@ export function Modal({
   }, [onClose, inline]);
 
   return (
-    <div className={inline ? "min-w-0" : "fixed inset-0 z-40 flex items-end justify-center bg-scrim p-4 sm:items-center"} onClick={inline ? undefined : onClose}>
+    <div
+      className={inline ? "min-w-0" : "fixed inset-0 z-40 flex items-end justify-center bg-scrim px-safe pt-3 tab:items-center tab:p-4"}
+      onClick={inline ? undefined : onClose}
+    >
       <div
+        ref={dialog}
         role="dialog"
         aria-modal={inline ? undefined : "true"}
         aria-label={label}
-        className={inline ? "min-w-0" : `max-h-full w-full ${size === "lg" ? "max-w-3xl" : "max-w-lg"} space-y-4 overflow-y-auto rounded-[20px] bg-white p-6 shadow-float`}
+        tabIndex={inline ? undefined : -1}
+        className={
+          inline
+            ? "min-w-0"
+            : `max-h-full w-full ${size === "lg" ? "max-w-3xl" : "max-w-lg"} space-y-4 overflow-y-auto overscroll-contain rounded-t-[20px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float outline-none tab:rounded-[20px] tab:p-6`
+        }
         onClick={inline ? undefined : (event) => event.stopPropagation()}
         onKeyDown={
           inline
@@ -878,14 +896,15 @@ export function Modal({
 
 /**
  * A panel from the side of the screen (step 4.5f: the audit log's entry): a dialog named for screen readers that takes the focus when it
- * opens, closed by Escape or a tap on the backdrop, the list behind it kept as it was. 480 px wide from the right (`lg`: 768 px, for a
- * table of before and after on a tablet); the whole width on a phone.
+ * opens, closed by Escape or a tap on the backdrop, the list behind it kept as it was (it does not scroll while the panel is open, and Tab
+ * stays inside the panel). 480 px wide from the right (`lg`: 768 px, for a table of before and after on a tablet); the whole width on a
+ * phone, clear of the notch and the home bar.
  */
 export function Drawer({ label, onClose, size = "md", children }: { label: string; onClose: () => void; size?: "md" | "lg"; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    panel.current?.focus();
-  }, []);
+  useScrollLock(true);
+  useFocusTrap(panel, true);
+  useKeyboardReveal(panel, true);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -902,7 +921,7 @@ export function Drawer({ label, onClose, size = "md", children }: { label: strin
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`h-full w-full ${size === "lg" ? "max-w-3xl" : "max-w-[480px]"} space-y-5 overflow-y-auto bg-white p-4 shadow-float sm:p-6 outline-none motion-safe:animate-drawer-in`}
+        className={`h-full w-full ${size === "lg" ? "max-w-3xl" : "max-w-[480px]"} space-y-5 overflow-y-auto overscroll-contain bg-white p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-float sm:p-6 outline-none motion-safe:animate-drawer-in`}
         onClick={(event) => event.stopPropagation()}
       >
         {children}

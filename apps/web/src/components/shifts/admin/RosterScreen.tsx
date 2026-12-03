@@ -65,14 +65,14 @@ export function RosterScreen() {
         <Toolbar>
           <ToolbarField label={t("roster.week_of")} type="date" value={anchor} onChange={(event) => setAnchor(event.target.value)} />
           <div className="flex flex-wrap gap-1 rounded-xl border border-neutral-200 bg-white p-1">
-            <Button type="button" variant="ghost" size="md" compact className="!min-h-9 rounded-[9px] text-sm" disabled={!valid} onClick={() => setAnchor(addDays(anchor, -7))}>
+            <Button type="button" variant="ghost" size="md" compact className="!min-h-10 rounded-[9px] text-sm pointer-coarse:!min-h-11" disabled={!valid} onClick={() => setAnchor(addDays(anchor, -7))}>
               <ChevronLeft className="size-4" strokeWidth={2} aria-hidden="true" />
               {t("roster.previous_week")}
             </Button>
-            <Button type="button" variant="ghost" size="md" compact className="!min-h-9 rounded-[9px] text-sm" disabled={!today} onClick={() => setAnchor(today)}>
+            <Button type="button" variant="ghost" size="md" compact className="!min-h-10 rounded-[9px] text-sm pointer-coarse:!min-h-11" disabled={!today} onClick={() => setAnchor(today)}>
               {t("roster.this_week")}
             </Button>
-            <Button type="button" variant="ghost" size="md" compact className="!min-h-9 rounded-[9px] text-sm" disabled={!valid} onClick={() => setAnchor(addDays(anchor, 7))}>
+            <Button type="button" variant="ghost" size="md" compact className="!min-h-10 rounded-[9px] text-sm pointer-coarse:!min-h-11" disabled={!valid} onClick={() => setAnchor(addDays(anchor, 7))}>
               {t("roster.next_week")}
               <ChevronRight className="size-4" strokeWidth={2} aria-hidden="true" />
             </Button>

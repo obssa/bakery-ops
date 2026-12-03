@@ -18,6 +18,8 @@
     "sign_out": "ውጣ"
   },
   "shell": {
+    "full_screen": "ሙሉ ስክሪን",
+    "leave_full_screen": "ከሙሉ ስክሪን ውጣ",
     "sync_online": "በመስመር ላይ · ሁሉም ተልኳል",
     "sync_sending": "በመስመር ላይ · {count} በመጠባበቅ ላይ",
     "sync_offline": "ከመስመር ውጭ",

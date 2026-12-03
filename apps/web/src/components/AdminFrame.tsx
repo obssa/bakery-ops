@@ -14,6 +14,7 @@ import { DateDisplaySwitch } from "./DateDisplaySwitch";
 import { DeviceGate } from "./DeviceGate";
 import { ICON_STROKE, SCREEN_ICONS, SECTION_ICONS } from "./icons";
 import { LanguageSwitcher, LanguageSwitcherWithQuery } from "./LanguageSwitcher";
+import { FullScreenToggle } from "./FullScreenToggle";
 import { NotificationBell } from "./NotificationBell";
 import { PendingIndicator } from "./PendingIndicator";
 import { RequireAuth } from "./RequireAuth";
@@ -238,6 +239,7 @@ function AccountCard() {
               <LanguageSwitcherWithQuery look="toggle" />
             </Suspense>
           </div>
+          <FullScreenToggle onDone={() => setOpen(false)} />
           <button
             type="button"
             onClick={async () => {

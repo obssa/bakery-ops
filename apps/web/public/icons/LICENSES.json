@@ -1,0 +1,7 @@
+{
+  "app.svg, maskable.svg and the PNGs made from them": {
+    "source": "the app's own mark (components/AppShell.tsx AppMark): the brand red square with lucide's 'croissant' line icon",
+    "license": "ISC (lucide-react, already a dependency)",
+    "notes": "PNGs rendered once from the SVGs at 180, 192 and 512 px; maskable keeps the icon inside the 80 % safe zone."
+  }
+}
