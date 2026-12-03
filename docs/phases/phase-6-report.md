@@ -1147,6 +1147,29 @@ its actions offers nothing until it is read again.
 
 Claim restated at `96bc39f` (the void dialog reads the payments' own actions before it says nothing can be voided: a settled order lists no void of its own, its payments do); the tag stays on `2f6bbd9`.
 
+**Phones and tablets, the foundations (phase-6/responsive-foundations, ADR 0033; Ramin, 2026-12-04).** Ramin found most screens not
+mobile friendly, even on a large phone, and asked for every page to work on small phones and to be made for tablets, which most staff
+will use. The survey found one layout switch at 1024 px, so a tablet held upright got the phone layout and a tablet on its side lost
+264 px to the sidebar. This PR lays the ground the screens move onto, one PR each after it:
+
+- **Device tiers (ADR 0033):** phone under 600 px, `tab:` from 600, `lg:` from 1024, `desk:` from 1366. `lib/useLayout.ts` answers the
+  same tiers in JS, for behaviour only.
+- **The page:**
+  - `viewport` (device width, `viewport-fit=cover`, the keyboard resizes the layout) and `min-h-dvh`.
+  - The safe-area utilities and touch defaults: no double-tap delay, no tap flash, fields at least 16 px on touch.
+  - `public/manifest.webmanifest` with the app's icons, so a tablet or a phone installs it and opens it standalone.
+  - "Full screen" in the person's menu on a touch screen that can do it.
+- **Dialogs and drawers:** a dialog is a bottom sheet on a phone and a card from 600 px. While one is open, the page behind does not
+  scroll, Tab stays inside it, and a focused field is scrolled above the keyboard (`lib/layers.ts`).
+- **Touch sizes:** section tabs, segments, the search's clear button and the roster's week buttons are 40 px, 44 px on touch. The
+  pad's stepper is 44 px. Every section's tab bar (inventory, payments, shifts, analytics) is one row that scrolls sideways, with the
+  current tab in view, instead of wrapping into rows.
+- **Wall screens stay on:** the kitchen and bar displays and the production board hold a screen wake lock (`lib/useWakeLock.ts`).
+- **Proof:** `screens-responsive` (p6-a11y) opens every page of the access table as the demo admin:
+  - **Widths:** 360 and 390 (en and am, mobile with touch), 768, 820, 1024, 1180 and 1366 (touch), and 1440.
+  - **Fails:** when a page scrolls sideways, naming what sticks out.
+  - **Records:** touch targets under 44 px, and saves every page at 390 and 820 in the artifact "screens".
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
