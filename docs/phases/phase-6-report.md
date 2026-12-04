@@ -1234,7 +1234,7 @@ a tablet first.
 - **After each deploy:** a new `@live` smoke (`screens-responsive-live.spec.ts`) opens the start page and Today as the E2E branch's
   admin at 390 px and 820 px, and fails if either scrolls sideways.
 
-Claim restated at `f535309`; the tag stays on `2f6bbd9`.
+Claim restated at `f8bccba`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
