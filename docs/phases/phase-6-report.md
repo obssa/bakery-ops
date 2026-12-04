@@ -1236,6 +1236,17 @@ a tablet first.
 
 Claim restated at `f8bccba`; the tag stays on `2f6bbd9`.
 
+**A screen that fails says what failed (phase-6/error-screen; Ramin, 2026-12-04).** Ramin's phone showed only the framework's line
+"Application error: a client-side exception has occurred", and a phone has no console to read. The app had no error boundary.
+- **Inside the shell** (`app/[locale]/error.tsx`): the failed screen is replaced under the bar by "Something went wrong on this
+  screen" with Reload and Back to start, in the page's language.
+- **When the shell itself fails** (`app/global-error.tsx`): the same page takes the whole document, its language read from the address.
+- **What failed** (`components/CrashReport.tsx`): one block a photo can carry, holding the error's name and message, the page, and the
+  first lines of where it was thrown. Reload first lets a waiting newer version of the app take over (the service worker's
+  SKIP_WAITING), so a device holding an old copy loads the current one.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
