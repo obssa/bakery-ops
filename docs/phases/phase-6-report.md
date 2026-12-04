@@ -1191,7 +1191,7 @@ sits in.
 - **The drawer and the bell:** the drawer locks the page behind it and keeps the keyboard inside it. On a phone the bell's panel spans
   the screen's width.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `ef4ea85`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
