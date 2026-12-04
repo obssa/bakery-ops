@@ -12,7 +12,7 @@ import { frameOf, isCurrent, isNightScreen } from "@/lib/screens";
 import { signOutTarget, useSession } from "@/lib/session";
 import { barMode, type BarMode } from "@/lib/shifts";
 import { useStationChrome } from "@/lib/station";
-import { BAR_NARROW_HIDDEN, BAR_WIDE_HIDDEN, useTopBarSlots } from "@/lib/topBar";
+import { BAR_COMPACT_HIDDEN, BAR_COMPACT_ONLY, useTopBarSlots } from "@/lib/topBar";
 import { useIsoDay } from "@/lib/useDates";
 import { useOnline } from "@/lib/useOnline";
 import { DateDisplaySwitch } from "./DateDisplaySwitch";
@@ -144,7 +144,7 @@ export function SyncChip({ compact = false }: { compact?: boolean }) {
     <Chip tone={tone} dot className="whitespace-nowrap">
       {compact ? (
         <>
-          <span aria-hidden="true" className={BAR_NARROW_HIDDEN}>{short}</span>
+          <span aria-hidden="true" className={BAR_COMPACT_HIDDEN}>{short}</span>
           <span className="sr-only">{text}</span>
         </>
       ) : (
@@ -292,7 +292,7 @@ function AccountMenu({ fill, night }: { fill: boolean; night: boolean }) {
             {waiter ? <p className="truncate text-[13px] text-neutral-600">{me.user.name}</p> : null}
           </div>
           {/* on a narrow bar (a phone) the language button lives here instead of in the bar */}
-          <div className={`flex items-center justify-between gap-3 ${BAR_WIDE_HIDDEN}`}>
+          <div className={`flex items-center justify-between gap-3 ${BAR_COMPACT_ONLY}`}>
             <span className="text-[13px] font-semibold text-neutral-700">{t("common.language")}</span>
             <Suspense fallback={<LanguageSwitcher look="toggle" />}>
               <LanguageSwitcherWithQuery look="toggle" />
@@ -374,7 +374,7 @@ function StationBar({ fill }: { fill: boolean }) {
         <div className="flex w-full flex-wrap items-center justify-end gap-1.5 tab:w-auto tab:shrink-0 tab:flex-nowrap tab:gap-2">
           <div ref={setActions} className="contents" />
           {signedIn ? <SyncChip compact /> : null}
-          <span className={`contents ${signedIn ? BAR_NARROW_HIDDEN : ""}`}>
+          <span className={`contents ${signedIn ? BAR_COMPACT_HIDDEN : ""}`}>
             <Suspense fallback={<LanguageSwitcher look="toggle" />}>
               <LanguageSwitcherWithQuery look="toggle" />
             </Suspense>

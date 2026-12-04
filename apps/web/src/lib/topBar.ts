@@ -25,8 +25,11 @@ export const BAR_LABEL = "@max-[70rem]/bar:sr-only";
 export const BAR_SHORT_ONLY = "hidden @max-[70rem]/bar:inline";
 /** not drawn on a phone's bar (under 40 rem) */
 export const BAR_NARROW_HIDDEN = "@max-[40rem]/bar:hidden";
-/** drawn only on a phone's bar, in the bar's menus (the language button moves into the person's menu there) */
-export const BAR_WIDE_HIDDEN = "@min-[40rem]/bar:hidden";
+/** not drawn on a compact bar (under 56 rem: a phone, a tablet held upright), so the screen's name keeps its room: the sync chip's word,
+ * the language button (which moves into the person's menu there) */
+export const BAR_COMPACT_HIDDEN = "@max-[56rem]/bar:hidden";
+/** drawn only on a compact bar, in the bar's menus: the language row of the person's menu */
+export const BAR_COMPACT_ONLY = "@min-[56rem]/bar:hidden";
 
 export interface StationHeader {
   /** the screen's name, in the page's language */
