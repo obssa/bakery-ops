@@ -1208,6 +1208,29 @@ Claim restated at `ef4ea85`; the tag stays on `2f6bbd9`.
 
 Claim restated at `09b022d`; the tag stays on `2f6bbd9`.
 
+**Phones and tablets, the stations (phase-6/tablet-stations, ADR 0033).** The fourth part: the screens staff work at all day, shaped for
+a tablet first.
+- **Pad and till order view** (`pad/OrderingSurface.tsx`, `MenuPanel.tsx`):
+  - **Under 1024 px:** the order is a dock at the screen's foot ("N items · total", "View order"). It opens a sheet with the lines and
+    their steppers over the menu, closed by "Hide order", Escape or a tap on the scrim.
+  - **From 1024 px:** a side panel, 300 to 380 px wide.
+  - **The menu:** fills its own width with cards about 156 px wide, so an upright tablet shows four columns.
+- **Till:** in a dialog (a phone, an upright tablet), "Complete payment" stays at the sheet's foot while the rows above scroll. The
+  waiting list is 280 to 360 px wide from 1024 px, which leaves room for the sheet on a 1024 tablet.
+- **Kitchen and bar displays, production board:** on a tablet held upright and on a phone, one lane at a time behind a switcher
+  (New · Cooking · Ready with live counts, a dot on a new ticket), its cards two abreast from 600 px. From 1024 px, all lanes side by
+  side as before.
+- **Shift count:** the count's lines become cards where the table does not fit (the tables kit).
+- **Start page:** larger cards on tablets, with a pressed state for touch.
+- **Touch targets:** 44 px where the sweep found them short: the catalog's row links, the people's on-call boxes, switches on a touch
+  screen, Today's card links. The sweep now counts a field's frame and a card's stretched tap area as what a finger presses.
+- **Table cards:** a column of buttons under a named column (the roster's days) keeps its label. Only an unnamed column is a row's
+  actions.
+- **After each deploy:** a new `@live` smoke (`screens-responsive-live.spec.ts`) opens the start page and Today as the E2E branch's
+  admin at 390 px and 820 px, and fails if either scrolls sideways.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
