@@ -356,7 +356,7 @@ function StationBar({ fill }: { fill: boolean }) {
             <p className="flex min-w-0 items-baseline gap-2">
               <span className={`truncate text-lg font-semibold leading-tight ${night ? "text-night-text" : "text-neutral-900"}`}>{title}</span>
               {titleAm && titleAm !== title ? (
-                <span lang="am" className={`truncate text-[15px] font-medium @max-[48rem]/bar:hidden ${night ? "text-night-text-muted" : "text-neutral-600"}`}>
+                <span lang="am" className={`truncate text-[15px] font-medium ${BAR_COMPACT_HIDDEN} ${night ? "text-night-text-muted" : "text-neutral-600"}`}>
                   <span aria-hidden="true">· </span>
                   {titleAm}
                 </span>
