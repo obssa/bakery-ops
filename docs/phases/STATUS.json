@@ -223,8 +223,8 @@
       "report": "docs/phases/phase-6-report.md",
       "gate_job": "gate-p6",
       "gate_run_url": "https://github.com/obssa/bakery-ops/actions/runs/43293686644",
-      "done_commit": "fa00462f9a39b9b0a966b60aba3c7ed5acff2411",
-      "done_at": "2026-12-04T01:52:58Z",
+      "done_commit": "f5353090b1a4f7ebe149061c84128a34f2f117e5",
+      "done_at": "2026-12-04T02:18:09Z",
       "adrs": [
         "0022-product-photos-storage-and-serving",
         "0023-design-system-and-tokens"
