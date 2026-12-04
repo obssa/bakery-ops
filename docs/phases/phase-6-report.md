@@ -1245,7 +1245,7 @@ Claim restated at `f8bccba`; the tag stays on `2f6bbd9`.
   first lines of where it was thrown. Reload first lets a waiting newer version of the app take over (the service worker's
   SKIP_WAITING), so a device holding an old copy loads the current one.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `442882b`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
