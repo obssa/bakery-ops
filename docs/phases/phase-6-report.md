@@ -1228,7 +1228,8 @@ a tablet first.
   actions.
 - **Station bar after the captures** (they showed the kitchen display's and the production board's names squeezed to a letter at 820 px,
   and the till's bar four rows tall on a phone):
-  - **Under 56 rem of bar:** the language button moves into the person's menu, and the sync chip keeps only its dot.
+  - **Under 56 rem of bar:** the language button moves into the person's menu, the sync chip keeps only its dot, and the screen's Amharic
+    name beside the English one is left out (the Amharic page names the screen in Amharic).
   - **The till's cash chip:** shows only its figure on a shorter bar; its words are still read.
 - **After each deploy:** a new `@live` smoke (`screens-responsive-live.spec.ts`) opens the start page and Today as the E2E branch's
   admin at 390 px and 820 px, and fails if either scrolls sideways.
