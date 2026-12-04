@@ -12,6 +12,7 @@ import { multiplyDecimal } from "@/lib/decimal";
 import { createCashFeed } from "@/lib/live/cash";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { useSession } from "@/lib/session";
+import { BAR_LABEL } from "@/lib/topBar";
 import { focusRing } from "../styles";
 import { useBarPanel } from "./useBarPanel";
 
@@ -126,7 +127,8 @@ function Loaded({ shift, look }: { shift: Shift; look: "panel" | "summary" }) {
         onClick={panel.toggle}
         className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-100 motion-safe:transition-colors motion-safe:duration-150 ${focusRing}`}
       >
-        {t("cash_title")}
+        {/* in the station bar: on a shorter bar (a phone, a tablet held upright) the words are read and the figure is drawn */}
+        <span className={BAR_LABEL}>{t("cash_title")}</span>
         <span className="font-semibold tabular-nums text-neutral-900">
           {summary.expected_total} {currency}
         </span>
