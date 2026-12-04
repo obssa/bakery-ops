@@ -1193,6 +1193,21 @@ sits in.
 
 Claim restated at `ef4ea85`; the tag stays on `2f6bbd9`.
 
+**Phones and tablets, the tables (phase-6/responsive-tables, ADR 0033).** The third part: the admin console's tables, filters and charts.
+- **Every kit table takes one of two shapes from its own box** (`lib/responsiveTable.ts`, `components/admin/kit.tsx` TableCard,
+  InnerTable and the new ResponsiveTableBox):
+  - **Cards:** when the box is under 560 px, or under 80 % of the table's minimum width. Each row is a card: its first cell the title,
+    every other cell a line named by its column (read from the table's own header), its buttons the last line. Readers still hear a
+    table: the parts get their roles explicitly.
+  - **Table:** otherwise. It scrolls sideways with its first column held in place.
+  - **What that gives:** a phone gets cards; a tablet held upright gets cards for the wide tables of figures and the table for the
+    narrow ones.
+- **Hand-made tables join the kit:** the catalog's two lists, a payment method's removed history and a shift's two cash tables.
+- **Filters on a phone:** the audit log's, payments' and reconciliation's filters fold behind one "Show filters" button.
+- **Charts:** narrow bar charts and Today's hourly chart name fewer hours, so the labels never collide.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
