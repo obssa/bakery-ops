@@ -1206,7 +1206,7 @@ Claim restated at `ef4ea85`; the tag stays on `2f6bbd9`.
 - **Filters on a phone:** the audit log's, payments' and reconciliation's filters fold behind one "Show filters" button.
 - **Charts:** narrow bar charts and Today's hourly chart name fewer hours, so the labels never collide.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `09b022d`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
