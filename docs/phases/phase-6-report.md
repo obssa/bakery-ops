@@ -1175,6 +1175,24 @@ will use. The survey found one layout switch at 1024 px, so a tablet held uprigh
 
 Claim restated at `ebd42e0`; the tag stays on `2f6bbd9`.
 
+**Phones and tablets, the frames (phase-6/responsive-frames, ADR 0033).** The second part of the series: the two frames every screen
+sits in.
+- **Station bar** (`AppShell` StationBar, the pad, till, kitchen and bar displays, production board and count):
+  - **Sticky and one row from 600 px:** the bar sizes itself from its own width (a container), not the window's.
+  - **Phone:** two short rows.
+  - **Narrower bars:** the title shortens, and the screen's buttons drop their words for their icons, which readers still hear
+    (`lib/topBar.ts` BAR_LABEL). The pad's "My orders" keeps its count beside the icon.
+  - **On a phone,** the language button moves into the person's menu. Signed out, there is no menu, so it stays in the bar.
+- **Admin console** (`AdminFrame`):
+  - **Phone:** a sticky top bar with the menu drawer.
+  - **Tablet portrait (600 to 1023 px):** a rail of icons with short names, the bell and the person's button. The full menu is one tap
+    away in the drawer.
+  - **From 1024 px:** the sidebar, narrower (240 px) up to 1366 px.
+- **The drawer and the bell:** the drawer locks the page behind it and keeps the keyboard inside it. On a phone the bell's panel spans
+  the screen's width.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
