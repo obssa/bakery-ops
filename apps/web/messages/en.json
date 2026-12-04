@@ -17,6 +17,13 @@
     "main": "Screens",
     "sign_out": "Sign out"
   },
+  "crash": {
+    "title": "Something went wrong on this screen",
+    "body": "Nothing you saved is lost. Tap Reload. If this screen comes back, send a photo of it to your admin: the line below says what failed.",
+    "reload": "Reload",
+    "start": "Back to start",
+    "details": "What failed"
+  },
   "shell": {
     "full_screen": "Full screen",
     "leave_full_screen": "Leave full screen",
