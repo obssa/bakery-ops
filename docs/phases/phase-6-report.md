@@ -1226,6 +1226,10 @@ a tablet first.
   screen, Today's card links. The sweep now counts a field's frame and a card's stretched tap area as what a finger presses.
 - **Table cards:** a column of buttons under a named column (the roster's days) keeps its label. Only an unnamed column is a row's
   actions.
+- **Station bar after the captures** (they showed the kitchen display's and the production board's names squeezed to a letter at 820 px,
+  and the till's bar four rows tall on a phone):
+  - **Under 56 rem of bar:** the language button moves into the person's menu, and the sync chip keeps only its dot.
+  - **The till's cash chip:** shows only its figure on a shorter bar; its words are still read.
 - **After each deploy:** a new `@live` smoke (`screens-responsive-live.spec.ts`) opens the start page and Today as the E2E branch's
   admin at 390 px and 820 px, and fails if either scrolls sideways.
 
