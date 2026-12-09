@@ -1317,7 +1317,7 @@ The first-time setup guide, linked from the checklist (ADR 0034):
   as the page asks since the gaps above.
 - **Pictures:** the guide reads without them for now; they come from a capture spec run on a fresh branch on CI, in their own PR.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `e6270ff`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
