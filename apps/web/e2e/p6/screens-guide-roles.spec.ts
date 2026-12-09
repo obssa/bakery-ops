@@ -129,6 +129,7 @@ interface WaiterOrder {
   id: number;
   order_no: string | number;
   status: string;
+  table_code?: string | null;
   lines: { id: number; status: string; item: { id: number } }[];
 }
 
@@ -802,8 +803,12 @@ test.describe("guide pictures: the role guides", () => {
 
       await orders.click();
       const drawer = page.getByRole("dialog", { name: msg(locale, "pad.orders_title"), exact: true });
-      const orderCard = (order: WaiterOrder) =>
-        drawer.getByRole("article").filter({ has: page.getByRole("heading", { name: new RegExp(`^${escapeRe(fmt(locale, "pad.order_heading", { no: String(order.order_no) }))}(?: · .*)?$`) }) });
+      // the number alone may repeat (an open order of an earlier day keeps its number), so its table is matched too
+      const orderCard = (order: WaiterOrder) => {
+        const heading = escapeRe(fmt(locale, "pad.order_heading", { no: String(order.order_no) }));
+        const table = order.table_code ? ` · .*(?<![\\p{L}\\p{N}])${escapeRe(order.table_code)}(?![\\p{L}\\p{N}]).*` : "(?: · .*)?";
+        return drawer.getByRole("article").filter({ has: page.getByRole("heading", { name: new RegExp(`^${heading}${table}$`, "u") }) });
+      };
       const firstCard = orderCard(firstOrder);
       const serveFirst = firstCard.getByRole("button", { name: fmt(locale, "pad.serve_line", { name: named(locale, first) }), exact: true }).first();
       await shot(locale, "ready-serve", [firstCard, serveFirst]);
@@ -1290,7 +1295,8 @@ test.describe("guide pictures: the role guides", () => {
       await confirm.getByRole("button", { name: msg("am", "shifts.close"), exact: true }).click();
       const closing = await cashierShiftIn(admin, till, ["counting"]);
       if (!closing) throw new Error("the till's shift did not go to its closing count");
-      await strip.getByRole("link", { name: msg("am", "shifts.open_count"), exact: true }).click();
+      // the panel is still open, and while it is the count's link is there, not on the strip: one visible copy on the page
+      await page.getByRole("link", { name: msg("am", "shifts.open_count"), exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/shifts/count/\\?shift=${closing.id}`));
 
       // the drawer, declared as expected, with a float left for the next shift
