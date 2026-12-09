@@ -1364,7 +1364,7 @@ lock; manager closes shifts too"), ADR 0035:
 - **Managers close shifts:** already so (they count at every station through `stations.all`, and `CloseShiftTest` covers a manager
   closing any station's shift); the action's description now says so instead of naming `shifts.manage`, which is the admin's.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `1d58b14`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
