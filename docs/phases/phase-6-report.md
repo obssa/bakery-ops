@@ -1268,6 +1268,39 @@ had the endpoints, the web had no page for them. This PR adds those pages, so th
 
 Claim restated at `fd72b6d`; the tag stays on `2f6bbd9`.
 
+**The setup checklist, the in-app Help and the setup's last gaps (phase-6/setup-checklist, phase-6/help-center, phase-6/setup-gaps;
+Ramin, 2026-12-09, ADR 0034).** These continue the first-time setup above.
+- **"Set up your bakery":**
+  - The admin's Today shows the setup as 13 steps, in the order they depend on each other.
+  - Each step ticks itself from the branch's own data and links to its page.
+  - The card can be folded and goes away when every step is done.
+  - Admin > System always lists the same steps.
+  - A source that cannot be read leaves its step unknown, and an unknown step alone never keeps the card on screen.
+- **Help, at `/help`:**
+  - It opens for everyone, signed in or not, in both languages.
+  - The Help home has a search over the guides.
+  - The guide page has its contents, numbered steps, Tip and Careful boxes, zoomable pictures and an "Open this page" link.
+  - The first guide is "How the bakery system works". Its "Who does what" table is checked against the API's permission matrix.
+  - Help is linked from the account menus, the admin sidebar, the start page and the sign-in page.
+  - The role guides and the setup guide, with their screenshots, follow in their own PRs.
+- **The gaps the setup guide would otherwise have had to skip:**
+  - **Where a product is made:** "Made at" for a product made to order, so its lines reach the kitchen or bar screen. "Baked at" for one
+    made in batches, so the planner and New batch can ask for it. Both are on the new item page and on the product's page, and the
+    products step waits for both.
+  - **A person after adding them:** their name, role, language, whether they can sign in, and a new password, from Manage. The admin's
+    own role and status stay out of reach there.
+  - **A station after adding it:** its names and its shifts switch, from Edit in the stations table.
+- **Proof:**
+  - `screens-setup-logic.spec.ts` checks the checklist's rules and which station writes a save sends.
+  - `screens-help-logic.spec.ts` checks that every guide word exists in both languages with no English left in the Amharic, every page
+    and link exists, and "Who does what" matches the matrix.
+  - `screens-setup.spec.ts` does the details, the password, the station edit and the checklist through the pages.
+  - `new-item-recipe.spec.ts` creates a product made at a station and reads its station back.
+- **Left open:** the API does not yet refuse an admin who demotes or switches off themselves (or the last admin) through
+  `PATCH /users/{id}`. The screen keeps it out of reach; a server rule is a follow-up.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
