@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronsUpDown, LogOut, Menu, WifiOff, X } from "lucide-react";
+import { HelpLink } from "./help/HelpLink";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -352,6 +353,7 @@ function Rail({ inert, menuOpen, panelId, onMenu }: { inert: boolean; menuOpen: 
           })}
         </ul>
       </nav>
+      <HelpLink look="rail" />
       <NotificationBell placement="above" />
       <button
         type="button"
@@ -428,6 +430,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         </div>
         {signedIn ? (
           <div className="space-y-2.5 border-t border-neutral-200 px-3.5 pb-5 pt-3">
+            <HelpLink look="row" onFollow={follow} />
             <SyncChip />
             <AccountCard />
           </div>

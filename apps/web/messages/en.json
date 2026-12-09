@@ -118,6 +118,234 @@
       }
     }
   },
+  "help": {
+    "title": "Help",
+    "link": "Help and guides",
+    "read": "Read the guides",
+    "open_app": "Open the app",
+    "sign_in": "Sign in",
+    "zoom": "Enlarge the picture: {name}",
+    "zoom_short": "Tap to enlarge",
+    "close": "Close",
+    "breadcrumb": "Where you are",
+    "more_guides": "More guides",
+    "previous": "Previous guide",
+    "next": "Next guide",
+    "contents": "Contents",
+    "tip": "Tip",
+    "careful": "Careful",
+    "open_page": "Open this page",
+    "roles_caption": "Which screens each role opens",
+    "roles_role": "Role",
+    "screens": {
+      "pad": "Waiter pad",
+      "till": "Cashier till",
+      "kds_kitchen": "Kitchen display",
+      "kds_bar": "Bar display",
+      "production": "Production board",
+      "count": "Shift count",
+      "admin": "Admin console"
+    },
+    "access": {
+      "yes": "Opens it",
+      "station": "Opens it at a station they work at",
+      "no": "Does not open it"
+    },
+    "roles_station_note": "The pin means: only at a station the person works at. The admin sets a person's stations under People, with Manage.",
+    "roles_admin_note": "Everyone can open the admin console, but each person sees only the pages their role allows. People, Devices, Payment methods and System are the admin's alone.",
+    "home_title": "Help and guides",
+    "home_intro": "Step-by-step guides with pictures of the real screens, for every role in the bakery. They open without signing in and in both languages, and a page you have read once opens again without a connection.",
+    "search": "Search the guides",
+    "search_placeholder": "Search, for example: pad code, refund, count",
+    "start_here": "Start here",
+    "all_guides": "All guides",
+    "no_match": "No guide matches your search. Try a shorter word.",
+    "for_you": "For your role",
+    "sections_count": "{count, plural, one {# section} other {# sections}}",
+    "guides": {
+      "how_it_works": {
+        "title": "How the bakery system works",
+        "summary": "The whole system on one page: how an order travels from the waiter to the kitchen and the till, how baking, stock and shifts fit together, and who does what.",
+        "for": "For everyone who works at the bakery. Read it first."
+      }
+    },
+    "how_it_works": {
+      "big_picture": {
+        "title": "One system for the whole bakery",
+        "intro": "Every order, every gram of stock, every batch from the oven and every birr taken is written in one place, by the person who did it, at the moment they did it. Nobody keeps a separate notebook: the screens are the record.",
+        "one_system": {
+          "title": "What the system keeps",
+          "body": "Five things, all linked, so a sale, the stock it used and the money it brought always agree:",
+          "p1": "<b>Orders</b>: what each table or customer asked for, which station makes it, and its state from sent to paid.",
+          "p2": "<b>Stock</b>: every ingredient and product at every place, changed only by recorded movements.",
+          "p3": "<b>Production</b>: the batches the bakers make, from the request to the confirmed count.",
+          "p4": "<b>Shifts</b>: who worked at each station, and the stock they counted at the start and the end.",
+          "p5": "<b>Money</b>: every payment by its payment method, with its reference or receipt photo, and every void or refund with who approved it."
+        },
+        "screens": {
+          "title": "The screens, and who uses each",
+          "body": "Each job has its own screen, sized for the tablet it runs on. After signing in, each person lands on their own screen; the grid button <ui>Screens</ui> in the top bar lists the others they may open.",
+          "p1": "<b>Waiter pad</b>: waiters take table orders on a shared tablet, each unlocking it with their own short code.",
+          "p2": "<b>Cashier till</b>: the cashier takes payments, sells at the counter, prints receipts and counts the cash drawer.",
+          "p3": "<b>Kitchen display</b> and <b>Bar display</b>: the chef and the barista see each line sent to them and mark it as it is made.",
+          "p4": "<b>Production board</b>: the cake and bread bakers take requests, bake the batch and count what was made.",
+          "p5": "<b>Shift count</b>: anyone on a shift counts their station's stock when the shift opens and closes.",
+          "p6": "<b>Admin console</b>: the manager and the admin run the day, the stock, the money and the setup from here.",
+          "tip": "The table under <b>Who does what</b> below shows exactly which screens each role opens."
+        }
+      },
+      "orders": {
+        "title": "The life of an order",
+        "intro": "An order goes through the same six steps whether a waiter takes it at a table or the cashier sells at the counter. Each step is one tap by the person whose job it is, and everyone else sees it at once.",
+        "take": {
+          "title": "The waiter or the cashier takes the order",
+          "body": "On the Waiter pad the waiter picks the table, taps the products, adds any note for the kitchen and taps <ui>Send order</ui>. At the counter the cashier does the same on the Cashier till, under <ui>New order</ui>.",
+          "p1": "Each product goes to its own station: a coffee to the bar, a dish to the kitchen, a cake from the display case.",
+          "p2": "One order can hold lines for several stations; each station sees only its own lines.",
+          "p3": "The waiter follows their own orders under <ui>My orders</ui> on the pad."
+        },
+        "stock_gate": {
+          "title": "The system checks the stock before it sends",
+          "body": "When the order is sent, the system works out every ingredient each line needs from its recipe and holds that stock for the order. If a station does not have enough, the order is not sent: the short line turns red and says what is missing, so the waiter can change it before the customer waits for nothing.",
+          "careful": "A product that has run out shows greyed out with <ui>Out of stock</ui> on the pad. Nobody switches it off by hand: it comes back as soon as stock arrives."
+        },
+        "kitchen": {
+          "title": "The kitchen and the bar make it",
+          "body": "The line appears on the station's display in <ui>New</ui> with a chime. The chef or barista taps <ui>Accept</ui> when they start it and <ui>Ready</ui> when it is done.",
+          "p1": "A ticket's timer turns amber after 5 minutes and red after 10, so nothing is forgotten.",
+          "p2": "A line that cannot be made is rejected with a reason; the waiter sees the reason on the pad.",
+          "p3": "When a line is ready, the waiter's pad chimes and shows it as ready."
+        },
+        "ready": {
+          "title": "Ready is the moment the stock is used",
+          "body": "Sending an order only holds the stock. The ingredients leave the station's stock when the line is marked ready, because that is when they were really used. A line rejected before it is ready gives its stock back.",
+          "tip": "This is why the stock on the screens matches the shelves: nothing is taken away for a dish that was never made."
+        },
+        "served": {
+          "title": "The waiter serves it",
+          "body": "The waiter takes the ready line to the table and taps <ui>Served</ui> under <ui>My orders</ui>. The ticket then leaves the kitchen or bar display; there is no button for it there."
+        },
+        "pay": {
+          "title": "The cashier takes the payment",
+          "body": "The order waits on the Cashier till under <ui>Unpaid orders</ui>. The cashier opens it, picks how the customer pays and taps <ui>Complete payment</ui>.",
+          "p1": "Cash shows the change to give. A bank or mobile transfer asks for its reference number or a photo of the receipt, as the admin set it up.",
+          "p2": "One order can be split across several payment methods, up to six.",
+          "p3": "The receipt is printed, or the customer scans its code with their phone.",
+          "p4": "Later the manager checks each transfer against the bank statement and marks it verified."
+        },
+        "fix": {
+          "title": "Fixing a mistake: void or refund",
+          "body": "An order that is not paid yet is voided; a paid order is refunded. Either way the cashier starts it and a manager or the admin types their PIN to approve it, with a reason. Nothing is deleted: the void or refund is a new record beside the original.",
+          "careful": "Never share your PIN. Every approval carries the name of the person whose PIN was typed."
+        }
+      },
+      "production": {
+        "title": "Baking in batches",
+        "intro": "Cakes, bread and pastries are made in batches on the Production board. A card moves left to right: requested, in the oven, checked, done.",
+        "ask": {
+          "title": "Someone asks for a batch",
+          "body": "A request lands in <ui>Requested</ui> in one of four ways:",
+          "p1": "By itself, when the display case runs out of a product the till sells.",
+          "p2": "From the till or the kitchen, with <ui>Request production</ui> on the display case.",
+          "p3": "With <ui>New batch</ui> on the board.",
+          "p4": "On a schedule, from the manager's Production planner."
+        },
+        "bake": {
+          "title": "The baker accepts, bakes and counts",
+          "body": "A baker at that station taps <ui>Accept request</ui>, then <ui>Start batch</ui> when the oven is free. Starting checks that the recipe's ingredients are there. When the batch comes out, the baker taps <ui>Finish · count made</ui> and enters what was made and what was wasted."
+        },
+        "confirm": {
+          "title": "Someone else confirms the count",
+          "body": "At a station that needs an overseer, the batch waits in <ui>Pending confirmation</ui> until someone other than the baker checks it and taps <ui>Confirm batch</ui>. Only then is it added to stock. Elsewhere it goes straight to <ui>Done today</ui>.",
+          "tip": "The admin chooses which stations need an overseer, and who the overseers are, under People."
+        },
+        "display": {
+          "title": "The batch goes to the display case",
+          "body": "Confirmed batches go to the place the recipe names, usually the display case, where the till can sell them at once. The recipe's ingredients leave the bakery's stock at the same moment."
+        }
+      },
+      "stock": {
+        "title": "Stock: one ledger",
+        "intro": "The stock is never typed over. Every change is a movement written in the ledger with who made it, where and why, and the figure on the screen is the sum of those movements.",
+        "places": {
+          "title": "Places and stations",
+          "body": "Stock lives in places: the store, the kitchen, the bar, the cake room, the bakery, the display case. Most places belong to a station, and a station uses the stock of its own place. The store feeds the others."
+        },
+        "moves": {
+          "title": "What moves the stock",
+          "body": "Each of these writes its own movement, and nothing else can change a figure:",
+          "p1": "<b>A purchase</b> confirmed by the manager adds stock at the receiving place and updates the average cost.",
+          "p2": "<b>A transfer</b> moves stock from one place to another once the store side confirms it.",
+          "p3": "<b>A sale</b> uses the ingredients of each line when it is ready.",
+          "p4": "<b>A batch</b> uses its ingredients and adds the product it made.",
+          "p5": "<b>A count</b> approved by the manager corrects any difference found on the shelves, with its reason.",
+          "p6": "<b>A refund</b> can put returned products back."
+        },
+        "low": {
+          "title": "When stock runs low",
+          "body": "Every station screen shows its stock along the bottom, amber when low and red when out. From there anyone on the floor can ask the store for more with <ui>Request transfer</ui>. The manager sees the same alerts on Today and plans a purchase from the reorder list."
+        },
+        "correct": {
+          "title": "Mistakes are corrected, never erased",
+          "body": "If a figure is wrong, the fix is a new movement that says why, never an edit of the old one. So the ledger always shows the full story, and the audit log shows who did each thing."
+        }
+      },
+      "shifts": {
+        "title": "Shifts and counts",
+        "intro": "Each station runs its own shift. Counting the stock at the start and the end of a shift shows exactly which shift a difference happened in, and who was on duty.",
+        "start": {
+          "title": "Start the shift and count",
+          "body": "At the start, someone at the station taps <ui>Start shift</ui> in the strip under the top bar, then <ui>Open the count</ui>. They count each item on the shelves; a figure that differs from the last closing needs a reason. When the count is handed in, the shift is open."
+        },
+        "close": {
+          "title": "Close the shift and count again",
+          "body": "At the end, they tap the shift chip in the top bar, then <ui>Close shift</ui>, and count again. The station's stock is held still until the closing count is handed in.",
+          "tip": "The cashier's till shift also counts the cash drawer, note by note."
+        },
+        "decide": {
+          "title": "Co-sign, approve, lock",
+          "body": "A handed-in count goes through up to three checks, as the admin set the counting rules:",
+          "p1": "<b>Co-sign</b>: a second person, never the counter, confirms the figures.",
+          "p2": "<b>Approve</b>: when a line differs, the manager reads the reasons and approves; the differences become stock corrections.",
+          "p3": "<b>Lock</b>: the approved count is locked and chained to the one before it, so it can never be changed quietly. A manager who doubts a count sends it back to be counted again."
+        }
+      },
+      "roles": {
+        "title": "Who does what",
+        "intro": "What each person may open and do comes from their role, and the server checks it on every action, not only the screen. The table shows which screens each role opens."
+      },
+      "everyday": {
+        "title": "Everyday basics",
+        "intro": "A few things that work the same on every screen.",
+        "sign_in": {
+          "title": "Signing in",
+          "body": "Each person signs in with their phone number and password, given by the admin. On the shared waiter pad, the pad stays signed in and each waiter unlocks it with their own short code; it locks itself after a minute without a touch.",
+          "careful": "Never use someone else's account or code: everything you do is recorded under your name."
+        },
+        "sync": {
+          "title": "Online, offline and the sync chip",
+          "body": "The chip in the top bar says whether the tablet is connected and whether everything has been sent:",
+          "p1": "<ui>Online · all sent</ui>: all is well.",
+          "p2": "<ui>Offline</ui>: the connection is lost. Orders and payments are kept on the tablet and sent by themselves when it comes back.",
+          "p3": "A count of changes still waiting means they are on their way; leave the tablet on until it clears.",
+          "p4": "A change the server refused shows in a tray to edit and send again, or to discard."
+        },
+        "language": {
+          "title": "Language, dates and times",
+          "body": "Every screen works in Amharic and English; the language switch is in the account menu and on the sign-in page. Times read on the Ethiopian clock, and the admin can show the international time beside it.",
+          "tip": "Each person chooses how dates read for them under <ui>Dates</ui> in the account menu: the Ethiopian calendar, the Gregorian calendar, or both."
+        },
+        "bell": {
+          "title": "Notifications",
+          "body": "The bell tells you what needs you: a count waiting for approval, a transfer to confirm, stock running out. Tap a notice to open its page."
+        },
+        "help": {
+          "title": "Finding help",
+          "body": "This guide opens from the account menu on every station screen, from the foot of the admin menu, and from the sign-in page. A <b>?</b> button beside a heading explains that part of the screen."
+        }
+      }
+    }
+  },
   "shell": {
     "full_screen": "Full screen",
     "leave_full_screen": "Leave full screen",

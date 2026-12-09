@@ -1,0 +1,142 @@
+import type { Role } from "../api/types";
+
+// The in-app Help (ADR 0034): every guide, its sections and its steps, in reading order. The words are in the message files under `help`
+// (both languages, so the bilingual checks cover them); this registry says what exists, in which order, with which picture. A step's
+// message keys are help.<guide>.<section>.<step>.{title, body, p1…pN, tip, careful}, a section's help.<guide>.<section>.{title, intro}, a
+// guide's help.guides.<guide>.{title, summary, for}. Keys use underscores where an address uses a hyphen (messageKey).
+//
+// A step with `shot` shows the picture public/help/<locale>/<guide>/<section>-<step>.webp, taken on the CI stack by the guide's capture spec
+// (e2e/p6/screens-guide-*.spec.ts) with numbered markers over the controls the step names, and committed by the owner (ADR 0006: the
+// pipeline never commits). e2e/p6/screens-help-logic.spec.ts fails when a picture or a message is missing in either language.
+
+export const GUIDE_IDS = ["how-it-works", "setup", "admin", "manager", "cashier", "waiter", "kitchen-bar", "bakers", "problems"] as const;
+export type GuideId = (typeof GUIDE_IDS)[number];
+
+export interface GuideStep {
+  id: string;
+  /** a picture of this step (public/help/<locale>/<guide>/<section>-<step>.webp) */
+  shot?: boolean;
+  /** how many short points follow the body (p1…pN) */
+  points?: number;
+  /** a "Tip" box after the step */
+  tip?: boolean;
+  /** a "Careful" box after the step */
+  careful?: boolean;
+  /** the page the step is done on: an "Open this page" link for whoever may open it (lib/access.ts) */
+  link?: string;
+}
+
+export interface GuideSection {
+  id: string;
+  /** an intro paragraph under the section's title */
+  intro?: boolean;
+  /** a section drawn from data rather than steps */
+  special?: "roles";
+  steps: GuideStep[];
+}
+
+export interface Guide {
+  id: GuideId;
+  /** the roles the guide is written for, to put the reader's own first on the Help home; empty: everyone */
+  roles: readonly Role[];
+  sections: GuideSection[];
+}
+
+/** A guide's or a section's id as a message key segment. */
+export function messageKey(id: string): string {
+  return id.replace(/-/g, "_");
+}
+
+/** The address of a guide, without the locale ("/help/setup"). */
+export function guideHref(id: GuideId, section?: string): string {
+  return `/help/${id}${section ? `#${section}` : ""}`;
+}
+
+/** The file of a step's picture under public/, in one language. */
+export function shotPath(locale: string, guide: GuideId, section: string, step: string): string {
+  return `help/${locale}/${guide}/${section}-${step}.webp`;
+}
+
+export const GUIDES: readonly Guide[] = [
+  {
+    id: "how-it-works",
+    roles: [],
+    sections: [
+      { id: "big-picture", intro: true, steps: [
+          { id: "one-system", points: 5 },
+          { id: "screens", points: 6, tip: true },
+        ] },
+      { id: "orders", intro: true, steps: [
+          { id: "take", points: 3, link: "/pad" },
+          { id: "stock-gate", careful: true },
+          { id: "kitchen", points: 3, link: "/kds/kitchen" },
+          { id: "ready", tip: true },
+          { id: "served" },
+          { id: "pay", points: 4, link: "/till" },
+          { id: "fix", careful: true },
+        ] },
+      { id: "production", intro: true, steps: [
+          { id: "ask", points: 4 },
+          { id: "bake", link: "/production" },
+          { id: "confirm", tip: true },
+          { id: "display" },
+        ] },
+      { id: "stock", intro: true, steps: [
+          { id: "places" },
+          { id: "moves", points: 6 },
+          { id: "low", link: "/admin/inventory/reorder" },
+          { id: "correct" },
+        ] },
+      { id: "shifts", intro: true, steps: [
+          { id: "start" },
+          { id: "close", tip: true },
+          { id: "decide", points: 3, link: "/admin/shifts" },
+        ] },
+      { id: "roles", intro: true, special: "roles", steps: [] },
+      { id: "everyday", intro: true, steps: [
+          { id: "sign-in", careful: true },
+          { id: "sync", points: 4 },
+          { id: "language", tip: true },
+          { id: "bell" },
+          { id: "help" },
+        ] },
+    ],
+  },
+];
+
+export function guideOf(id: GuideId): Guide | null {
+  return GUIDES.find((guide) => guide.id === id) ?? null;
+}
+
+/** The guides before and after one, in reading order, for the links at a guide's foot. */
+export function neighbours(id: GuideId): { previous: Guide | null; next: Guide | null } {
+  const index = GUIDES.findIndex((guide) => guide.id === id);
+  return { previous: index > 0 ? GUIDES[index - 1]! : null, next: index >= 0 && index < GUIDES.length - 1 ? GUIDES[index + 1]! : null };
+}
+
+/** Every picture the guides show, for the check that each exists in both languages. */
+export function allShots(): { guide: GuideId; section: string; step: string }[] {
+  return GUIDES.flatMap((guide) => guide.sections.flatMap((section) => section.steps.filter((step) => step.shot).map((step) => ({ guide: guide.id, section: section.id, step: step.id }))));
+}
+
+/** Every message key the guides read, for the check that each exists in both languages. */
+export function allKeys(): string[] {
+  const keys: string[] = [];
+  for (const guide of GUIDES) {
+    const g = messageKey(guide.id);
+    keys.push(`help.guides.${g}.title`, `help.guides.${g}.summary`, `help.guides.${g}.for`);
+    for (const section of guide.sections) {
+      const s = `help.${g}.${messageKey(section.id)}`;
+      keys.push(`${s}.title`);
+      if (section.intro) keys.push(`${s}.intro`);
+      for (const step of section.steps) {
+        const k = `${s}.${messageKey(step.id)}`;
+        keys.push(`${k}.title`, `${k}.body`);
+        for (let i = 1; i <= (step.points ?? 0); i += 1) keys.push(`${k}.p${i}`);
+        if (step.tip) keys.push(`${k}.tip`);
+        if (step.careful) keys.push(`${k}.careful`);
+      }
+    }
+  }
+  return keys;
+}

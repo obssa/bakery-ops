@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LogIn } from "lucide-react";
+import { ArrowRight, LifeBuoy, LogIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, type ComponentType } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -65,6 +65,8 @@ export function StartScreens() {
       ) : (
         screens.map(({ href, key }) => <Card key={href} href={href} icon={SCREEN_ICONS[key]} name={t(`nav.${key}`)} action={t("home.open")} />)
       )}
+      {/* Help (ADR 0034): how each role works and the first-time setup, for everyone, signed in or not */}
+      <Card href="/help" icon={LifeBuoy} name={t("help.title")} action={t("help.read")} />
     </ul>
   );
 }

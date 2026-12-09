@@ -24,7 +24,7 @@ export function isCurrent(pathname: string, href: string): boolean {
  * panel (fresh-counter.md 3.2); from 1024 px it holds the rest of the window, and each zone scrolls on its own. `station`: every other page
  * sits under the station top bar in the shell's padded `main`.
  */
-export type ShellFrame = "admin" | "login" | "fill" | "station";
+export type ShellFrame = "admin" | "login" | "help" | "fill" | "station";
 
 /** The station screens drawn edge to edge (`fill`). */
 const FILL_SCREENS = ["/pad"] as const;
@@ -32,6 +32,8 @@ const FILL_SCREENS = ["/pad"] as const;
 export function frameOf(pathname: string): ShellFrame {
   if (isCurrent(pathname, "/admin")) return "admin";
   if (isCurrent(pathname, "/login")) return "login";
+  // the Help pages (ADR 0034) draw their own header, open to anyone, signed in or not
+  if (isCurrent(pathname, "/help")) return "help";
   if (FILL_SCREENS.some((href) => isCurrent(pathname, href))) return "fill";
   return "station";
 }

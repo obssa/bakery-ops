@@ -1,6 +1,7 @@
 "use client";
 
 import { Croissant, LayoutGrid, LogOut } from "lucide-react";
+import { HelpLink } from "./help/HelpLink";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -300,6 +301,7 @@ function AccountMenu({ fill, night }: { fill: boolean; night: boolean }) {
           </div>
           <DateDisplaySwitch />
           <FullScreenToggle onDone={() => setOpen(false)} />
+          <HelpLink look="menu" onFollow={() => setOpen(false)} />
           <button
             type="button"
             onClick={async () => {
@@ -416,7 +418,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("skip_to_content")}
       </a>
       {/* the admin console draws its own frame, the band included (AdminFrame) */}
-      {frame === "login" || frame === "admin" ? null : (
+      {frame === "login" || frame === "help" || frame === "admin" ? null : (
         <>
           <StationBar fill={fill} />
           <StationNoticePlace />
@@ -429,7 +431,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="content"
           className={
-            frame === "login"
+            frame === "login" || frame === "help"
               ? "flex flex-1 flex-col"
               : fill
                 ? "flex w-full flex-1 flex-col px-4 py-6 sm:px-6 has-[[data-shell-fill]]:p-0 lg:min-h-[34rem] lg:overflow-y-auto"

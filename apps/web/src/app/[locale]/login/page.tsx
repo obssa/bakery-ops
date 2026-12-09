@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AppMark, BrandName } from "@/components/AppShell";
 import { LanguageSwitcher, LanguageSwitcherWithQuery } from "@/components/LanguageSwitcher";
+import { HelpLink } from "@/components/help/HelpLink";
 import { PageHeader } from "@/components/ui";
 import { enterLocale, titledBy, type LocaleProps } from "@/lib/page";
 import { DemoLogins } from "./DemoLogins";
@@ -64,8 +65,11 @@ export default async function LoginPage(props: LocaleProps) {
           <DemoLogins />
         </div>
 
-        <footer className="border-t border-neutral-200 pt-4">
+        <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-neutral-200 pt-4">
           <p className="text-[13px] text-neutral-600">{t("login.forgot")}</p>
+          <p className="text-[14px]">
+            <HelpLink look="text" />
+          </p>
         </footer>
       </div>
     </div>

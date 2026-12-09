@@ -31,6 +31,10 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   "/production": { anyOf: ["production.view"] },
   "/shifts/count": { anyOf: ["shifts.view"] },
 
+  // Help (ADR 0034): open to anyone; a signed-out reader opens it too (the pages have no guard)
+  "/help": { anyOf: [] },
+  "/help/how-it-works": { anyOf: [] },
+
   "/admin": { anyOf: [], console: true },
   "/admin/catalog": { anyOf: ["catalog.view"] },
   "/admin/catalog/new": { anyOf: ["catalog.manage"] },
