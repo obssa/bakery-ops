@@ -1363,7 +1363,7 @@ A branch always keeps an active admin (found while writing the admin's guide):
   thousands of items left by earlier runs, and the unfiltered lookups timed out. The setup screens spec, which gives the shared waiter a
   new password through the person drawer, now drops the sessions the test process keeps for them, since that password ends them.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `d478f80`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
