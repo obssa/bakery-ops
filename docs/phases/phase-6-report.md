@@ -1345,7 +1345,7 @@ The setup guide's pictures, committed:
   file in both languages and stays small.
 - **The @live job** may take 45 minutes: its runs take 23 to 29, and a single retry cancelled it at 30.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `e940d05`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
