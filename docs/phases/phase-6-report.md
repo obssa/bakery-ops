@@ -1266,7 +1266,7 @@ had the endpoints, the web had no page for them. This PR adds those pages, so th
   - `screens-setup.spec.ts` does it all through the pages on the CI stack: a station, a person's work stations and pad code, a place, and
     an opening count and cost read back from the ledger, then the same count again writes nothing. It also checks the page at 390 px.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `fd72b6d`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
