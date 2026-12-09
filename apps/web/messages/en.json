@@ -928,7 +928,7 @@
         "intro": "See how the bakery is doing over any range of days.",
         "analytics": {
           "title": "Read the figures",
-          "body": "Analytics opens on Overview; the tabs at the top lead to the other pages. Choose a range such as <ui>7 days</ui>, tick <ui>Compare with the previous period</ui> to see the change, and read the headline figures, starting with <ui>Revenue</ui>. <ui>Export</ui> downloads the page as a spreadsheet, a plain table or a page to print.",
+          "body": "Analytics opens on Overview; the tabs at the top lead to the other pages. Choose a range such as <ui>7 days</ui>, tick <ui>Compare with the previous period</ui> to see the change, and read the headline figures, starting with <ui>Revenue</ui>. On the other pages, Export downloads the page as a spreadsheet, a plain table or a page to print.",
           "p1": "<b>Sales</b>, <b>Payment methods</b> and <b>Products</b>: what sold, how it was paid, and each product's figures.",
           "p2": "<b>Stations</b>, <b>Staff</b> and <b>Shifts</b>: each station's work, each person's, and each shift's.",
           "p3": "<b>Net revenue</b> is the revenue less the refunds; <b>Voids</b> and <b>Cancelled orders</b> show what did not become a sale.",
