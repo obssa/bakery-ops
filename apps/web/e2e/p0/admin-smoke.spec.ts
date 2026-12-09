@@ -171,6 +171,10 @@ test.describe("p0 admin smoke", () => {
     // exact: a product that is made shows its recipe, whose lines have "Unit, line 1" (phase-6/new-item-recipe); made in batches, the
     // recipe is optional and left empty here
     await form.getByLabel("Unit", { exact: true }).selectOption({ label: "Piece (pcs)" });
+    // made in batches, it is baked at a station (phase-6/setup-gaps); a branch with no station that makes things says so instead
+    const bakedAt = form.getByLabel("Baked at", { exact: true });
+    await expect(bakedAt.or(form.getByText("Add a kitchen, bar, cake room or bakery station first"))).toBeVisible({ timeout: 30_000 });
+    if (await bakedAt.count()) await bakedAt.selectOption({ index: 1 });
     await form.getByRole("button", { name: "Create product" }).click();
     await expect(page.getByRole("status").filter({ hasText: `Created “${bread.en}”.` })).toBeVisible({ timeout: 30_000 });
     await breadcrumb.getByRole("link", { name: "Catalog" }).click();
