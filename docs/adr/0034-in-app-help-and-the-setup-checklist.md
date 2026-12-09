@@ -36,7 +36,7 @@ A survey of the web app (main `81d62ae`) found:
    - **What is written:** the admin types what is on the shelf now, in the item's base unit. The page writes the difference from what the ledger holds as one `count_adjustment` (rule 1: the ledger stays the only way stock changes), with a `client_uuid`.
    - **Saving twice is safe:** the same count saved again writes nothing.
    - **Costs:** a bought item's cost goes through the existing opening-cost endpoint. That endpoint accepts it once, and its 409 `inventory.cost.exists` is shown as "already costed".
-   - **The shift rule** (ADR 0013, on live): stock at a place whose station runs shifts changes only while a shift is open there, and the page says so. The guide's way is the store first, since it runs no shifts, then a transfer to each station.
+   - **The shift rule** (ADR 0013, on live): stock at a place whose station runs shifts changes only while a shift is open there, and the page says so. The guide's way is the store first, since it runs no shifts; each station then asks the store for its share by a transfer once its first shift is open (a transfer confirmed into a closed station is refused, `inventory.shift.required`).
 3. **Help lives in the app** (later steps):
    - **Where:** `/app/{en,am}/help/…`, one fixed page per guide, because static export allows no dynamic segment beyond the locale.
    - **Who can open it:** anyone, without signing in, since the screenshots show only demo data.
@@ -46,7 +46,8 @@ A survey of the web app (main `81d62ae`) found:
    - A Playwright spec signs in as each demo role and captures each step, with numbered markers over the controls the text names.
    - The first-time setup is captured on a fresh branch, by doing the whole setup through the pages, so the guide is also a test that a new bakery can be set up.
    - The pipeline never commits (ADR 0006). The owner pulls the images from the run's artifact, reviews them and commits them as webp.
-   - The service worker does not precache them, so a tablet's install stays small. A page read once is kept for offline use by a runtime cache.
+   - The service worker does not precache them, so a tablet's install stays small. A page read once is kept for offline use by a runtime cache (`help-images`, StaleWhileRevalidate, since a picture taken again keeps its URL).
+   - `scripts/guide_shots.py` turns a run's `screens` artifact into `apps/web/public/help/<locale>/<guide>/<id>.webp`.
 5. **The setup checklist reads live data** (later step).
    - Each step on the admin's Today page is done when the data exists, for example a station that serves orders, or every waiter holding a pad code.
    - Nothing new is stored, and there is no flag to forget: a branch that is set up shows no checklist.

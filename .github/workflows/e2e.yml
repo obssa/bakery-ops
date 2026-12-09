@@ -43,6 +43,10 @@ jobs:
       # use the documented local/CI password (Database\Seeders\Demo\DemoCredentials::LOCAL_PASSWORD).
       DEMO_ADMIN_PHONE: "+251900000101"
       DEMO_ADMIN_PASSWORD: demo-bakery-local
+      # The admin of a brand-new, empty branch that the first-time setup guide's capture sets up from scratch (ADR 0034,
+      # e2e/p6/screens-guide-setup.spec.ts). Throwaway credentials for the CI stack only, like E2E_ADMIN_*.
+      GUIDE_ADMIN_PHONE: "+251911000098"
+      GUIDE_ADMIN_PASSWORD: ci-guide-admin-password
     steps:
       - uses: actions/checkout@v4
 
@@ -69,6 +73,12 @@ jobs:
         run: >-
           docker compose -f compose.yml -f compose.ci.yml exec -T app
           php artisan bakery:create-admin "$E2E_ADMIN_PHONE" --name="E2E Admin" --branch="E2E Test Branch" --password="$E2E_ADMIN_PASSWORD"
+
+      - name: Create the guide admin in a fresh branch
+        if: inputs.phase == 6
+        run: >-
+          docker compose -f compose.yml -f compose.ci.yml exec -T app
+          php artisan bakery:create-admin "$GUIDE_ADMIN_PHONE" --name="Guide Admin" --branch="Guide Bakery" --password="$GUIDE_ADMIN_PASSWORD"
 
       - uses: pnpm/action-setup@v4
         with: { version: 9 }
