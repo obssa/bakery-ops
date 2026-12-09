@@ -950,7 +950,8 @@
           "p1": "Every station that worked has closed its shift and handed in its closing count; the cashier has counted the drawer.",
           "p2": "Counts waiting for a decision is empty, or what is left there is for someone else to decide.",
           "p3": "No transfer is left under Requested, and every delivery that arrived is confirmed.",
-          "p4": "Tomorrow morning's batches are scheduled on the planner."
+          "p4": "Tomorrow morning's batches are scheduled on the planner.",
+          "tip": "A station that left without closing: you can close any station's shift yourself. Open that station's screen and tap <ui>Close shift</ui> in its shift strip, then see that its closing count is handed in."
         }
       },
       "problems": {

@@ -252,7 +252,7 @@ export const GUIDES: readonly Guide[] = [
           { id: "weekly", points: 3 },
         ] },
       { id: "close", steps: [
-          { id: "checklist", points: 4 },
+          { id: "checklist", points: 4, tip: true },
         ] },
       { id: "problems", steps: [
           { id: "pin" },
