@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
+use Laravel\Sanctum\Contracts\HasAbilities;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -134,6 +135,7 @@ final class UsersController
         $tokens = $user->tokens();
         $caller = $request->user();
         if ($caller instanceof User && $caller->id === $user->id) {
+            /** @var HasAbilities|null $current a TransientToken under Sanctum::actingAs */
             $current = $caller->currentAccessToken();
             if ($current instanceof PersonalAccessToken) {
                 $tokens->whereKeyNot($current->getKey());
