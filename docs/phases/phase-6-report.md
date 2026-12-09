@@ -1333,7 +1333,7 @@ The setup guide's pictures, made on CI (ADR 0034, decision 4):
 - **Offline:** the service worker leaves `out/help/` out of the precache and keeps a picture once a page has shown it (`help-images`,
   StaleWhileRevalidate); `web-build` checks both, and that the help pages are in the export.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `981effe`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
