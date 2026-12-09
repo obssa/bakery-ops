@@ -21,6 +21,7 @@ import { backupState, heartbeatState, type SystemStatus } from "@/lib/system";
 import { useClock, useDateFormat } from "@/lib/useDates";
 import { useNow } from "@/lib/useNow";
 import { useFreshness, useNames } from "../analytics/shared";
+import { SetupChecklist } from "./SetupChecklist";
 import { saveBlob } from "../payments/shared";
 import { buttonClass, focusRing } from "../styles";
 import { Alert, Chip, PageHeader, ProductImage, Skeleton, Status, type Tone } from "../ui";
@@ -149,6 +150,7 @@ export function TodayScreen({ titleAm, shiftsAm }: { titleAm?: string; shiftsAm?
         actions={full ? <DayActions range={range} weekday={weekday} today={today} /> : undefined}
       />
       <div className="flex flex-col gap-6">
+        <SetupChecklist />
         {full ? (
           <>
             {overview.error ? <Alert>{errorText.message(overview.error)}</Alert> : null}

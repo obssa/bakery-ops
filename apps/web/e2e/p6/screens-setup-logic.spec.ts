@@ -4,11 +4,13 @@ import en from "../../messages/en.json";
 import { canOpen, ROUTES } from "../../src/lib/access";
 import type { Item, Me, Unit } from "../../src/lib/api/types";
 import { baseUnitOf, bought, openingDelta, stocked } from "../../src/lib/openingStock";
+import { setupNeeded, setupProgress, setupSteps, type SetupSnapshot } from "../../src/lib/setupChecklist";
 import { PLACE_DEFAULTS, PLACE_TYPES, STATION_CODES, STATION_NAMES, freeStationCodes, nextPlaceType } from "../../src/lib/setupDefaults";
 
-// The first-time setup screens (ADR 0034, plan "In-app help and the setup checklist", PR 1): the names a new station or stock place starts
-// with, which items Opening stock lists and costs, the unit it counts in and the movement a count makes, and who may open the page. Plain
-// logic, no browser and no API: it runs in p6-a11y beside the screens, as the other *-logic specs do.
+// The first-time setup (ADR 0034, plan "In-app help and the setup checklist"). PR 1, the screens: the names a new station or stock place
+// starts with, which items Opening stock lists and costs, the unit it counts in and the movement a count makes, and who may open the page.
+// PR 2, the checklist (lib/setupChecklist.ts): when each step is done, to do or unknown, and when the card shows. Plain logic, no browser
+// and no API: it runs in p6-a11y beside the screens, as the other *-logic specs do.
 
 function item(overrides: Partial<Item>): Item {
   return {
@@ -112,5 +114,107 @@ test.describe("setup: opening stock", () => {
     expect(ROUTES["/admin/inventory/opening"]).toEqual({ anyOf: ["inventory.adjust"] });
     expect(canOpen(me(["inventory.adjust", "inventory.view"]), "/admin/inventory/opening")).toBe(true);
     expect(canOpen(me(["inventory.view"]), "/admin/inventory/opening")).toBe(false);
+  });
+});
+
+/** A branch with everything set up, as the demo bakery is; each test takes one thing away. */
+function setUp(): SetupSnapshot {
+  return {
+    stations: [
+      { id: 1, code: "till", name: "Till", tracks_shifts: true },
+      { id: 2, code: "kitchen", name: "Kitchen", tracks_shifts: true },
+      { id: 3, code: "store", name: "Store", tracks_shifts: false },
+    ],
+    places: [{ station_id: 1 }, { station_id: 2 }, { station_id: 3 }],
+    categories: [{ kind: "product" }, { kind: "ingredient" }],
+    items: [
+      { kind: "ingredient", is_active: true, deleted_at: null },
+      { kind: "product", is_active: true, deleted_at: null },
+    ],
+    menuItems: 4,
+    anyMovement: true,
+    channels: [{ is_enabled: true }, { is_enabled: false }],
+    receipt: { phone: null, tin: "0012345678", address_en: null, address_am: null },
+    tables: [{ is_active: true }],
+    people: [
+      { name: "Admin", roles: ["admin"], is_active: true, has_short_code: false, stations: [] },
+      { name: "Chef", roles: ["chef"], is_active: true, has_short_code: false, stations: [{}] },
+      { name: "Waiter", roles: ["waiter"], is_active: true, has_short_code: true, stations: [] },
+      { name: "Pad 1", roles: ["waiter"], is_active: true, has_short_code: false, stations: [] },
+    ],
+    devices: [{ revoked_at: null }],
+    templates: [{ is_active: true, station_ids: [1, 2] }],
+  };
+}
+
+function stateOf(snapshot: SetupSnapshot, id: string): string | undefined {
+  return setupSteps(snapshot).find((step) => step.id === id)?.state;
+}
+
+test.describe("setup: the checklist", () => {
+  test("a branch that is set up has every step done and shows no card", () => {
+    const steps = setupSteps(setUp());
+    expect(steps.map((step) => [step.id, step.state])).toEqual(steps.map((step) => [step.id, "done"]));
+    expect(setupProgress(steps)).toEqual({ done: 13, total: 13 });
+    expect(setupNeeded(steps)).toBe(false);
+  });
+
+  test("a new branch starts with nothing done but the payment methods its creation brings", () => {
+    const fresh: SetupSnapshot = {
+      ...setUp(),
+      stations: [],
+      places: [],
+      categories: [],
+      items: [],
+      menuItems: 0,
+      anyMovement: false,
+      receipt: { phone: null, tin: null, address_en: null, address_am: " " },
+      tables: [],
+      people: [{ name: "Admin", roles: ["admin"], is_active: true, has_short_code: false, stations: [] }],
+      devices: [],
+      templates: [],
+    };
+    const steps = setupSteps(fresh);
+    expect(steps.filter((step) => step.state === "done").map((step) => step.id)).toEqual(["channels", "tables"]);
+    expect(setupNeeded(steps)).toBe(true);
+    // every step links to a page the admin can open
+    for (const step of steps) expect(ROUTES[step.href], step.href).toBeDefined();
+  });
+
+  test("names what is missing: stations without a place or a template, people without stations, waiters without any code", () => {
+    const s = setUp();
+    const steps = setupSteps({
+      ...s,
+      places: [{ station_id: 1 }],
+      templates: [{ is_active: true, station_ids: [1] }, { is_active: false, station_ids: [2] }],
+      people: [...s.people!.filter((p) => p.name !== "Waiter" && p.name !== "Chef"), { name: "Baker", roles: ["bread_baker"], is_active: true, has_short_code: false, stations: [] }],
+    });
+    const of = (id: string) => steps.find((step) => step.id === id)!;
+    expect(of("places")).toMatchObject({ state: "todo", missing: ["Kitchen", "Store"] });
+    // the store runs no shifts: only the kitchen lacks a template (the switched-off one does not count)
+    expect(of("shifts")).toMatchObject({ state: "todo", missing: ["Kitchen"] });
+    // the pad's own account is listed only because no waiter has a code at all
+    expect(of("assignments")).toMatchObject({ state: "todo", missing: ["Baker", "Pad 1"] });
+  });
+
+  test("the till alone is not a bakery, and a store alone is not a place to make anything", () => {
+    expect(stateOf({ ...setUp(), stations: [{ id: 1, code: "till", name: "Till", tracks_shifts: true }] }, "stations")).toBe("todo");
+    expect(stateOf({ ...setUp(), stations: [{ id: 3, code: "store", name: "Store", tracks_shifts: false }] }, "stations")).toBe("todo");
+  });
+
+  test("tables are needed only where waiters serve; the receipt needs one detail of the shop", () => {
+    const noWaiters = { ...setUp(), tables: [], people: setUp().people!.filter((p) => !p.roles.includes("waiter")) };
+    expect(stateOf(noWaiters, "tables")).toBe("done");
+    expect(stateOf({ ...setUp(), tables: [{ is_active: false }] }, "tables")).toBe("todo");
+    expect(stateOf({ ...setUp(), receipt: { phone: null, tin: null, address_en: null, address_am: null } }, "receipt")).toBe("todo");
+    expect(stateOf({ ...setUp(), receipt: { phone: "+251 11 000 0000", tin: null, address_en: null, address_am: null } }, "receipt")).toBe("done");
+  });
+
+  test("a source that cannot be read leaves its steps unknown, and unknown alone does not keep the card", () => {
+    const steps = setupSteps({ ...setUp(), menuItems: null, devices: null });
+    expect(steps.find((step) => step.id === "products")?.state).toBe("unknown");
+    expect(steps.find((step) => step.id === "devices")?.state).toBe("unknown");
+    expect(setupNeeded(steps)).toBe(false);
+    expect(setupProgress(steps)).toEqual({ done: 11, total: 13 });
   });
 });

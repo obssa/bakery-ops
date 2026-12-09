@@ -5,6 +5,7 @@ import en from "../../messages/en.json";
 import { uuid } from "../support/api";
 import { fontsReady, settledAnimations } from "../support/a11y";
 import { live, requireAdmin } from "../support/env";
+import { freshDevice } from "../support/devices";
 import { ensureStaff, findOrCreateStation, ledgerReasonsOf, loginOnce, unitLookup } from "../support/fixture";
 import { openAs } from "../support/pad";
 
@@ -13,6 +14,9 @@ import { openAs } from "../support/pad";
 // stations and a fresh pad code from Manage, a New stock place, and Opening stock: a count of a new ingredient at that place writes one
 // count_adjustment of the difference and its opening cost, and the same count saved again writes nothing. The waiter's work stations are
 // put back as they were. Captures for review at 1180 x 820, and the Opening stock page at 390 without sideways scroll.
+//
+// PR 2, the checklist: Today shows "Set up your bakery" to the E2E branch's admin (a branch still being set up), with the steps' progress,
+// and the demo bakery, which is set up, shows none on Today while Admin > System lists all 13 steps done.
 
 const SHOTS = path.join("test-results", "screens");
 const TABLET = { width: 1180, height: 820 };
@@ -165,4 +169,43 @@ test.describe("screens: the first-time setup", () => {
     await noSidewaysScroll(page, "Opening stock at 390");
     await capture(page, "setup-opening-stock-390-en");
   });
+
+  test("Today shows the checklist on a branch still being set up, and none on the demo bakery, which is set up", async ({ page }) => {
+    test.setTimeout(180_000);
+    const t = en.setup;
+    const credentials = requireAdmin(test.skip);
+    const { api: admin } = await loginOnce(credentials.phone, credentials.password);
+    await page.setViewportSize(TABLET);
+    const snapshot = page.waitForResponse((response) => response.url().includes("/ledger?per_page=1"));
+    await openAs(page, admin, "en/admin/");
+    await snapshot;
+    const card = page.getByRole("region", { name: t.title });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText(/^\d+ of 13 steps done$/)).toBeVisible();
+    await expect(card.getByRole("listitem")).toHaveCount(13);
+    await capture(page, "setup-checklist-today-1180-en");
+
+    const phone = process.env.DEMO_ADMIN_PHONE ?? "";
+    const password = process.env.DEMO_ADMIN_PASSWORD ?? "";
+    test.skip(!phone || !password, "the demo bakery is seeded on the CI stack (e2e.yml)");
+    const { api: demo } = await loginOnce(phone, password);
+    const device = await freshDevice(demo, "setup");
+    const demoPage = await page.context().browser()!.newPage({ viewport: TABLET });
+    try {
+      const read = demoPage.waitForResponse((response) => response.url().includes("/ledger?per_page=1"));
+      await openAs(demoPage, demo, "en/admin/system/", { device });
+      await read;
+      const status = demoPage.getByRole("region", { name: t.title });
+      await expect(status).toBeVisible({ timeout: 30_000 });
+      await expect(status.getByText("13 of 13 steps done")).toBeVisible();
+      const today = demoPage.waitForResponse((response) => response.url().includes("/ledger?per_page=1"));
+      await openAs(demoPage, demo, "en/admin/", { device });
+      await today;
+      await demoPage.waitForTimeout(500);
+      await expect(demoPage.getByRole("region", { name: t.title })).toHaveCount(0);
+    } finally {
+      await demoPage.close();
+    }
+  });
 });
+

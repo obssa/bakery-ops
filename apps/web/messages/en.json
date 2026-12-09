@@ -24,6 +24,100 @@
     "start": "Back to start",
     "details": "What failed"
   },
+  "setup": {
+    "title": "Set up your bakery",
+    "progress": "{done} of {total} steps done",
+    "hide": "Hide steps",
+    "show": "Show steps",
+    "intro": "Work down the list from the top: each step needs the ones above it. A step ticks itself as soon as it is done, and this card goes away when every step is done.",
+    "missing": "Still missing: {names}{more, plural, =0 {} one { and # more} other { and # more}}",
+    "unknown": "This step could not be checked from here. Open it to see.",
+    "state": {
+      "done": "done",
+      "todo": "to do",
+      "unknown": "not checked"
+    },
+    "steps": {
+      "stations": {
+        "title": "Add your stations",
+        "todo": "The till, and where food and drinks are made or baked: the kitchen, the bar, the cake room, the bakery.",
+        "done": "The till and at least one making station are there.",
+        "action": "Open People"
+      },
+      "places": {
+        "title": "Give every station a stock place",
+        "todo": "Where each station keeps its stock, such as the kitchen's shelves or the till's display case.",
+        "done": "Every station has its stock place.",
+        "action": "Open Stock"
+      },
+      "categories": {
+        "title": "Make the menu's categories",
+        "todo": "The groups the waiter's pad shows, such as Breads, Cakes, Hot drinks.",
+        "done": "The menu has its categories.",
+        "action": "Add a category"
+      },
+      "ingredients": {
+        "title": "Add your ingredients",
+        "todo": "Everything you buy to make products: flour, sugar, milk, coffee beans, each with its unit.",
+        "done": "Ingredients are in the catalog.",
+        "action": "Open the catalog"
+      },
+      "products": {
+        "title": "Add products with a price and a station",
+        "todo": "What you sell, each with its price, the station that makes it, its recipe and a photo. A product is on sale once it has a price and a station.",
+        "done": "Products are on sale.",
+        "action": "Open the catalog"
+      },
+      "opening": {
+        "title": "Enter the opening stock",
+        "todo": "Count what is on the shelves today and type it in, with what it cost, so the stock and the costs start right.",
+        "done": "The stock has its first figures.",
+        "action": "Open Opening stock"
+      },
+      "channels": {
+        "title": "Check the payment methods",
+        "todo": "Turn on the ways customers pay you, such as cash, telebirr or a bank transfer.",
+        "done": "At least one payment method is on. Check that the list matches how you are paid.",
+        "action": "Open Payment methods"
+      },
+      "receipt": {
+        "title": "Fill in the receipt details",
+        "todo": "Your address, phone and TIN as the customer's receipt prints them.",
+        "done": "The receipt carries your details.",
+        "action": "Open Receipts"
+      },
+      "tables": {
+        "title": "Add the tables",
+        "todo": "The tables the waiters serve, so each order belongs to a table.",
+        "done": "The tables are there, or no waiter serves tables.",
+        "action": "Open Tables"
+      },
+      "people": {
+        "title": "Add your staff",
+        "todo": "Everyone who uses Bakery Ops, each with a role and the language their screens open in.",
+        "done": "Your staff can sign in.",
+        "action": "Open People"
+      },
+      "assignments": {
+        "title": "Give each person their stations and pad codes",
+        "todo": "A chef, a barista or a baker sees only their own stations' work; a waiter unlocks the shared pad with a 4-digit code. Use Manage on each person.",
+        "done": "Everyone has their stations, and the waiters have pad codes.",
+        "action": "Open People"
+      },
+      "devices": {
+        "title": "Register the tablets and the printer",
+        "todo": "Each tablet, the till's computer and the receipt printer's bridge, named for where it stands.",
+        "done": "Your devices are registered.",
+        "action": "Open Devices"
+      },
+      "shifts": {
+        "title": "Set up the shifts",
+        "todo": "A shift template for every station that counts its stock, such as Morning 06:00 to 14:00, then the week's roster.",
+        "done": "Every station that runs shifts has a template.",
+        "action": "Open Shift templates"
+      }
+    }
+  },
   "shell": {
     "full_screen": "Full screen",
     "leave_full_screen": "Leave full screen",
