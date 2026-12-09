@@ -1323,6 +1323,18 @@ screens-setup read a person's language back through `GET /users/{id}`, which the
 
 Claim restated at `45503a6`; the tag stays on `2f6bbd9`.
 
+The setup guide's pictures, made on CI (ADR 0034, decision 4):
+
+- **`screens-guide-setup.spec.ts`** sets up a brand-new "Guide Bakery" branch (its admin made by `e2e.yml`, CI-only credentials like the
+  E2E admin) in the guide's order, and photographs each of its 28 steps in English and Amharic at 1180 x 820, with numbered markers over
+  the controls the text names. It ends on the setup checklist reading 13 of 13: the proof that a new bakery can be set up from the screens.
+- **The pictures** go up in the `screens` artifact; `scripts/guide_shots.py` turns them into WebP under `public/help/`, which the owner
+  reviews and commits (the pipeline never commits).
+- **Offline:** the service worker leaves `out/help/` out of the precache and keeps a picture once a page has shown it (`help-images`,
+  StaleWhileRevalidate); `web-build` checks both, and that the help pages are in the export.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
