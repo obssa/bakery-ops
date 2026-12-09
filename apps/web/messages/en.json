@@ -892,7 +892,7 @@
         },
         "open": {
           "title": "The open requests",
-          "body": "Your request is now a row under Open requests, with every request not done yet, the earliest due first: its quantity, due time, priority and state. As a manager you cannot name the baker on this page; the notice under the list says so.",
+          "body": "Your request is now a row under Open requests, with every request not done yet, the earliest due first: its quantity, due time, priority and state. As a manager you cannot name the baker on this page; the notice above the list sends you to the board instead.",
           "tip": "A baker at the station accepts the request on the board. To give it to a particular baker yourself, use the board, as the next step shows."
         },
         "give": {
