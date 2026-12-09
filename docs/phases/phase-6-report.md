@@ -1301,6 +1301,24 @@ Ramin, 2026-12-09, ADR 0034).** These continue the first-time setup above.
 
 Claim restated at `30cefd7`; the tag stays on `2f6bbd9`.
 
+The first-time setup guide, linked from the checklist (ADR 0034):
+
+- **The guide:** `help/setup` takes a new bakery from an empty branch to open in 14 sections, in the order the data depends on:
+  - before you start, the first sign-in, the name, logo and clock, stations, stock places;
+  - the menu (categories, ingredients, products, where each is made, the recipe and the price), suppliers, opening stock;
+  - payment methods and the receipt, tables, people (their work stations and pad codes), tablets;
+  - the counting rules, shift times, the roster, low-stock alerts, and a practice round before the first day.
+- **True to the screens:** every button and field the guide names is read from the app's own messages, in both languages. What the
+  ledger refuses is said as it is: a station that runs shifts takes stock only while its shift is open, so the opening count goes into the
+  store, and each station asks the store for its share once its first shift is open.
+- **From the checklist:** each step of "Set up your bakery" links to its step of the guide, and the card to the whole guide;
+  `screens-help-logic.spec.ts` checks that every such link lands on a step the guide has.
+- **The specs that make a product in batches** through the form (the refund settings, the admin smoke) now choose its Baked at station,
+  as the page asks since the gaps above.
+- **Pictures:** the guide reads without them for now; they come from a capture spec run on a fresh branch on CI, in their own PR.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
