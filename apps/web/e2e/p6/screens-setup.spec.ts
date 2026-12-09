@@ -118,7 +118,9 @@ test.describe("screens: the first-time setup", () => {
       await details.getByLabel(t.field_language).selectOption("am");
       await details.getByRole("button", { name: t.save_details }).click();
       await expect(details.getByText(t.details_saved.replace("{name}", waiter.name))).toBeVisible({ timeout: 15_000 });
-      expect((await admin.get<{ locale: string; is_active: boolean }>(`/users/${waiter.id}`)).locale).toBe("am");
+      // read back from the list (the API has no GET /users/{id})
+      const relocated = (await admin.get<{ data: { id: number; locale: string }[] }>("/users")).data.find((u) => u.id === waiter.id);
+      expect(relocated?.locale).toBe("am");
       // a new password (the one they have, so the other specs still sign them in): they sign in with it
       const fresh = drawer.getByRole("region", { name: t.new_password });
       await fresh.getByLabel(t.field_password).fill(waiter.password);

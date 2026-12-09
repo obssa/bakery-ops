@@ -1319,6 +1319,10 @@ The first-time setup guide, linked from the checklist (ADR 0034):
 
 Claim restated at `e6270ff`; the tag stays on `2f6bbd9`.
 
+screens-setup read a person's language back through `GET /users/{id}`, which the API does not have (405); it reads the people list.
+
+Claim restated at `45503a6`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
