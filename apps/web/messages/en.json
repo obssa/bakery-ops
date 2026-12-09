@@ -2487,7 +2487,7 @@
   },
   "system": {
     "title": "System",
-    "intro": "The health of the server the bakery runs on, refreshed every 30 seconds. Nothing here changes anything.",
+    "intro": "The bakery's name, logo and clock, and the health of the server the bakery runs on, refreshed every 30 seconds.",
     "loading": "Reading the server's health…",
     "stale": "The page could not refresh: what it shows may be out of date. It tries again on its own.",
     "retry": "Try again",
@@ -3570,7 +3570,7 @@
     "schedule": "Schedule request",
     "scheduled": "Scheduled {name}.",
     "none_open": "No open requests.",
-    "assign_needs_people": "Naming a baker needs permission to manage people. Ask an admin to assign.",
+    "assign_needs_people": "Naming a baker here needs permission to manage people. Instead, open the request's card on the Production board and use Give it to a baker.",
     "col_product": "Product",
     "col_qty": "Quantity",
     "col_due": "Due",
