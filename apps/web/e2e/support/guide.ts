@@ -107,6 +107,14 @@ export function pattern(locale: GuideLocale, key: string, values: Values = {}): 
   return new RegExp(`^${source}$`);
 }
 
+/**
+ * A field's label, whole: the message itself, or the message and the "(optional)" a Field adds after it (components/ui.tsx). A short label
+ * ("TIN") then never matches a longer one that holds it ("Printing"), and an optional field is still found.
+ */
+export function field(locale: GuideLocale, key: string, values: Values = {}): RegExp {
+  return new RegExp(`^${escape(fmt(locale, key, values))}${String.raw`(?: \([^)]+\))?`}$`);
+}
+
 type Box = { x: number; y: number; width: number; height: number };
 
 async function boxesOf(targets: Locator[]): Promise<Box[]> {

@@ -5,7 +5,7 @@ import { openAccountMenu } from "../support/admin";
 import { uuid, type Api } from "../support/api";
 import { live, run } from "../support/env";
 import { loginOnce, unitLookup } from "../support/fixture";
-import { fmt, GUIDE_LOCALES, msg, pattern, shoot, type GuideLocale } from "../support/guide";
+import { field, fmt, GUIDE_LOCALES, msg, pattern, shoot, type GuideLocale } from "../support/guide";
 import { openAs } from "../support/pad";
 
 // The pictures of the in-app Help's "First-time setup" guide (ADR 0034, decision 4): each step of the guide shows the real screen, in
@@ -124,6 +124,8 @@ test.describe("guide pictures: the first-time setup", () => {
     const admin = api.onDevice(office);
     const unit = await unitLookup(admin);
     await page.setViewportSize(TABLET);
+    // a control that is not there fails in 30 seconds, not at the end of the whole run's 10 minutes
+    page.setDefaultTimeout(30_000);
 
     const open = (locale: GuideLocale, route: string) => openAs(page, admin, `${locale}${route}`, { device: office });
     const shot = (locale: GuideLocale, name: string, targets: Locator[], on: Page = page) => shoot(on, locale, GUIDE, name, targets);
@@ -137,13 +139,14 @@ test.describe("guide pictures: the first-time setup", () => {
 
     // --- signing in ------------------------------------------------------------------------------------------------------------------
     const guest = await browser.newContext({ viewport: TABLET });
+    guest.setDefaultTimeout(30_000);
     try {
       const signedOut = await guest.newPage();
       for (const locale of GUIDE_LOCALES) {
         await signedOut.goto(`${locale}/login/`);
         const phoneField = signedOut.getByLabel(msg(locale, "login.phone"));
         await phoneField.fill("0911000000");
-        const passwordField = signedOut.getByLabel(msg(locale, "login.password"), { exact: true });
+        const passwordField = signedOut.getByLabel(field(locale, "login.password"));
         await passwordField.fill("example-password");
         await shot(
           locale,
@@ -265,7 +268,7 @@ test.describe("guide pictures: the first-time setup", () => {
       await nameEn.fill(INGREDIENTS.flour.name_en);
       await form.getByLabel(msg(locale, "catalog.field_name_am")).fill(INGREDIENTS.flour.name_am);
       await form.getByLabel(msg(locale, "catalog.field_category")).selectOption(String(category("dry").id));
-      const unitField = form.getByLabel(msg(locale, "catalog.field_unit"), { exact: true });
+      const unitField = form.getByLabel(field(locale, "catalog.field_unit"));
       await unitField.selectOption(String(unit("kg")));
       await shot(locale, "catalog-ingredient", [nameEn, unitField, form.getByRole("button", { name: msg(locale, "catalog.new.create_ingredient") })]);
     }
@@ -286,7 +289,7 @@ test.describe("guide pictures: the first-time setup", () => {
       await form.getByLabel(msg(locale, "catalog.field_name_am")).fill(LATTE.name_am);
       const categoryField = form.getByLabel(msg(locale, "catalog.field_category"));
       await categoryField.selectOption(String(category("hot").id));
-      await form.getByLabel(msg(locale, "catalog.field_unit"), { exact: true }).selectOption(String(unit("pcs")));
+      await form.getByLabel(field(locale, "catalog.field_unit")).selectOption(String(unit("pcs")));
       await form.getByRole("radio", { name: msg(locale, "catalog.fulfilment_to_order") }).check();
       const made = { form, nameEn, categoryField, madeAt: form.getByLabel(msg(locale, "catalog.field_made_at")), firstLine: form.getByLabel(fmt(locale, "recipe.field_ingredient", { n: 1 })) };
       if (!recipe) return made;
@@ -367,7 +370,7 @@ test.describe("guide pictures: the first-time setup", () => {
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/inventory/suppliers/");
       const card = page.getByRole("region", { name: msg(locale, "inventory.suppliers.new"), exact: true });
-      const name = card.getByLabel(msg(locale, "inventory.suppliers.name"), { exact: true });
+      const name = card.getByLabel(field(locale, "inventory.suppliers.name"));
       await name.fill(locale === "am" ? supplier.am : supplier.en);
       const phoneField = card.getByLabel(msg(locale, "inventory.suppliers.phone"));
       await phoneField.fill(supplier.phone);
@@ -382,7 +385,7 @@ test.describe("guide pictures: the first-time setup", () => {
     const store = place("store");
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/inventory/opening/");
-      const location = page.getByLabel(msg(locale, "inventory.stock.location"), { exact: true });
+      const location = page.getByLabel(field(locale, "inventory.stock.location"));
       await location.selectOption(String(store.id));
       const flour = named(locale, ingredient("flour"));
       const milk = named(locale, ingredient("milk"));
@@ -408,9 +411,9 @@ test.describe("guide pictures: the first-time setup", () => {
       await open(locale, "/admin/inventory/transfers/");
       await page.getByRole("button", { name: msg(locale, "inventory.transfers.new"), exact: true }).click();
       const dialog = page.getByRole("dialog", { name: msg(locale, "inventory.transfers.new") });
-      const from = dialog.getByLabel(msg(locale, "transfer.from"), { exact: true });
+      const from = dialog.getByLabel(field(locale, "transfer.from"));
       await from.selectOption(String(store.id));
-      const to = dialog.getByLabel(msg(locale, "transfer.to_label"), { exact: true });
+      const to = dialog.getByLabel(field(locale, "transfer.to_label"));
       await to.selectOption(String(place("bar").id));
       const item = dialog.locator("label").filter({ hasText: named(locale, ingredient("milk")) });
       await item.getByRole("radio").check();
@@ -446,13 +449,13 @@ test.describe("guide pictures: the first-time setup", () => {
     };
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/payments/receipts/");
-      const nameEn = page.getByLabel(msg(locale, "adminPayments.receipts.business_name_en"), { exact: true });
+      const nameEn = page.getByLabel(field(locale, "adminPayments.receipts.business_name_en"));
       await nameEn.fill(receipt.business_name_en);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.business_name_am"), { exact: true }).fill(receipt.business_name_am);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.address_en"), { exact: true }).fill(receipt.address_en);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.address_am"), { exact: true }).fill(receipt.address_am);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.phone"), { exact: true }).fill(receipt.phone);
-      const tin = page.getByLabel(msg(locale, "adminPayments.receipts.tin"), { exact: true });
+      await page.getByLabel(field(locale, "adminPayments.receipts.business_name_am")).fill(receipt.business_name_am);
+      await page.getByLabel(field(locale, "adminPayments.receipts.address_en")).fill(receipt.address_en);
+      await page.getByLabel(field(locale, "adminPayments.receipts.address_am")).fill(receipt.address_am);
+      await page.getByLabel(field(locale, "adminPayments.receipts.phone")).fill(receipt.phone);
+      const tin = page.getByLabel(field(locale, "adminPayments.receipts.tin"));
       await tin.fill(receipt.tin);
       await shot(locale, "payments-receipt", [
         nameEn,
@@ -469,11 +472,11 @@ test.describe("guide pictures: the first-time setup", () => {
       await open(locale, "/admin/tables/");
       await page.getByRole("button", { name: msg(locale, "tables.add_several"), exact: true }).click();
       const drawer = page.getByRole("dialog", { name: msg(locale, "tables.several_title") });
-      const prefix = drawer.getByLabel(msg(locale, "tables.field_prefix"), { exact: true });
+      const prefix = drawer.getByLabel(field(locale, "tables.field_prefix"));
       await prefix.fill("T");
-      const from = drawer.getByLabel(msg(locale, "tables.field_from"), { exact: true });
+      const from = drawer.getByLabel(field(locale, "tables.field_from"));
       await from.fill("1");
-      await drawer.getByLabel(msg(locale, "tables.field_to"), { exact: true }).fill("8");
+      await drawer.getByLabel(field(locale, "tables.field_to")).fill("8");
       await shot(locale, "tables-several", [
         prefix,
         from,
@@ -492,13 +495,13 @@ test.describe("guide pictures: the first-time setup", () => {
       await open(locale, "/admin/people/");
       const card = page.getByRole("region", { name: msg(locale, "people.new_person"), exact: true });
       const cashier = STAFF[0];
-      await card.getByLabel(msg(locale, "people.field_name"), { exact: true }).fill(locale === "am" ? cashier.name_am : cashier.name);
-      await card.getByLabel(msg(locale, "people.field_phone"), { exact: true }).fill(cashier.phone);
-      const role = card.getByLabel(msg(locale, "people.field_role"), { exact: true });
+      await card.getByLabel(field(locale, "people.field_name")).fill(locale === "am" ? cashier.name_am : cashier.name);
+      await card.getByLabel(field(locale, "people.field_phone")).fill(cashier.phone);
+      const role = card.getByLabel(field(locale, "people.field_role"));
       await role.selectOption(cashier.role);
-      const language = card.getByLabel(msg(locale, "people.field_language"), { exact: true });
+      const language = card.getByLabel(field(locale, "people.field_language"));
       await language.selectOption("am");
-      const secret = card.getByLabel(msg(locale, "people.field_password"), { exact: true });
+      const secret = card.getByLabel(field(locale, "people.field_password"));
       await secret.fill("example-password");
       await shot(locale, "people-add", [role, language, secret, card.getByRole("button", { name: msg(locale, "people.add_person") })]);
     }
@@ -554,14 +557,15 @@ test.describe("guide pictures: the first-time setup", () => {
     // --- devices: the front till, a computer nobody enrolled yet, opened by the admin on the till itself ---------------------------------
     const till = `guide-${run}-till-${uuid().slice(0, 8)}`;
     const tillContext = await browser.newContext({ viewport: TABLET });
+    tillContext.setDefaultTimeout(30_000);
     try {
       const tillPage = await tillContext.newPage();
       for (const locale of GUIDE_LOCALES) {
         await openAs(tillPage, admin, `${locale}/admin/people/devices/`, { device: till });
         const card = tillPage.getByRole("region", { name: msg(locale, "devices.this_device"), exact: true });
-        const name = card.getByLabel(msg(locale, "devices.field_name"), { exact: true });
+        const name = card.getByLabel(field(locale, "devices.field_name"));
         await name.fill(locale === "am" ? "የፊት ካሻ" : "Front till");
-        const kind = card.getByLabel(msg(locale, "devices.field_kind"), { exact: true });
+        const kind = card.getByLabel(field(locale, "devices.field_kind"));
         await kind.selectOption("till");
         await shot(
           locale,
@@ -589,12 +593,12 @@ test.describe("guide pictures: the first-time setup", () => {
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/shifts/templates/");
       const card = page.getByRole("region", { name: msg(locale, "adminShifts.templates.new"), exact: true });
-      await card.getByLabel(msg(locale, "adminShifts.templates.name_en"), { exact: true }).fill("Day");
-      await card.getByLabel(msg(locale, "adminShifts.templates.name_am"), { exact: true }).fill("ቀን");
+      await card.getByLabel(field(locale, "adminShifts.templates.name_en")).fill("Day");
+      await card.getByLabel(field(locale, "adminShifts.templates.name_am")).fill("ቀን");
       const start = card.getByRole("group", { name: msg(locale, "adminShifts.templates.start"), exact: true });
-      await start.getByLabel(msg(locale, "adminShifts.templates.time_hour"), { exact: true }).selectOption("6");
+      await start.getByLabel(field(locale, "adminShifts.templates.time_hour")).selectOption("6");
       const end = card.getByRole("group", { name: msg(locale, "adminShifts.templates.end"), exact: true });
-      await end.getByLabel(msg(locale, "adminShifts.templates.time_hour"), { exact: true }).selectOption("18");
+      await end.getByLabel(field(locale, "adminShifts.templates.time_hour")).selectOption("18");
       const days = card.getByRole("group", { name: msg(locale, "adminShifts.templates.days"), exact: true });
       const onStations = card.getByRole("group", { name: msg(locale, "adminShifts.templates.stations"), exact: true });
       for (const s of shiftStations) await onStations.getByRole("checkbox", { name: named(locale, s), exact: true }).check();
@@ -625,14 +629,14 @@ test.describe("guide pictures: the first-time setup", () => {
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/inventory/reorder/");
       const card = page.getByRole("region", { name: msg(locale, "inventory.reorder.new"), exact: true });
-      const item = card.getByLabel(msg(locale, "inventory.reorder.item"), { exact: true });
+      const item = card.getByLabel(field(locale, "inventory.reorder.item"));
       await item.selectOption(String(ingredient("milk").id));
       // "Whole branch" is the place the form starts with
-      const where = card.getByLabel(msg(locale, "inventory.reorder.place"), { exact: true });
+      const where = card.getByLabel(field(locale, "inventory.reorder.place"));
       await expect(where).toHaveValue("");
-      const minimum = card.getByLabel(msg(locale, "inventory.reorder.min"), { exact: true });
+      const minimum = card.getByLabel(field(locale, "inventory.reorder.min"));
       await minimum.fill("10000");
-      const reorder = card.getByLabel(msg(locale, "inventory.reorder.order_qty"), { exact: true });
+      const reorder = card.getByLabel(field(locale, "inventory.reorder.order_qty"));
       await reorder.fill("40000");
       await shot(locale, "shifts-reorder", [item, where, minimum, reorder, card.getByRole("button", { name: msg(locale, "inventory.reorder.save"), exact: true })]);
     }
