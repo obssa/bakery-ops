@@ -218,12 +218,13 @@ function kitchenOff(qty: string): string {
   return kitchenTrim(`${digits.slice(0, -4)}.${digits.slice(-4)}`);
 }
 
-/** The window tall enough for `last` to show with the page at its top (a count with many lines), up to 1800 px. */
+/** The window tall enough for `last` to show with the page at its top (a count with many lines), up to 2400 px. */
 async function kitchenTallEnough(page: Page, last: Locator): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, 0));
   const box = await last.boundingBox();
   if (!box) return;
-  await page.setViewportSize({ width: TABLET.width, height: Math.min(1800, Math.max(TABLET.height, Math.ceil(box.y + box.height + 48))) });
+  // the kitchen's count runs to some 23 lines: at 1800 px the page scrolled, Nothing changed went under the sticky header and Review off the foot
+  await page.setViewportSize({ width: TABLET.width, height: Math.min(2400, Math.max(TABLET.height, Math.ceil(box.y + box.height + 48))) });
 }
 
 /** The station's draft count of `type` with lines (not the cash drawer's), the one the count screen opens first. */
@@ -774,7 +775,8 @@ test.describe("guide pictures: the role guides", () => {
       await shortQty.fill(String(waiterWhole(short.available) + 1));
       await shortQty.blur();
       await send.click();
-      const shortLine = cart.getByRole("listitem").filter({ has: shortQty });
+      // the inner locator of `has` is searched inside each list item, so it is rooted at the page, not at the cart
+      const shortLine = cart.getByRole("listitem").filter({ has: page.getByRole("textbox", { name: fmt(locale, "pad.qty_label", { name: named(locale, short) }), exact: true }) });
       const refusal = shortLine.getByRole("alert");
       await expect(refusal).toBeVisible({ timeout: 30_000 });
       await shot(locale, "stock-short", [refusal, shortQty, cart.getByRole("button", { name: fmt(locale, "pad.decrease", { name: named(locale, short) }), exact: true }), send]);
@@ -894,6 +896,8 @@ test.describe("guide pictures: the role guides", () => {
       await page.getByRole("button", { name: msg("am", "counts.nothing_changed"), exact: true }).click();
       await expect(page.getByText(msg("am", "counts.mark_not_counted"), { exact: true })).toHaveCount(0, { timeout: 30_000 });
       for (const locale of ["am", "en"] as const) {
+        // the review dialog on a tablet's screen (the Amharic count page is still in the tall window of its picture)
+        if (locale === "am") await page.setViewportSize(TABLET);
         if (locale === "en") await countPage(locale, opening.id);
         await page.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true }).click();
         const dialog = page.getByRole("dialog", { name: msg(locale, "counts.review_title"), exact: true });
@@ -939,6 +943,8 @@ test.describe("guide pictures: the role guides", () => {
         await display(locale);
         const card = ticket(locale, "column_cooking", first);
         const ready = card.getByRole("button", { name: fmt(locale, "kds.ready_line", { name: named(locale, made) }), exact: true });
+        // the third ticket of its column sits behind the fixed stock strip, Ready under it: the ticket is brought to the middle of the rail
+        await card.evaluate((element) => element.scrollIntoView({ block: "center" }));
         await shot(locale, "orders-cooking", [card, ready]);
         if (locale === "am") await ready.click();
       }
@@ -1145,8 +1151,10 @@ test.describe("guide pictures: the role guides", () => {
         const tab = page.getByRole("tab", { name: new RegExp(`^${escapeRe(msg(locale, "till.tab_queue"))}\\s*\\d*$`) });
 
         // find the order: its card in the waiting list (oldest first, so the run's orders are at its end)
-        const cardButton = queue.getByRole("button", { name: fmt(locale, "till.take_payment_aria", { no: cash.order_no }), exact: true });
-        const card = queue.getByRole("listitem").filter({ has: cardButton });
+        const cardName = fmt(locale, "till.take_payment_aria", { no: cash.order_no });
+        const cardButton = queue.getByRole("button", { name: cardName, exact: true });
+        // the inner locator of `has` is searched inside each list item, so it is rooted at the page, not at the queue
+        const card = queue.getByRole("listitem").filter({ has: page.getByRole("button", { name: cardName, exact: true }) });
         await expect(card).toBeVisible();
         await cashierFit(page, card);
         await shot(locale, "pay-find", [tab, card]);
@@ -1801,12 +1809,13 @@ test.describe("guide pictures: the role guides", () => {
         await expect(week).toHaveAttribute("aria-pressed", "true");
         const revenue = page.getByRole("group", { name: msg(locale, "analytics.kpi.revenue"), exact: true });
         await expect(revenue).not.toHaveAttribute("aria-busy", "true", { timeout: 30_000 });
+        // Overview has no Export group (its title row holds only the freshness chip; the exports are on Sales, Payment methods, Products,
+        // Stations, Staff and Shifts), so the picture marks the four controls Overview has
         await shot(locale, "reports-analytics", [
           page.getByRole("navigation", { name: msg(locale, "analytics.sections"), exact: true }),
           week,
           page.getByRole("checkbox", { name: msg(locale, "analytics.overview.compare"), exact: true }),
           revenue,
-          page.getByRole("group", { name: msg(locale, "analytics.export.title"), exact: true }),
         ]);
       }
 
@@ -1922,6 +1931,11 @@ test.describe("guide pictures: the role guides", () => {
       await person.selectOption(String(adminUser.id));
       const apply = filters.getByRole("button", { name: msg(locale, "audit.filters.apply"), exact: true });
       await apply.click();
+      await expect(page).toHaveURL(new RegExp(`[?&]actor_id=${adminUser.id}(?:&|$)`), { timeout: 30_000 });
+      // Apply leaves the form it was pressed in on the page beside the new one (AuditScreen keys FilterForm and AuditList with the same
+      // key, so the old form is never removed): the filtered page is opened afresh, with one form, the person still chosen
+      await page.reload();
+      await expect(person).toHaveValue(String(adminUser.id), { timeout: 30_000 });
       const first = page.getByRole("button", { name: pattern(locale, "audit.list.open_aria") }).first();
       await expect(first).toBeVisible({ timeout: 30_000 });
       await shot(locale, "audit-filter", [person, filters.getByLabel(field(locale, "audit.filters.action")), apply, first]);
