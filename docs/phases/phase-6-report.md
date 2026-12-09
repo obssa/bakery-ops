@@ -1321,7 +1321,7 @@ Claim restated at `e6270ff`; the tag stays on `2f6bbd9`.
 
 screens-setup read a person's language back through `GET /users/{id}`, which the API does not have (405); it reads the people list.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `45503a6`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
