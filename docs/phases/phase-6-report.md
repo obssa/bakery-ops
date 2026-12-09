@@ -1353,7 +1353,8 @@ A branch always keeps an active admin (found while writing the admin's guide):
   `identity.user.self_lockout`; another admin may do it), and refuses demoting or switching off the branch's last active admin, whoever
   asks, a manager given `people.manage` as an override included (409 `identity.user.last_admin`). Admins who are switched off, and those
   of other branches, do not count. The check runs inside the audited write with the branch's admins locked, so two admins demoting each
-  other at once cannot both pass. The people screen already hid these controls on one's own row; the API now holds the rule.
+  other at once cannot both pass. The person drawer already disabled these controls on one's own row and shows the API's message for
+  the rest; the API now holds the rule.
 - Messages in English and Amharic; two feature tests in `UsersEndpointsTest`.
 
 Claim restated at `623f35e`; the tag stays on `2f6bbd9`.
