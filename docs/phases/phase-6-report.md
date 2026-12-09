@@ -1360,9 +1360,10 @@ A branch always keeps an active admin (found while writing the admin's guide):
   refused with a 403, and an old password's sessions went on). Someone changing their own password keeps the session they changed it in.
 - Messages in English and Amharic; three feature tests in `UsersEndpointsTest`.
 - The `@live` admin smoke narrows the catalog to its own run with the search box before looking up a row: the live catalog holds
-  thousands of items left by earlier runs, and the unfiltered lookups timed out.
+  thousands of items left by earlier runs, and the unfiltered lookups timed out. The setup screens spec, which gives the shared waiter a
+  new password through the person drawer, now drops the sessions the test process keeps for them, since that password ends them.
 
-Claim restated at `c22d57c`; the tag stays on `2f6bbd9`.
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
