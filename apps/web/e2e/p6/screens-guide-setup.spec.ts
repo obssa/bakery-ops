@@ -447,10 +447,10 @@ test.describe("guide pictures: the first-time setup", () => {
       const nameEn = page.getByLabel(msg(locale, "adminPayments.receipts.business_name_en"), { exact: true });
       await nameEn.fill(receipt.business_name_en);
       await page.getByLabel(msg(locale, "adminPayments.receipts.business_name_am"), { exact: true }).fill(receipt.business_name_am);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.address_en")).fill(receipt.address_en);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.address_am")).fill(receipt.address_am);
-      await page.getByLabel(msg(locale, "adminPayments.receipts.phone")).fill(receipt.phone);
-      const tin = page.getByLabel(msg(locale, "adminPayments.receipts.tin"));
+      await page.getByLabel(msg(locale, "adminPayments.receipts.address_en"), { exact: true }).fill(receipt.address_en);
+      await page.getByLabel(msg(locale, "adminPayments.receipts.address_am"), { exact: true }).fill(receipt.address_am);
+      await page.getByLabel(msg(locale, "adminPayments.receipts.phone"), { exact: true }).fill(receipt.phone);
+      const tin = page.getByLabel(msg(locale, "adminPayments.receipts.tin"), { exact: true });
       await tin.fill(receipt.tin);
       await shot(locale, "payments-receipt", [
         nameEn,
@@ -467,7 +467,7 @@ test.describe("guide pictures: the first-time setup", () => {
       await open(locale, "/admin/tables/");
       await page.getByRole("button", { name: msg(locale, "tables.add_several"), exact: true }).click();
       const drawer = page.getByRole("dialog", { name: msg(locale, "tables.several_title") });
-      const prefix = drawer.getByLabel(msg(locale, "tables.field_prefix"));
+      const prefix = drawer.getByLabel(msg(locale, "tables.field_prefix"), { exact: true });
       await prefix.fill("T");
       const from = drawer.getByLabel(msg(locale, "tables.field_from"), { exact: true });
       await from.fill("1");
@@ -490,13 +490,13 @@ test.describe("guide pictures: the first-time setup", () => {
       await open(locale, "/admin/people/");
       const card = page.getByRole("region", { name: msg(locale, "people.new_person"), exact: true });
       const cashier = STAFF[0];
-      await card.getByLabel(msg(locale, "people.field_name")).fill(locale === "am" ? cashier.name_am : cashier.name);
-      await card.getByLabel(msg(locale, "people.field_phone")).fill(cashier.phone);
-      const role = card.getByLabel(msg(locale, "people.field_role"));
+      await card.getByLabel(msg(locale, "people.field_name"), { exact: true }).fill(locale === "am" ? cashier.name_am : cashier.name);
+      await card.getByLabel(msg(locale, "people.field_phone"), { exact: true }).fill(cashier.phone);
+      const role = card.getByLabel(msg(locale, "people.field_role"), { exact: true });
       await role.selectOption(cashier.role);
-      const language = card.getByLabel(msg(locale, "people.field_language"));
+      const language = card.getByLabel(msg(locale, "people.field_language"), { exact: true });
       await language.selectOption("am");
-      const secret = card.getByLabel(msg(locale, "people.field_password"));
+      const secret = card.getByLabel(msg(locale, "people.field_password"), { exact: true });
       await secret.fill("example-password");
       await shot(locale, "people-add", [role, language, secret, card.getByRole("button", { name: msg(locale, "people.add_person") })]);
     }
@@ -557,7 +557,7 @@ test.describe("guide pictures: the first-time setup", () => {
       for (const locale of GUIDE_LOCALES) {
         await openAs(tillPage, admin, `${locale}/admin/people/devices/`, { device: till });
         const card = tillPage.getByRole("region", { name: msg(locale, "devices.this_device"), exact: true });
-        const name = card.getByLabel(msg(locale, "devices.field_name"));
+        const name = card.getByLabel(msg(locale, "devices.field_name"), { exact: true });
         await name.fill(locale === "am" ? "የፊት ካሻ" : "Front till");
         const kind = card.getByLabel(msg(locale, "devices.field_kind"), { exact: true });
         await kind.selectOption("till");
@@ -587,12 +587,12 @@ test.describe("guide pictures: the first-time setup", () => {
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/shifts/templates/");
       const card = page.getByRole("region", { name: msg(locale, "adminShifts.templates.new"), exact: true });
-      await card.getByLabel(msg(locale, "adminShifts.templates.name_en")).fill("Day");
-      await card.getByLabel(msg(locale, "adminShifts.templates.name_am")).fill("ቀን");
+      await card.getByLabel(msg(locale, "adminShifts.templates.name_en"), { exact: true }).fill("Day");
+      await card.getByLabel(msg(locale, "adminShifts.templates.name_am"), { exact: true }).fill("ቀን");
       const start = card.getByRole("group", { name: msg(locale, "adminShifts.templates.start"), exact: true });
-      await start.getByLabel(msg(locale, "adminShifts.templates.time_hour")).selectOption("6");
+      await start.getByLabel(msg(locale, "adminShifts.templates.time_hour"), { exact: true }).selectOption("6");
       const end = card.getByRole("group", { name: msg(locale, "adminShifts.templates.end"), exact: true });
-      await end.getByLabel(msg(locale, "adminShifts.templates.time_hour")).selectOption("18");
+      await end.getByLabel(msg(locale, "adminShifts.templates.time_hour"), { exact: true }).selectOption("18");
       const days = card.getByRole("group", { name: msg(locale, "adminShifts.templates.days"), exact: true });
       const onStations = card.getByRole("group", { name: msg(locale, "adminShifts.templates.stations"), exact: true });
       for (const s of shiftStations) await onStations.getByRole("checkbox", { name: named(locale, s), exact: true }).check();
@@ -628,9 +628,9 @@ test.describe("guide pictures: the first-time setup", () => {
       // "Whole branch" is the place the form starts with
       const where = card.getByLabel(msg(locale, "inventory.reorder.place"), { exact: true });
       await expect(where).toHaveValue("");
-      const minimum = card.getByLabel(msg(locale, "inventory.reorder.min"));
+      const minimum = card.getByLabel(msg(locale, "inventory.reorder.min"), { exact: true });
       await minimum.fill("10000");
-      const reorder = card.getByLabel(msg(locale, "inventory.reorder.order_qty"));
+      const reorder = card.getByLabel(msg(locale, "inventory.reorder.order_qty"), { exact: true });
       await reorder.fill("40000");
       await shot(locale, "shifts-reorder", [item, where, minimum, reorder, card.getByRole("button", { name: msg(locale, "inventory.reorder.save"), exact: true })]);
     }
