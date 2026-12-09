@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Shift } from "../../src/lib/api/types";
+import { resolveDeepLink } from "../../src/lib/deeplink";
 import {
   addDays,
   addisDate,
@@ -203,4 +204,11 @@ test.describe("admin shifts logic", () => {
     expect(adminSections(cook).map((s) => s.key)).toEqual(["overview", "templates", "roster", "history", "notes", "reasons"]);
     expect(adminSections([])).toEqual([]);
   });
+});
+
+test("a count's inbox line opens its review; the chain check's line opens the shifts console", () => {
+  // count_submitted and variance_decided (config/notifications.php) link /admin/shifts?count={id}
+  expect(resolveDeepLink("/admin/shifts?count=42")).toEqual({ pathname: "/admin/shifts/review", query: { count: "42" } });
+  expect(resolveDeepLink("/admin/shifts?location=7")).toEqual({ pathname: "/admin/shifts", query: { location: "7" } });
+  expect(resolveDeepLink("/admin/shifts/review?count=42")?.pathname).toBe("/admin/shifts/review");
 });
