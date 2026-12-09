@@ -1362,7 +1362,7 @@ A branch always keeps an active admin (found while writing the admin's guide):
 - The `@live` admin smoke narrows the catalog to its own run with the search box before looking up a row: the live catalog holds
   thousands of items left by earlier runs, and the unfiltered lookups timed out.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `c22d57c`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
