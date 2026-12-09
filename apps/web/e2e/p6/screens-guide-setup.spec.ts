@@ -420,7 +420,10 @@ test.describe("guide pictures: the first-time setup", () => {
       const quantity = dialog.getByLabel(fmt(locale, "transfer.qty", { unit: "ml" }));
       await quantity.fill("5000");
       const send = dialog.getByRole("button", { name: msg(locale, "transfer.send"), exact: true });
+      // the dialog runs from From to Send request, a little taller than a tablet's screen: this picture is taken in a taller window too
+      await page.setViewportSize({ width: TABLET.width, height: 960 });
       await shot(locale, "opening-transfer", [from, to, item, quantity, send]);
+      await page.setViewportSize(TABLET);
       if (locale === "en") {
         await send.click();
         await expect(dialog.getByText(fmt(locale, "transfer.sent_from", { from: named(locale, store) }))).toBeVisible({ timeout: 15_000 });
