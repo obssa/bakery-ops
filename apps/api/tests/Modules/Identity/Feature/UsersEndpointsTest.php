@@ -201,6 +201,32 @@ it('changes the password through PATCH and the old one stops working', function 
     $this->postJson('/api/v1/login', ['phone' => '+251933000003', 'password' => 'brand-new-pass'])->assertOk();
 })->group('module:identity', 'feature');
 
+it('ends the sessions of a person switched off or given a new password; changing your own password keeps this session only', function () {
+    $waiter = makeUser($this->branch, 'waiter');
+    $waiter->createToken('pad');
+    $waiter->createToken('phone');
+    // other changes leave the sessions alone
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$waiter->id}", ['name' => 'Renamed'])->assertOk();
+    expect($waiter->tokens()->count())->toBe(2);
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$waiter->id}", ['password' => 'another-pass-123'])->assertOk();
+    expect($waiter->tokens()->count())->toBe(0);
+
+    // a tablet signed in as someone switched off is signed out (401), not left refusing every call
+    $cashier = makeUser($this->branch, 'cashier');
+    $till = $cashier->createToken('till')->plainTextToken;
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$cashier->id}", ['is_active' => false])->assertOk();
+    app('auth')->forgetGuards();
+    $this->withToken($till)->getJson('/api/v1/me')->assertStatus(401);
+
+    // the admin changing their own password on this tablet stays signed in here and is signed out elsewhere
+    $here = $this->admin->createToken('this tablet')->plainTextToken;
+    $this->admin->createToken('the office');
+    app('auth')->forgetGuards();
+    $this->withToken($here)->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['password' => 'admin-new-pass-1'])
+        ->assertOk();
+    expect($this->admin->tokens()->pluck('name')->all())->toBe(['this tablet']);
+})->group('module:identity', 'feature');
+
 it('returns 404 for a user of another branch on every per-user route', function () {
     $id = $this->stranger->id;
 
