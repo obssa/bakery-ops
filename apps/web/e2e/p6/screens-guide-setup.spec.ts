@@ -180,6 +180,8 @@ test.describe("guide pictures: the first-time setup", () => {
         brand.locator("label").filter({ hasText: msg(locale, "system.brand.upload_logo") }),
       ]);
       const clock = page.getByTestId("system-clock");
+      // the health panel below the clock loads on its own; the picture waits for it, not for its grey placeholders
+      await expect(page.getByText(msg(locale, "system.loading"), { exact: true })).toHaveCount(0, { timeout: 30_000 });
       await shot(locale, "brand-clock", [clock.getByRole("group", { name: msg(locale, "system.clock.also_label") }), clock.locator("figure")]);
     }
     await admin.put("/brand", { name_en: BRAND.en, name_am: BRAND.am });

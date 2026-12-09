@@ -123,7 +123,7 @@ async function boxesOf(targets: Locator[]): Promise<Box[]> {
  * Draws the numbered markers over `targets` (target i gets the number i + 1): a 3 px rounded ring in the brand red, 4 px around the control,
  * and a filled red badge with the white number at the ring's top-left corner, kept inside the viewport. One fixed overlay (#guide-marks) that
  * no pointer reaches. The first target is scrolled into view first; when the targets do not all fit in the viewport, the topmost is scrolled
- * to the top (its scrolling parents too, a drawer's included).
+ * to 40 px below the top (its scrolling parents too, a drawer's included), so its label shows.
  */
 export async function mark(page: Page, targets: Locator[]): Promise<void> {
   await unmark(page);
@@ -134,9 +134,14 @@ export async function mark(page: Page, targets: Locator[]): Promise<void> {
   const outside = boxes.some((b) => b.y < 0 || b.y + b.height > viewport.height);
   if (outside) {
     const top = boxes.reduce((best, b, i) => (b.y < boxes[best].y ? i : best), 0);
+    // scroll-margin-top holds in every scrolling parent (a dialog's, a drawer's, the page's), so the control's label and the heading above
+    // it stay in the picture; window.scrollBy only moved the window
     await targets[top].evaluate((element) => {
-      element.scrollIntoView({ block: "start" });
-      window.scrollBy(0, -32);
+      const html = element as HTMLElement;
+      const before = html.style.scrollMarginTop;
+      html.style.scrollMarginTop = "40px";
+      html.scrollIntoView({ block: "start" });
+      html.style.scrollMarginTop = before;
     });
     boxes = await boxesOf(targets);
   }
@@ -163,6 +168,7 @@ export async function mark(page: Page, targets: Locator[]): Promise<void> {
           borderRadius: "10px",
           boxSizing: "border-box",
           boxShadow: "0 0 0 2px rgba(255, 255, 255, 0.85)",
+          zIndex: "1",
         });
         const number = document.createElement("div");
         number.textContent = String(i + 1);
@@ -182,6 +188,8 @@ export async function mark(page: Page, targets: Locator[]): Promise<void> {
           alignItems: "center",
           justifyContent: "center",
           font: "700 14px/1 Inter, system-ui, sans-serif",
+          // every number above every ring, so a ring drawn later never covers the number of a control beside it
+          zIndex: "2",
         });
         layer.append(ring, number);
       });
