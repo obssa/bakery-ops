@@ -1299,7 +1299,7 @@ Ramin, 2026-12-09, ADR 0034).** These continue the first-time setup above.
 - **Left open:** the API does not yet refuse an admin who demotes or switches off themselves (or the last admin) through
   `PATCH /users/{id}`. The screen keeps it out of reach; a server rule is a follow-up.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `30cefd7`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
