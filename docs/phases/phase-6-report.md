@@ -1360,7 +1360,7 @@ A branch always keeps an active admin (found while writing the admin's guide):
   refused with a 403, and an old password's sessions went on). Someone changing their own password keeps the session they changed it in.
 - Messages in English and Amharic; three feature tests in `UsersEndpointsTest`.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `7902135`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
