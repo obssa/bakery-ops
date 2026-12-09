@@ -149,6 +149,49 @@ it('updates name, locale, activity, role and overrides in one audited write', fu
     expect($row->before['name'] ?? null)->toBe('Before')->and($row->after['name'] ?? null)->toBe('After');
 })->group('module:identity', 'feature');
 
+it('refuses an admin taking away their own admin role or switching off their own account; another admin may', function () {
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['role' => 'manager'])
+        ->assertStatus(409)->assertJsonPath('message_key', 'identity.user.self_lockout');
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['is_active' => false])
+        ->assertStatus(409)->assertJsonPath('message_key', 'identity.user.self_lockout');
+    // the admin's own name, language and password stay theirs to change, and saying "admin, active" again changes nothing
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['name' => 'Renamed', 'role' => 'admin', 'is_active' => true])
+        ->assertOk()->assertJsonPath('name', 'Renamed');
+
+    $this->admin->refresh();
+    expect($this->admin->hasRole('admin'))->toBeTrue()->and($this->admin->is_active)->toBeTrue()
+        ->and(AuditLog::query()->where('action', 'user.update')->where('subject_id', $this->admin->id)->count())->toBe(1);
+
+    // a second admin may demote the first: the branch still has an active admin
+    $second = makeUser($this->branch, 'admin', ['name' => 'Second admin']);
+    loginAs($second);
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['role' => 'manager'])
+        ->assertOk()->assertJsonPath('roles', ['manager']);
+})->group('module:identity', 'feature');
+
+it('refuses demoting or switching off the last active admin of the branch, whoever asks', function () {
+    // a manager given people.manage as an override is the only way someone other than that admin reaches the screen
+    $manager = makeUser($this->branch, 'manager', ['name' => 'Overridden manager']);
+    $manager->givePermissionTo('people.manage');
+    // an admin who is switched off does not count as the branch's admin
+    makeUser($this->branch, 'admin', ['name' => 'Former admin', 'is_active' => false]);
+    loginAs($manager);
+
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['role' => 'cashier'])
+        ->assertStatus(409)->assertJsonPath('message_key', 'identity.user.last_admin');
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['is_active' => false])
+        ->assertStatus(409)->assertJsonPath('message_key', 'identity.user.last_admin');
+    expect($this->admin->refresh()->hasRole('admin'))->toBeTrue()->and($this->admin->is_active)->toBeTrue();
+
+    // an admin of another branch does not count either; one more active admin here does
+    makeUser($this->other, 'admin', ['name' => 'Elsewhere']);
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['is_active' => false])
+        ->assertStatus(409)->assertJsonPath('message_key', 'identity.user.last_admin');
+    makeUser($this->branch, 'admin', ['name' => 'Second admin']);
+    $this->withHeaders(idempotencyKey())->patchJson("/api/v1/users/{$this->admin->id}", ['is_active' => false])
+        ->assertOk()->assertJsonPath('is_active', false);
+})->group('module:identity', 'feature');
+
 it('changes the password through PATCH and the old one stops working', function () {
     $user = makeUser($this->branch, 'waiter', ['phone' => '+251933000003']);
 
