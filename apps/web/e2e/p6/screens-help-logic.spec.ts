@@ -5,13 +5,14 @@ import { canOpen, ROUTES } from "../../src/lib/access";
 import type { Me, Role, StationCode } from "../../src/lib/api/types";
 import { allKeys, allShots, GUIDE_IDS, GUIDES, guideHref, messageKey, shotPath } from "../../src/lib/help/guides";
 import { HELP_ROLES, HELP_SCREENS, ROLE_SCREENS, SCREEN_ROUTE, type Access } from "../../src/lib/help/roles";
+import { PAGE_GUIDES, pageGuide } from "../../src/lib/help/pageGuides";
 import { SETUP_GUIDE_ANCHORS } from "../../src/lib/setupChecklist";
 
 // The in-app Help (ADR 0034) as plain data, checked without a page (it runs in p6-a11y beside the screenshots):
 // 1. every word a guide reads exists in both languages, so no guide shows a raw key;
 // 2. every picture a guide shows exists in both languages and stays small, so no guide shows a broken image;
 // 3. each guide has its page and its access rule, and every "Open this page" link points at a page the app has;
-// 4. each step of the setup checklist points at a step of the setup guide;
+// 4. each step of the setup checklist points at a step of the setup guide, and each page's "Guide for this page" at a part of a guide;
 // 5. "Who does what" says what the API's own permission matrix says, so the Help never promises a screen a role cannot open.
 
 const WEB = resolve(__dirname, "../..");
@@ -74,6 +75,21 @@ test.describe("the in-app Help (ADR 0034)", () => {
     expect(setup, "the setup guide").toBeTruthy();
     const anchors = new Set(setup!.sections.flatMap((section) => section.steps.map((step) => `${section.id}-${step.id}`)));
     for (const [id, anchor] of Object.entries(SETUP_GUIDE_ANCHORS)) expect(anchors.has(anchor), `${id} → ${anchor}`).toBe(true);
+  });
+
+  test("every page's \"Guide for this page\" opens a section or a step its guide has, from a page the app lists", () => {
+    expect(Object.keys(PAGE_GUIDES).length).toBeGreaterThan(20);
+    for (const [route, { guide, anchor }] of Object.entries(PAGE_GUIDES)) {
+      expect(ROUTES[route], `${route} is a page`).toBeTruthy();
+      const found = GUIDES.find((g) => g.id === guide);
+      expect(found, `${route} → guide ${guide}`).toBeTruthy();
+      const anchors = new Set(found!.sections.flatMap((section) => [section.id, ...section.steps.map((step) => `${section.id}-${step.id}`)]));
+      expect(anchors.has(anchor), `${route} → ${guide}#${anchor}`).toBe(true);
+    }
+    // the path as the router gives it, with or without the export's trailing slash; a page not listed has no link
+    expect(pageGuide("/admin/people/")).toEqual(PAGE_GUIDES["/admin/people"]);
+    expect(pageGuide("/admin")).toEqual(PAGE_GUIDES["/admin"]);
+    expect(pageGuide("/pad")).toBeNull();
   });
 
   test("every picture exists in both languages and stays small", () => {

@@ -28,6 +28,7 @@ import {
   type TableHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { PageGuideLink } from "@/components/help/PageGuideLink";
 import type { ProductImageView } from "@/lib/api/types";
 import { useFocusTrap, useKeyboardReveal, useScrollLock } from "@/lib/layers";
 import {
@@ -601,6 +602,7 @@ export function PageHeader({
             <HelpTip label={help.label}>{help.text}</HelpTip>
           </span>
         ) : null}
+        <PageGuideLink />
       </div>
       {intro ? <p className="text-base text-neutral-600">{intro}</p> : null}
     </div>
