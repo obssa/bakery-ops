@@ -127,11 +127,14 @@ async function boxesOf(targets: Locator[]): Promise<Box[]> {
   return boxes;
 }
 
+/** How far below the top edge the topmost marked control is scrolled: room for its label, little enough that a sticky footer covers nothing. */
+const MARGIN = 32;
+
 /**
  * Draws the numbered markers over `targets` (target i gets the number i + 1): a 3 px rounded ring in the brand red, 4 px around the control,
  * and a filled red badge with the white number at the ring's top-left corner, kept inside the viewport. One fixed overlay (#guide-marks) that
- * no pointer reaches. The first target is scrolled into view first; when the targets do not all fit in the viewport, the topmost is scrolled
- * to 40 px below the top (its scrolling parents too, a drawer's included), so its label shows.
+ * no pointer reaches. The first target is scrolled into view first; when the targets do not all fit in the viewport, or the topmost sits
+ * against the top edge, the topmost is scrolled to 32 px below the top (its scrolling parents too, a drawer's included), so its label shows.
  */
 export async function mark(page: Page, targets: Locator[]): Promise<void> {
   await unmark(page);
@@ -139,18 +142,18 @@ export async function mark(page: Page, targets: Locator[]): Promise<void> {
   await targets[0].scrollIntoViewIfNeeded();
   let boxes = await boxesOf(targets);
   const viewport = page.viewportSize() ?? { width: 1180, height: 820 };
+  const top = boxes.reduce((best, b, i) => (b.y < boxes[best].y ? i : best), 0);
   const outside = boxes.some((b) => b.y < 0 || b.y + b.height > viewport.height);
-  if (outside) {
-    const top = boxes.reduce((best, b, i) => (b.y < boxes[best].y ? i : best), 0);
+  if (outside || boxes[top].y < MARGIN) {
     // scroll-margin-top holds in every scrolling parent (a dialog's, a drawer's, the page's), so the control's label and the heading above
     // it stay in the picture; window.scrollBy only moved the window
-    await targets[top].evaluate((element) => {
+    await targets[top].evaluate((element, margin) => {
       const html = element as HTMLElement;
       const before = html.style.scrollMarginTop;
-      html.style.scrollMarginTop = "40px";
+      html.style.scrollMarginTop = `${margin}px`;
       html.scrollIntoView({ block: "start" });
       html.style.scrollMarginTop = before;
-    });
+    }, MARGIN);
     boxes = await boxesOf(targets);
   }
   await page.evaluate(

@@ -457,6 +457,9 @@ test.describe("guide pictures: the first-time setup", () => {
       await page.getByLabel(field(locale, "adminPayments.receipts.phone")).fill(receipt.phone);
       const tin = page.getByLabel(field(locale, "adminPayments.receipts.tin"));
       await tin.fill(receipt.tin);
+      // the form runs from the business names to Save, taller than a tablet's screen: this one picture is taken in a taller window, so all
+      // five markers are in it (the guide shows a picture at its own height)
+      await page.setViewportSize({ width: TABLET.width, height: 1500 });
       await shot(locale, "payments-receipt", [
         nameEn,
         tin,
@@ -464,6 +467,7 @@ test.describe("guide pictures: the first-time setup", () => {
         page.getByRole("radiogroup", { name: msg(locale, "adminPayments.receipts.paper_width") }),
         page.getByRole("button", { name: msg(locale, "adminPayments.receipts.save"), exact: true }),
       ]);
+      await page.setViewportSize(TABLET);
     }
     await admin.put("/receipt-settings", { ...receipt, footer_en: null, footer_am: null, show_amharic: true, ethiopian_dates: true, paper_width_mm: 80, print_logo: false, printing_enabled: true });
 

@@ -511,7 +511,7 @@
         "code": {
           "title": "Pad codes and PINs",
           "body": "In the same panel, <ui>Make a pad code</ui> gives the person a 4-digit code. A waiter unlocks the shared pad with it. For a manager or an admin, the same code is the PIN that approves voids and refunds, so give them one too.",
-          "careful": "The code shows only once. Tell it to the person straight away; if it is lost, make a new one and the old one stops working."
+          "careful": "The code shows only once. Tell it to the person straight away. If it is lost, <ui>Give a new pad code</ui> makes another and the old one stops working."
         }
       },
       "devices": {
