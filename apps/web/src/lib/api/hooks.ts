@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authed, useSession } from "../session";
-import type { Category, Collection, Item, ItemKind, NewCategory, NewItem, NewUser, StationAssignment, Unit, User } from "./types";
+import type { Category, Collection, Item, ItemKind, Locale, NewCategory, NewItem, NewUser, Role, StationAssignment, Unit, User } from "./types";
 
 // React Query hooks over the Phase 0 endpoints (Catalog and Identity). Reads run only while signed in; every write
 // carries the Idempotency-Key its form chose (useIdempotencyKey) and refreshes the lists it changes.
@@ -84,6 +84,24 @@ export function usePatchUserOnCall() {
   return useMutation({
     mutationFn: ({ id, body, idempotencyKey }: Write<{ on_call: boolean }> & { id: number }) =>
       authed<User>(`/users/${id}`, { method: "PATCH", body, idempotencyKey }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+/** What the admin may change about a person after adding them (PATCH /users/{id}, people.manage): any of these. */
+export interface PersonChanges {
+  name?: string;
+  role?: Role;
+  locale?: Locale;
+  is_active?: boolean;
+  password?: string;
+}
+
+/** PATCH /users/{id} from the person's Manage drawer: their details, whether they can sign in, a new password. */
+export function useUpdateUser() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body, idempotencyKey }: Write<PersonChanges> & { id: number }) => authed<User>(`/users/${id}`, { method: "PATCH", body, idempotencyKey }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
   });
 }

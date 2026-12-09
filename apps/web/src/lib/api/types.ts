@@ -241,6 +241,8 @@ export interface ItemChanges {
   is_active?: boolean;
   refundable?: boolean;
   refund_restock?: boolean;
+  /** the station a product made in batches is baked at (lib/itemStations.ts) */
+  production_station_id?: number | null;
 }
 
 /** Laravel resource collections */
@@ -260,6 +262,8 @@ export interface NewItem {
   /** step 4.5g: the two refund settings; left out, the API gives the natural values (refundable; back into stock when sold from stock) */
   refundable?: boolean;
   refund_restock?: boolean;
+  /** the station a product made in batches is baked at (lib/itemStations.ts) */
+  production_station_id?: number | null;
 }
 
 /** PATCH /items/{item}: the refund settings the product page changes (step 4.5g). */

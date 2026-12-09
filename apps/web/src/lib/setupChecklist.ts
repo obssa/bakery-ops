@@ -36,7 +36,19 @@ export interface SetupSnapshot {
   stations: { id: number; code: StationCode; name: string; tracks_shifts: boolean }[] | null;
   places: { station_id: number | null }[] | null;
   categories: { kind: "ingredient" | "product" }[] | null;
-  items: { kind: "ingredient" | "product"; is_active: boolean; deleted_at: string | null }[] | null;
+  items:
+    | {
+        kind: "ingredient" | "product";
+        is_active: boolean;
+        deleted_at: string | null;
+        /** where a product is made (lib/itemStations.ts): a product made to order needs the station its lines go to, one made in
+         *  batches the station that bakes it; left out (an older reader), the product is taken as placed */
+        name?: string;
+        fulfilment?: "to_order" | "to_stock" | "bought_in";
+        station_ids?: number[];
+        production_station_id?: number | null;
+      }[]
+    | null;
   /** how many products the menu sells (a price and a station); null when the menu could not be read */
   menuItems: number | null;
   /** whether the ledger holds any movement */
@@ -66,6 +78,14 @@ function filled(value: string | null): boolean {
 export function setupSteps(s: SetupSnapshot): SetupStep[] {
   const stations = s.stations;
   const live = s.items?.filter((item) => item.is_active && item.deleted_at === null) ?? null;
+  // products made somewhere with no station to make them: a made-to-order line would reach no screen, a batch no production board
+  const unstationed =
+    live?.filter(
+      (item) =>
+        item.kind === "product" &&
+        ((item.fulfilment === "to_order" && item.station_ids !== undefined && item.station_ids.length === 0) ||
+          (item.fulfilment === "to_stock" && item.production_station_id === null)),
+    ) ?? null;
   const staff = s.people?.filter((person) => person.is_active && !person.roles.includes("admin")) ?? null;
 
   const unplaced = stations && s.places ? stations.filter((station) => !s.places!.some((place) => place.station_id === station.id)) : null;
@@ -83,7 +103,12 @@ export function setupSteps(s: SetupSnapshot): SetupStep[] {
     step("places", "/admin/inventory", stations && unplaced ? stations.length > 0 && unplaced.length === 0 : null, (unplaced ?? []).map((x) => x.name)),
     step("categories", "/admin/catalog/new", s.categories && s.categories.some((c) => c.kind === "product")),
     step("ingredients", "/admin/catalog", live && live.some((item) => item.kind === "ingredient")),
-    step("products", "/admin/catalog", s.menuItems !== null ? s.menuItems > 0 : null),
+    step(
+      "products",
+      "/admin/catalog",
+      s.menuItems !== null && unstationed !== null ? s.menuItems > 0 && unstationed.length === 0 : null,
+      (unstationed ?? []).map((item) => item.name ?? ""),
+    ),
     step("opening", "/admin/inventory/opening", s.anyMovement),
     step("channels", "/admin/payments/channels", s.channels && s.channels.some((c) => c.is_enabled)),
     step("receipt", "/admin/payments/receipts", s.receipt && [s.receipt.phone, s.receipt.tin, s.receipt.address_en, s.receipt.address_am].some(filled)),

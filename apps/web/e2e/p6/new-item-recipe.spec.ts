@@ -70,10 +70,21 @@ test.describe("p6 new item recipe", () => {
       await recipe.getByLabel("Unit, line 2").selectOption(String(unit("g")));
       await recipe.getByLabel("Quantity, line 2").fill("120");
       await form.getByRole("textbox", { name: "Price" }).fill("150.00");
+      // made to order, it is made at a station: its order lines go to that station's screen (lib/itemStations.ts)
+      // (a branch with no kitchen, bar, cake room or bakery yet says so instead, and the product is created without one)
+      const madeAt = form.getByLabel("Made at", { exact: true });
+      await expect(madeAt.or(form.getByText("Add a kitchen, bar, cake room or bakery station first"))).toBeVisible({ timeout: 30_000 });
+      let station: number | null = null;
+      if (await madeAt.count()) {
+        await expect(form.getByText("Choose the station that makes it.")).toBeVisible();
+        await madeAt.selectOption({ index: 1 });
+        station = Number(await madeAt.inputValue());
+      }
       await form.getByRole("button", { name: "Create product" }).click();
       await expect(page.getByRole("status").filter({ hasText: `Created “${nameEn}” with its recipe.` })).toBeVisible({ timeout: 30_000 });
       const id = Number(new URL(page.url()).searchParams.get("item"));
       ids.push(id);
+      expect((await admin.get<{ station_ids: number[] }>(`/items/${id}`)).station_ids).toEqual(station === null ? [] : [station]);
 
       const saved = await admin.get<RecipeRead>(`/items/${id}/recipe`);
       expect(saved.version).toBe(1);
@@ -112,6 +123,9 @@ test.describe("p6 new item recipe", () => {
     await recipe.getByLabel("Ingredient, line 1").selectOption({ label: flour.en });
     await recipe.getByLabel("Unit, line 1").selectOption(String(unit("pcs")));
     await recipe.getByLabel("Quantity, line 1").fill("2");
+    const madeAt = form.getByLabel("Made at", { exact: true });
+    await expect(madeAt.or(form.getByText("Add a kitchen, bar, cake room or bakery station first"))).toBeVisible({ timeout: 30_000 });
+    if (await madeAt.count()) await madeAt.selectOption({ index: 1 });
     await form.getByRole("button", { name: "Create product" }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: "its recipe was not saved" })).toBeVisible({ timeout: 30_000 });

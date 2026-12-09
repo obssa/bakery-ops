@@ -1383,8 +1383,19 @@
       "recipe_no_ingredients": "There are no ingredients yet.",
       "recipe_new_ingredient": "Add an ingredient first",
       "check_recipe_required": "Add at least one ingredient with its quantity. A product made to order cannot be sold without its recipe.",
-      "check_yield": "Enter how many one batch makes, above zero."
-    }
+      "check_yield": "Enter how many one batch makes, above zero.",
+      "where_title": "Where it is made",
+      "check_made_at": "Choose the station that makes it.",
+      "check_baked_at": "Choose the station that bakes it."
+    },
+    "field_made_at": "Made at",
+    "made_at_hint": "Its order lines appear on this station's screen.",
+    "made_at_missing": "No station yet: its order lines reach no kitchen or bar screen until you choose one.",
+    "field_baked_at": "Baked at",
+    "baked_at_hint": "Its batches are asked for and made on this station's production board.",
+    "baked_at_missing": "No station yet: the planner and New batch cannot ask for it until you choose one.",
+    "choose_station": "Choose a station",
+    "no_making_station": "Add a kitchen, bar, cake room or bakery station first, under People."
   },
   "people": {
     "title": "People",
@@ -1441,7 +1452,7 @@
     "pad_code_none_short": "None",
     "manage": "Manage",
     "manage_named": "Manage {name}",
-    "manage_title": "{name}: work stations and pad code",
+    "manage_title": "{name}: details, work stations and pad code",
     "close": "Close",
     "work_stations": "Work stations",
     "work_stations_intro": "Where this person works. A chef sees the kitchen screen only when the kitchen is ticked here; a baker sees the requests of their own station; a person counts stock only where they may count.",
@@ -1478,7 +1489,28 @@
     "field_name_am": "Name in Amharic",
     "tracks_shifts": "Runs shifts: stock is counted when a shift opens and closes",
     "needs_overseer": "A batch made here waits for an overseer's sign-off",
-    "add_station": "Add station"
+    "add_station": "Add station",
+    "details": "Details",
+    "details_unchanged": "Nothing changed.",
+    "details_saved": "Saved {name}'s details.",
+    "own_role_hint": "You cannot change your own role or switch yourself off here.",
+    "can_sign_in": "Can sign in",
+    "can_sign_in_off_hint": "Switched off, they can no longer sign in or unlock the pad. Their past work keeps their name.",
+    "save_details": "Save details",
+    "new_password": "New password",
+    "new_password_intro": "For a person who forgot theirs. Their old password stops working at once.",
+    "password_set": "The new password of {name} is set. Give it to them privately.",
+    "set_password": "Set password",
+    "pad_code_pin_hint": "For an admin or a manager, the same code is the PIN that approves voids and refunds.",
+    "col_shifts": "Shifts",
+    "runs_shifts": "Runs shifts",
+    "no_shifts": "No shifts",
+    "edit_station": "Edit",
+    "edit_station_named": "Edit {name}",
+    "edit_station_title": "Edit the station {name}",
+    "save_station": "Save station",
+    "station_edited": "Saved the station {name}.",
+    "cancel": "Cancel"
   },
   "locale": {
     "en": "English",
@@ -2000,7 +2032,8 @@
     "created_ingredient": "Created “{name}”.",
     "price_not_saved": "The product was created, but its price was not saved: {reason} Enter the price here and save.",
     "created_with_recipe": "Created “{name}” with its recipe. Add a photo.",
-    "recipe_not_saved": "The product was created, but its recipe was not saved: {reason} Check it in the recipe and save."
+    "recipe_not_saved": "The product was created, but its recipe was not saved: {reason} Check it in the recipe and save.",
+    "station_not_saved": "The station was not saved: {reason}"
   },
   "photo": {
     "title": "Photo",

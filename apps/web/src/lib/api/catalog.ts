@@ -50,9 +50,26 @@ function refreshProduct(client: ReturnType<typeof useQueryClient>, id: number): 
 export function useSaveProduct(id: number) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ changes, changesKey, price, priceKey }: { changes: ItemChanges | null; changesKey: string; price: string | null; priceKey: string }) => {
+    mutationFn: async ({
+      changes,
+      changesKey,
+      price,
+      priceKey,
+      stations = null,
+      stationsKey = "",
+    }: {
+      changes: ItemChanges | null;
+      changesKey: string;
+      price: string | null;
+      priceKey: string;
+      /** the item's complete routing list (PUT /items/{item}/stations, lib/itemStations.ts), or null to leave it */
+      stations?: number[] | null;
+      stationsKey?: string;
+    }) => {
       const item = changes ? await authed<Item>(`/items/${id}`, { method: "PATCH", body: changes, idempotencyKey: changesKey }) : null;
       if (item) client.setQueryData(["item", id], item);
+      // the answer is the item's live station ids, not the item: onSettled reads the item again
+      if (stations !== null) await authed<{ item_id: number; station_ids: number[] }>(`/items/${id}/stations`, { method: "PUT", body: { station_ids: stations }, idempotencyKey: stationsKey });
       if (price !== null) {
         await authed<ItemPrice>(`/items/${id}/prices`, { method: "POST", body: { price }, idempotencyKey: priceKey });
         // the field shows the new current price as soon as the page's edits are let go
@@ -186,6 +203,16 @@ export function usePublishRecipe(id: number) {
       void client.invalidateQueries({ queryKey: ["recipe-version", id] });
       void client.invalidateQueries({ queryKey: ["recipe-cost", id] });
     },
+  });
+}
+
+/** PUT /items/{item}/stations for a product the new item page has just created: the station its order lines go to (lib/itemStations.ts). */
+export function useReplaceItemStations() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, stationIds, idempotencyKey }: { id: number; stationIds: number[]; idempotencyKey: string }) =>
+      authed<{ item_id: number; station_ids: number[] }>(`/items/${id}/stations`, { method: "PUT", body: { station_ids: stationIds }, idempotencyKey }),
+    onSettled: (_answer, _error, { id }) => void client.invalidateQueries({ queryKey: ["item", id] }),
   });
 }
 

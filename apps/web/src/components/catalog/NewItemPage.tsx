@@ -6,13 +6,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { useAddPrice, usePutRecipe } from "@/lib/api/catalog";
+import { useAddPrice, usePutRecipe, useReplaceItemStations, useStations } from "@/lib/api/catalog";
 import { useCategories, useCreateCategory, useCreateItem, useItems, useUnits } from "@/lib/api/hooks";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
 import { FULFILMENTS, type Category, type Fulfilment, type ItemKind, type Locale, type NewCategory, type NewItem, type RecipeSpec, type Unit } from "@/lib/api/types";
 import { handCreated } from "@/lib/createdItem";
 import { compareDecimal, isQuantityText } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
+import { makingStations } from "@/lib/itemStations";
 import { refundSettingsBody } from "@/lib/refund";
 import { buttonClass, focusRing } from "../styles";
 import { Alert, Button, Field, Modal, MoneyInput, Select, Status, TextInput } from "../ui";
@@ -47,7 +48,7 @@ const FULFILMENT_ICONS: Record<Fulfilment, LucideIcon> = { to_order: ChefHat, to
 /** The units a bakery names first for each kind; the rest follow in the page's language. */
 const COMMON_UNITS: Record<ItemKind, readonly string[]> = { product: ["pcs", "slice", "tray"], ingredient: ["kg", "g", "L", "ml", "pcs"] };
 
-type FieldName = "name_en" | "name_am" | "category_id" | "unit_id" | "fulfilment" | "price" | "sku" | "recipe" | "yield_qty";
+type FieldName = "name_en" | "name_am" | "category_id" | "unit_id" | "fulfilment" | "station" | "price" | "sku" | "recipe" | "yield_qty";
 
 function kindFrom(raw: string | null): ItemKind {
   return raw === "ingredient" ? "ingredient" : "product";
@@ -85,7 +86,10 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
   const create = useCreateItem();
   const addPrice = useAddPrice();
   const putRecipe = usePutRecipe();
+  const stationsQuery = useStations();
+  const replaceStations = useReplaceItemStations();
   const itemKey = useIdempotencyKey();
+  const stationsKey = useIdempotencyKey();
   const priceKey = useIdempotencyKey();
   const recipeKey = useIdempotencyKey();
   const recipeErrorId = useId();
@@ -93,6 +97,8 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
 
   const [kind, setKind] = useState<ItemKind>(initialKind);
   const [fulfilment, setFulfilment] = useState<Fulfilment>("to_order");
+  // the station it is made at (made to order) or baked at (made in batches): lib/itemStations.ts
+  const [stationId, setStationId] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [nameAm, setNameAm] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -113,15 +119,16 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
 
   const isProduct = kind === "product";
   const title = isProduct ? t("title_product") : t("title_ingredient");
-  const busy = create.isPending || addPrice.isPending || putRecipe.isPending || leaving;
+  const busy = create.isPending || addPrice.isPending || putRecipe.isPending || replaceStations.isPending || leaving;
   const made = isProduct && fulfilment !== "bought_in";
+  const making = makingStations(stationsQuery.data ?? []);
   const unitCode = (units.data ?? []).find((u) => String(u.id) === unitId)?.code ?? null;
   const ofKind: Category[] = (categories.data ?? []).filter((c) => c.kind === kind);
   const groups = unitGroups(units.data ?? [], kind, locale);
 
   const fieldError = (field: FieldName): string | undefined => checks[field] ?? errorText.field(create.error, field);
   const clear = (field: FieldName) => setChecks((before) => (before[field] ? { ...before, [field]: undefined } : before));
-  const anyFieldError = (["name_en", "name_am", "category_id", "unit_id", "fulfilment", "price", "sku", "recipe", "yield_qty"] as const).some((field) => fieldError(field));
+  const anyFieldError = (["name_en", "name_am", "category_id", "unit_id", "fulfilment", "station", "price", "sku", "recipe", "yield_qty"] as const).some((field) => fieldError(field));
 
   // after a refused submit, the first field marked invalid takes the focus (a radio group gives it to its chosen card)
   useEffect(() => {
@@ -149,6 +156,7 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
     if (!nameEn.trim()) found.name_en = t("check_name_en");
     if (!nameAm.trim()) found.name_am = t("check_name_am");
     if (!unitId) found.unit_id = t("check_unit");
+    if (made && making.length > 0 && !stationId) found.station = fulfilment === "to_order" ? t("check_made_at") : t("check_baked_at");
     if (isProduct && typedPrice && (!isQuantityText(typedPrice, 2) || compareDecimal(typedPrice, "0", 2) <= 0)) found.price = t("check_price");
     // the recipe: the lines typed into (a blank one is left out); one at least for a product made to order
     const typedLines = lines.filter((line) => !isBlank(line));
@@ -176,6 +184,7 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
       sku: sku.trim() || null,
       // an ingredient sends no refund settings at all; a product only those the admin touched
       ...(isProduct && (refundable !== null || restock !== null) ? refundSettingsBody(kind, fulfilment, refundable ?? true, restock ?? true) : {}),
+      ...(isProduct && fulfilment === "to_stock" && stationId ? { production_station_id: Number(stationId) } : {}),
     };
     let id: number;
     try {
@@ -191,6 +200,18 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
     // made to order, the recipe is for one of the product's unit; made in batches, for the batch it makes
     const recipe: RecipeSpec | null =
       made && typedLines.length > 0 ? { yield_qty: fulfilment === "to_order" ? "1" : yieldQty.trim(), yield_unit_id: Number(unitId), lines: specLines(typedLines), steps: [] } : null;
+    // made to order, its lines go to the station it is made at (without one it would be sold from the display case)
+    let stationError: string | null = null;
+    if (isProduct && fulfilment === "to_order" && stationId) {
+      const stationIds = [Number(stationId)];
+      try {
+        await replaceStations.mutateAsync({ id, stationIds, idempotencyKey: stationsKey.keyFor({ item: id, stationIds }) });
+        stationsKey.done();
+      } catch (error) {
+        stationsKey.failed(error);
+        stationError = errorText.message(error);
+      }
+    }
     let priceError: string | null = null;
     if (isProduct && typedPrice) {
       try {
@@ -211,7 +232,7 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
         recipeError = errorText.message(error);
       }
     }
-    handCreated({ id, priceError, recipeSaved: recipe !== null && recipeError === null, recipeError, recipeDraft: recipeError ? recipe : null });
+    handCreated({ id, priceError, stationError, recipeSaved: recipe !== null && recipeError === null, recipeError, recipeDraft: recipeError ? recipe : null });
     // the item's page replaces this one: Back from it goes to the list, not to a form that would create the item again
     router.replace({ pathname: "/admin/catalog", query: { item: id } });
   }
@@ -352,13 +373,51 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
               value={fulfilment}
               onChange={(value) => {
                 setFulfilment(value);
+                // "Made at" and "Baked at" are different questions: a new answer for the new one
+                if (value !== fulfilment) setStationId("");
                 clear("fulfilment");
+                clear("station");
               }}
               disabled={busy}
               error={fieldError("fulfilment")}
               className="md:grid-cols-3"
               options={FULFILMENTS.map((value) => ({ value, title: tcat(`fulfilment_${value}`), hint: t(`fulfilment_${value}_hint`), icon: FULFILMENT_ICONS[value] }))}
             />
+          </Section>
+        ) : null}
+
+        {made ? (
+          <Section title={t("where_title")}>
+            {stationsQuery.isPending ? (
+              <p className="text-[15px] text-neutral-600">{tc("loading")}</p>
+            ) : making.length === 0 ? (
+              <p className="text-[15px] text-neutral-600">{tcat("no_making_station")}</p>
+            ) : (
+              <Field
+                label={fulfilment === "to_order" ? tcat("field_made_at") : tcat("field_baked_at")}
+                hint={fulfilment === "to_order" ? tcat("made_at_hint") : tcat("baked_at_hint")}
+                error={fieldError("station")}
+              >
+                {(props) => (
+                  <Select
+                    {...props}
+                    disabled={busy}
+                    value={stationId}
+                    onChange={(event) => {
+                      setStationId(event.target.value);
+                      clear("station");
+                    }}
+                  >
+                    <option value="">{tcat("choose_station")}</option>
+                    {making.map((station) => (
+                      <option key={station.id} value={station.id}>
+                        {named(locale, station)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            )}
           </Section>
         ) : null}
 

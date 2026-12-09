@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import am from "../../messages/am.json";
 import en from "../../messages/en.json";
 import { canOpen, ROUTES } from "../../src/lib/access";
-import type { Item, Me, Unit } from "../../src/lib/api/types";
+import type { Item, Me, Station, Unit } from "../../src/lib/api/types";
+import { madeAtOf, makingStations, stationWrites } from "../../src/lib/itemStations";
 import { baseUnitOf, bought, openingDelta, stocked } from "../../src/lib/openingStock";
 import { setupNeeded, setupProgress, setupSteps, type SetupSnapshot } from "../../src/lib/setupChecklist";
 import { PLACE_DEFAULTS, PLACE_TYPES, STATION_CODES, STATION_NAMES, freeStationCodes, nextPlaceType } from "../../src/lib/setupDefaults";
@@ -216,5 +217,49 @@ test.describe("setup: the checklist", () => {
     expect(steps.find((step) => step.id === "devices")?.state).toBe("unknown");
     expect(setupNeeded(steps)).toBe(false);
     expect(setupProgress(steps)).toEqual({ done: 11, total: 13 });
+  });
+});
+
+test.describe("setup: where a product is made", () => {
+  const station = (id: number, code: Station["code"]) => ({ id, code, name_en: code, name_am: code }) as Station;
+  const branch = [station(1, "till"), station(2, "kitchen"), station(3, "bar"), station(4, "bakery"), station(5, "store")];
+
+  test("only the stations that make things are offered, and a product shows the first it goes to", () => {
+    expect(makingStations(branch).map((s) => s.code)).toEqual(["kitchen", "bar", "bakery"]);
+    expect(madeAtOf([3, 2], branch)).toBe(2);
+    expect(madeAtOf([], branch)).toBeNull();
+  });
+
+  test("a save writes only what changed about stations", () => {
+    const toOrder = { fulfilment: "to_order" as const, station_ids: [2], production_station_id: null };
+    // nothing changed: nothing written
+    expect(stationWrites(toOrder, { fulfilment: "to_order", madeAt: 2, bakedAt: null })).toEqual({ stations: null });
+    // made at the bar now: the bar becomes its only station
+    expect(stationWrites(toOrder, { fulfilment: "to_order", madeAt: 3, bakedAt: null })).toEqual({ stations: [3] });
+    // made in batches now: back to the display case, baked at the bakery
+    expect(stationWrites(toOrder, { fulfilment: "to_stock", madeAt: 2, bakedAt: 4 })).toEqual({ stations: [], production: 4 });
+    // bought in now: back to the display case, the production station left as it is
+    expect(stationWrites(toOrder, { fulfilment: "bought_in", madeAt: 2, bakedAt: null })).toEqual({ stations: [] });
+    // a made-to-order product's production station is not cleared by a save that does not show it
+    expect(stationWrites({ ...toOrder, production_station_id: 4 }, { fulfilment: "to_order", madeAt: 2, bakedAt: 4 })).toEqual({ stations: null });
+    // no station chosen for a made-to-order product: whatever it had stays
+    expect(stationWrites(toOrder, { fulfilment: "to_order", madeAt: null, bakedAt: null })).toEqual({ stations: null });
+  });
+
+  test("the products step waits for every made product to have its station, and names those without", () => {
+    const s = setUp();
+    const product = (name: string, more: object) => ({ kind: "product" as const, is_active: true, deleted_at: null, name, ...more });
+    const steps = setupSteps({
+      ...s,
+      items: [
+        ...s.items!,
+        product("Latte", { fulfilment: "to_order", station_ids: [2], production_station_id: null }),
+        product("Sandwich", { fulfilment: "to_order", station_ids: [], production_station_id: null }),
+        product("Bread", { fulfilment: "to_stock", station_ids: [], production_station_id: null }),
+        product("Water", { fulfilment: "bought_in", station_ids: [], production_station_id: null }),
+        product("Old cake", { fulfilment: "to_stock", station_ids: [], production_station_id: null, is_active: false }),
+      ],
+    });
+    expect(steps.find((step) => step.id === "products")).toMatchObject({ state: "todo", missing: ["Sandwich", "Bread"] });
   });
 });

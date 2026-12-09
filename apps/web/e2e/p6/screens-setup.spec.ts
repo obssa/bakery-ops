@@ -112,10 +112,40 @@ test.describe("screens: the first-time setup", () => {
       await capture(page, "setup-person-drawer-1180-en");
       const coded = (await admin.get<{ data: UserRow[] }>("/users")).data.find((u) => u.id === waiter.id);
       expect(coded?.has_short_code).toBe(true);
+
+      // their details: the language their screens open in, saved alone (only what changed is sent)
+      const details = drawer.getByRole("region", { name: t.details });
+      await details.getByLabel(t.field_language).selectOption("am");
+      await details.getByRole("button", { name: t.save_details }).click();
+      await expect(details.getByText(t.details_saved.replace("{name}", waiter.name))).toBeVisible({ timeout: 15_000 });
+      expect((await admin.get<{ locale: string; is_active: boolean }>(`/users/${waiter.id}`)).locale).toBe("am");
+      // a new password (the one they have, so the other specs still sign them in): they sign in with it
+      const fresh = drawer.getByRole("region", { name: t.new_password });
+      await fresh.getByLabel(t.field_password).fill(waiter.password);
+      await fresh.getByRole("button", { name: t.set_password }).click();
+      await expect(fresh.getByText(t.password_set.replace("{name}", waiter.name))).toBeVisible({ timeout: 15_000 });
+      await loginOnce(waiter.phone, waiter.password);
       await page.keyboard.press("Escape");
       await expect(drawer).toBeHidden();
     } finally {
       await admin.put(`/users/${waiter.id}/stations`, { assignments: earlier });
+      await admin.patch(`/users/${waiter.id}`, { locale: "en" });
+    }
+
+    // 2b. A station's names, from Edit in the stations table (put back after)
+    const renamed = `${kitchen.name_en} ${tag}`;
+    try {
+      await page.getByRole("button", { name: t.edit_station_named.replace("{name}", kitchen.name_en) }).click();
+      const editDialog = page.getByRole("dialog", { name: t.edit_station_title.replace("{name}", kitchen.name_en) });
+      await expect(editDialog).toBeVisible();
+      await editDialog.getByLabel(t.field_name_en).fill(renamed);
+      await editDialog.getByRole("button", { name: t.save_station }).click();
+      await expect(editDialog).toBeHidden({ timeout: 15_000 });
+      await expect(page.getByText(t.station_edited.replace("{name}", renamed))).toBeVisible();
+      const stationsNow = (await admin.get<{ data: StationRow[] }>("/stations")).data;
+      expect(stationsNow.find((s) => s.id === kitchen.id)?.name_en).toBe(renamed);
+    } finally {
+      await admin.patch(`/stations/${kitchen.id}`, { name_en: kitchen.name_en });
     }
 
     // 3. New stock place: a store of its own for this run, worked from no station (so no shift rule applies to its stock)

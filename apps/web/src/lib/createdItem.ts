@@ -10,6 +10,8 @@ export interface CreatedItem {
   id: number;
   /** the API's words for the refused price, in the page's language; null when the price was saved or none was given */
   priceError: string | null;
+  /** the API's words for the refused "Made at" station (PUT /items/{item}/stations); null when it was saved or none was asked */
+  stationError?: string | null;
   /** true when the recipe typed with the item was saved as its version 1 */
   recipeSaved?: boolean;
   /** the API's words for the refused recipe; null when it was saved or none was given */

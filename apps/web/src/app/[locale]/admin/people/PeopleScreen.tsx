@@ -14,7 +14,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { buttonClass } from "@/components/styles";
 import { Link } from "@/i18n/navigation";
 import { can, useSession } from "@/lib/session";
-import { NewStationCard, PersonDrawer } from "./PersonSetup";
+import { EditStationModal, NewStationCard, PersonDrawer } from "./PersonSetup";
 
 // Admin > People (Phase 0 step 0.7, "People minimal"): the branch's users and a form to add one with a role and the
 // language their screens open in. The devices screen (step 5.1b) is linked from here. The go-live settings (2026-11-02) add the On call
@@ -366,14 +366,18 @@ function StationsTable() {
             {t("col_overseer")}
           </th>
           <th scope="col">{t("col_state")}</th>
+          <th scope="col">{t("col_shifts")}</th>
+          <th scope="col">
+            <span className="sr-only">{t("col_actions")}</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {stations.isPending ? (
-          <LoadingRows span={3} rows={3} />
+          <LoadingRows span={5} rows={3} />
         ) : stations.isError ? (
           <tr>
-            <td colSpan={3} className="space-y-3 py-4">
+            <td colSpan={5} className="space-y-3 py-4">
               <Alert>{errorText.message(stations.error)}</Alert>
               <Button variant="secondary" size="md" onClick={() => void stations.refetch()}>
                 {tc("retry")}
@@ -396,6 +400,7 @@ function StationRow({ station, onSaved }: { station: Station; onSaved: (message:
   const idempotency = useIdempotencyKey();
   const name = locale === "am" ? station.name_am : station.name_en;
   const [shown, setShown] = useState<boolean | null>(null);
+  const [editing, setEditing] = useState(false);
   const required = shown ?? station.requires_overseer;
 
   function toggle(next: boolean) {
@@ -443,6 +448,15 @@ function StationRow({ station, onSaved }: { station: Station; onSaved: (message:
       </td>
       <td>
         <Chip tone={required ? "blue" : "neutral"}>{required ? t("overseer_required") : t("overseer_not_required")}</Chip>
+      </td>
+      <td>
+        <Chip tone={station.tracks_shifts ? "positive" : "neutral"}>{station.tracks_shifts ? t("runs_shifts") : t("no_shifts")}</Chip>
+      </td>
+      <td className={ACTIONS_CELL}>
+        <Button variant="secondary" size="md" compact aria-label={t("edit_station_named", { name })} onClick={() => setEditing(true)}>
+          {t("edit_station")}
+        </Button>
+        {editing ? <EditStationModal station={station} onClose={() => setEditing(false)} onSaved={(saved) => onSaved(t("station_edited", { name: saved }))} /> : null}
       </td>
     </tr>
   );

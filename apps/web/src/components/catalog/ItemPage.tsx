@@ -3,7 +3,7 @@
 import { BookOpen, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { useItem, useItemPrices, useProductPageMenu, useSaveProduct, useSetOnMenu } from "@/lib/api/catalog";
+import { useItem, useItemPrices, useProductPageMenu, useSaveProduct, useSetOnMenu, useStations } from "@/lib/api/catalog";
 import { useCategories } from "@/lib/api/hooks";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
 import { FULFILMENTS, type Fulfilment, type Item, type ItemChanges, type ItemPrice, type Locale, type MenuItem } from "@/lib/api/types";
@@ -11,6 +11,7 @@ import { dayText } from "@/lib/dates";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
 import { createdFor, letGoCreated, type CreatedItem } from "@/lib/createdItem";
 import { useErrorText } from "@/lib/errors";
+import { madeAtOf, makingStations, stationWrites } from "@/lib/itemStations";
 import { refundSettingsBody } from "@/lib/refund";
 import { can, useSession } from "@/lib/session";
 import { addisDate } from "@/lib/shiftsAdmin";
@@ -26,10 +27,12 @@ import { RefundToggles } from "./RefundSettings";
 //   - the title row: the name (30 / 700) with its Amharic name beside it on the English page, the chips ("On the menu" or "Off the menu",
 //     and where it is sold with what is left, from the pad's menu), and on the right "Recipe and cost", "Take off the menu" (or "Put back on
 //     the menu") and "Save changes";
-//   - two columns: on the left the Details card (the names, the category, the price, the fulfilment) and the Refunds card (the two refund
+//   - two columns: on the left the Details card (the names, the category, the price, the fulfilment, and where it is made: "Made at" or
+//     "Baked at", lib/itemStations.ts) and the Refunds card (the two refund
 //     settings of step 4.5g, still the form "Refund settings" with the same checkboxes, drawn as switches); on the right the sticky Photo card
 //     (PhotoCard: drop, frame, preview, upload, replace, remove).
-// "Save changes" saves both cards at once: PATCH /items/{item} with what changed, then POST /items/{item}/prices for a new price. The recipe
+// "Save changes" saves both cards at once: PATCH /items/{item} with what changed, PUT /items/{item}/stations when the station its lines
+// go to changed, then POST /items/{item}/prices for a new price. The recipe
 // (price and cost, the versions, publishing the next one, comparing two) is not on the board, so it sits behind "Recipe and cost", a drawer
 // (RecipePanels, as it was). Only catalog.manage changes anything; anyone else reads the page.
 // phase-6/new-item-page: opened by the new item page right after a create, the page says so in its status line and what comes next (the
@@ -45,6 +48,9 @@ interface Draft {
   /** a category id, or "" for none */
   category: string;
   fulfilment: Fulfilment;
+  /** the station it is made at (made to order) and baked at (made in batches), "" for none: lib/itemStations.ts */
+  madeAt: string;
+  bakedAt: string;
   price: string;
   refundable: boolean;
   restock: boolean;
@@ -101,6 +107,9 @@ function ProductPage({ product, created }: { product: Item; created: CreatedItem
   const prices = useItemPrices(isProduct ? product.id : null);
   const menu = useProductPageMenu();
   const save = useSaveProduct(product.id);
+  const stations = useStations();
+  const making = makingStations(stations.data ?? []);
+  const stationsKey = useIdempotencyKey();
   const menuSwitch = useSetOnMenu(product.id);
   const changesKey = useIdempotencyKey();
   const priceKey = useIdempotencyKey();
@@ -115,7 +124,10 @@ function ProductPage({ product, created }: { product: Item; created: CreatedItem
     return created.recipeSaved ? t("created_with_recipe", { name: shown }) : t("created", { name: shown });
   });
   const [problem, setProblem] = useState<string | null>(() => {
-    const reasons = [created?.priceError ? t("price_not_saved", { reason: created.priceError }) : null, created?.recipeError ? t("recipe_not_saved", { reason: created.recipeError }) : null];
+    const reasons = [
+      created?.stationError ? t("station_not_saved", { reason: created.stationError }) : null,
+      created?.priceError ? t("price_not_saved", { reason: created.priceError }) : null,
+      created?.recipeError ? t("recipe_not_saved", { reason: created.recipeError }) : null];
     return reasons.filter(Boolean).join(" ") || null;
   });
   // a recipe the new item page could not save: the drawer opens on it, as typed (phase-6/new-item-recipe)
@@ -128,6 +140,8 @@ function ProductPage({ product, created }: { product: Item; created: CreatedItem
     name_am: product.name_am,
     category: product.category_id === null ? "" : String(product.category_id),
     fulfilment: product.fulfilment,
+    madeAt: String(madeAtOf(product.station_ids, stations.data ?? []) ?? ""),
+    bakedAt: product.production_station_id === null ? "" : String(product.production_station_id),
     price: current ? current.price : "",
     refundable: product.refundable,
     restock: product.refund_restock,
@@ -167,19 +181,26 @@ function ProductPage({ product, created }: { product: Item; created: CreatedItem
       if (!isQuantityText(typed, 2) || compareDecimal(typed, "0", 2) <= 0) return setProblem(t("check_price"));
       if (current === null || compareDecimal(typed, current.price, 2) !== 0) price = typed;
     }
+    const writes = isProduct
+      ? stationWrites(product, { fulfilment: draft.fulfilment, madeAt: draft.madeAt ? Number(draft.madeAt) : null, bakedAt: draft.bakedAt ? Number(draft.bakedAt) : null })
+      : { stations: null };
+    if (writes.production !== undefined) changes.production_station_id = writes.production;
     const changed = Object.keys(changes).length > 0;
-    if (!changed && price === null) return setNotice(t("nothing_changed"));
+    if (!changed && price === null && writes.stations === null) return setNotice(t("nothing_changed"));
     save.mutate(
       {
         changes: changed ? changes : null,
         changesKey: changesKey.keyFor({ item: product.id, changes }),
         price,
         priceKey: priceKey.keyFor({ item: product.id, price }),
+        stations: writes.stations,
+        stationsKey: stationsKey.keyFor({ item: product.id, stations: writes.stations }),
       },
       {
         onSuccess: () => {
           changesKey.done();
           priceKey.done();
+          stationsKey.done();
           setEdits({});
           setNotice(t("saved"));
         },
@@ -277,6 +298,7 @@ function ProductPage({ product, created }: { product: Item; created: CreatedItem
             current={current}
             pricesPending={prices.isPending && isProduct}
             categories={ofKind.map((category) => ({ id: category.id, name: locale === "am" ? category.name_am : category.name_en }))}
+            stations={stations.data ? making.map((station) => ({ id: station.id, name: locale === "am" ? station.name_am : station.name_en })) : null}
             canManage={canManage}
             disabled={!canManage || save.isPending}
             since={current ? dayText(sinceDay(current), fmt, { withYear: true }) : null}
@@ -350,6 +372,7 @@ function DetailsCard({
   current,
   pricesPending,
   categories,
+  stations,
   canManage,
   disabled,
   since,
@@ -361,6 +384,8 @@ function DetailsCard({
   current: ItemPrice | null;
   pricesPending: boolean;
   categories: { id: number; name: string }[];
+  /** the stations that make things, or null while they load or for a reader who may not list them */
+  stations: { id: number; name: string }[] | null;
   canManage: boolean;
   disabled: boolean;
   since: string | null;
@@ -416,6 +441,35 @@ function DetailsCard({
             className="self-start"
           />
         </div>
+      ) : null}
+      {isProduct && stations && draft.fulfilment !== "bought_in" ? (
+        draft.fulfilment === "to_order" ? (
+          <Field label={tcat("field_made_at")} hint={draft.madeAt ? tcat("made_at_hint") : tcat("made_at_missing")} error={fieldError("station_ids")}>
+            {(props) => (
+              <Select {...props} controlSize="md" disabled={disabled} value={draft.madeAt} onChange={(e) => onEdit({ madeAt: e.target.value })}>
+                <option value="">{tcat("choose_station")}</option>
+                {stations.map((station) => (
+                  <option key={station.id} value={station.id}>
+                    {station.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        ) : (
+          <Field label={tcat("field_baked_at")} hint={draft.bakedAt ? tcat("baked_at_hint") : tcat("baked_at_missing")} error={fieldError("production_station_id")}>
+            {(props) => (
+              <Select {...props} controlSize="md" disabled={disabled} value={draft.bakedAt} onChange={(e) => onEdit({ bakedAt: e.target.value })}>
+                <option value="">{tcat("choose_station")}</option>
+                {stations.map((station) => (
+                  <option key={station.id} value={station.id}>
+                    {station.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )
       ) : null}
       {!canManage ? <p className="text-[13px] text-neutral-600">{t("read_only")}</p> : null}
     </section>

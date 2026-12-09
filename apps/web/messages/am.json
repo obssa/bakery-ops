@@ -1383,8 +1383,19 @@
       "recipe_no_ingredients": "እስካሁን ምንም ግብዓት የለም።",
       "recipe_new_ingredient": "መጀመሪያ ግብዓት ይጨምሩ",
       "check_recipe_required": "ቢያንስ አንድ ግብዓት ከመጠኑ ጋር ይጨምሩ። በትዕዛዝ የሚዘጋጅ ምርት ያለ አዘገጃጀት መመሪያው ሊሸጥ አይችልም።",
-      "check_yield": "አንድ ዙር ስንት እንደሚያወጣ ያስገቡ፤ ከዜሮ በላይ።"
-    }
+      "check_yield": "አንድ ዙር ስንት እንደሚያወጣ ያስገቡ፤ ከዜሮ በላይ።",
+      "where_title": "የሚሠራበት ቦታ",
+      "check_made_at": "የሚያዘጋጀውን ጣቢያ ይምረጡ።",
+      "check_baked_at": "የሚጋግረውን ጣቢያ ይምረጡ።"
+    },
+    "field_made_at": "የሚዘጋጅበት ጣቢያ",
+    "made_at_hint": "የትዕዛዝ መስመሮቹ በዚህ ጣቢያ ገጽ ላይ ይታያሉ።",
+    "made_at_missing": "ገና ጣቢያ የለውም፤ ጣቢያ እስኪመርጡ ድረስ የትዕዛዝ መስመሮቹ ወደ የትኛውም የወጥ ቤት ወይም የባር ገጽ አይደርሱም።",
+    "field_baked_at": "የሚጋገርበት ጣቢያ",
+    "baked_at_hint": "ዙሮቹ በዚህ ጣቢያ የምርት ሰሌዳ ላይ ይጠየቃሉ፤ ይሠራሉም።",
+    "baked_at_missing": "ገና ጣቢያ የለውም፤ ጣቢያ እስኪመርጡ ድረስ ዕቅዱም አዲስ ዙርም ሊጠይቁት አይችሉም።",
+    "choose_station": "ጣቢያ ይምረጡ",
+    "no_making_station": "መጀመሪያ በሰዎች ገጽ የወጥ ቤት፣ የባር፣ የኬክ ክፍል ወይም የዳቦ ቤት ጣቢያ ያክሉ።"
   },
   "people": {
     "title": "ሰዎች",
@@ -1441,7 +1452,7 @@
     "pad_code_none_short": "የለም",
     "manage": "አስተዳድር",
     "manage_named": "{name}ን አስተዳድር",
-    "manage_title": "{name}፦ የሥራ ጣቢያዎችና የፓድ ኮድ",
+    "manage_title": "{name}፦ ዝርዝሮች፣ የሥራ ጣቢያዎችና የፓድ ኮድ",
     "close": "ዝጋ",
     "work_stations": "የሥራ ጣቢያዎች",
     "work_stations_intro": "ይህ ሰው የሚሠራባቸው ቦታዎች። ሼፍ የኩሽናውን ስክሪን የሚያየው ኩሽና እዚህ ሲመረጥ ብቻ ነው፤ ጋጋሪ የራሱን ጣቢያ ጥያቄዎች ያያል፤ ሰው ክምችት የሚቆጥረው መቁጠር በተፈቀደለት ቦታ ብቻ ነው።",
@@ -1478,7 +1489,28 @@
     "field_name_am": "ስም በአማርኛ",
     "tracks_shifts": "ፈረቃ ያካሂዳል፦ ፈረቃ ሲከፈትና ሲዘጋ ክምችት ይቆጠራል",
     "needs_overseer": "እዚህ የተሠራ ምርት የተቆጣጣሪውን ማረጋገጫ ይጠብቃል",
-    "add_station": "ጣቢያ ጨምር"
+    "add_station": "ጣቢያ ጨምር",
+    "details": "ዝርዝሮች",
+    "details_unchanged": "ምንም አልተለወጠም።",
+    "details_saved": "የ{name} ዝርዝሮች ተቀምጠዋል።",
+    "own_role_hint": "የራስዎን ሚና መቀየር ወይም ራስዎን ማጥፋት እዚህ አይችሉም።",
+    "can_sign_in": "መግባት ይችላል",
+    "can_sign_in_off_hint": "ሲጠፋ መግባትም ሆነ ፓዱን መክፈት አይችልም። ያለፈው ሥራው ስሙን እንደያዘ ይቆያል።",
+    "save_details": "ዝርዝሮችን አስቀምጥ",
+    "new_password": "አዲስ የይለፍ ቃል",
+    "new_password_intro": "የራሱን ለረሳ ሰው። የድሮው የይለፍ ቃሉ ወዲያው መሥራት ያቆማል።",
+    "password_set": "የ{name} አዲስ የይለፍ ቃል ተዘጋጅቷል። በግል ይስጡት።",
+    "set_password": "የይለፍ ቃል አዘጋጅ",
+    "pad_code_pin_hint": "ለአስተዳዳሪ ወይም ለሥራ አስኪያጅ ይኸው ኮድ መሰረዝንና ተመላሽን የሚያጸድቅ ሚስጥራዊ ቁጥር ነው።",
+    "col_shifts": "ፈረቃዎች",
+    "runs_shifts": "ፈረቃ ያካሂዳል",
+    "no_shifts": "ፈረቃ የለውም",
+    "edit_station": "አስተካክል",
+    "edit_station_named": "{name}ን አስተካክል",
+    "edit_station_title": "ጣቢያውን {name} አስተካክል",
+    "save_station": "ጣቢያውን አስቀምጥ",
+    "station_edited": "ጣቢያው {name} ተቀምጧል።",
+    "cancel": "ይቅር"
   },
   "locale": {
     "en": "English",
@@ -2000,7 +2032,8 @@
     "created_ingredient": "«{name}» ተፈጥሯል።",
     "price_not_saved": "ምርቱ ተፈጥሯል፤ ዋጋው ግን አልተቀመጠም፦ {reason} ዋጋውን እዚህ አስገብተው ያስቀምጡ።",
     "created_with_recipe": "«{name}» ከአዘገጃጀት መመሪያው ጋር ተፈጥሯል። ፎቶ ይጨምሩ።",
-    "recipe_not_saved": "ምርቱ ተፈጥሯል፤ የአዘገጃጀት መመሪያው ግን አልተቀመጠም፦ {reason} መመሪያውን አይተው ያስቀምጡ።"
+    "recipe_not_saved": "ምርቱ ተፈጥሯል፤ የአዘገጃጀት መመሪያው ግን አልተቀመጠም፦ {reason} መመሪያውን አይተው ያስቀምጡ።",
+    "station_not_saved": "ጣቢያው አልተቀመጠም፦ {reason}"
   },
   "photo": {
     "title": "ፎቶ",

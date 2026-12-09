@@ -46,7 +46,7 @@ async function readSnapshot(locale: Locale): Promise<SetupSnapshot> {
     stations: settled(stations)?.map((s) => ({ id: s.id, code: s.code, name: named(s), tracks_shifts: s.tracks_shifts })) ?? null,
     places: settled(places),
     categories: settled(categories),
-    items: settled(items),
+    items: settled(items)?.map((item) => ({ ...item, name: named(item) })) ?? null,
     menuItems: settled(menu)?.items.length ?? null,
     anyMovement: settled(ledger) === null ? null : settled(ledger)!.length > 0,
     channels: settled(channels),
