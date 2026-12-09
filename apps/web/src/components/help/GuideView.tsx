@@ -16,7 +16,12 @@ import { Shot } from "./Shot";
 /** The tags a guide's text may carry: <b> for weight, <ui> for a label exactly as the screen shows it. */
 export const RICH = {
   b: (chunks: ReactNode) => <strong className="font-semibold text-neutral-900">{chunks}</strong>,
-  ui: (chunks: ReactNode) => <span className="whitespace-nowrap rounded-md border border-neutral-200 bg-neutral-50 px-1.5 py-px text-[0.95em] font-semibold text-neutral-900">{chunks}</span>,
+  // a control's name may be a whole sentence (a message on the screen): it wraps like the text around it, its frame drawn on each line
+  ui: (chunks: ReactNode) => (
+    <span className="rounded-md border border-neutral-200 bg-neutral-50 box-decoration-clone px-1.5 py-px text-[0.95em] font-semibold text-neutral-900 [overflow-wrap:anywhere]">
+      {chunks}
+    </span>
+  ),
 };
 
 export function GuideView({ guide }: { guide: Guide }) {
