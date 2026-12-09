@@ -1355,9 +1355,12 @@ A branch always keeps an active admin (found while writing the admin's guide):
   of other branches, do not count. The check runs inside the audited write with the branch's admins locked, so two admins demoting each
   other at once cannot both pass. The person drawer already disabled these controls on one's own row and shows the API's message for
   the rest; the API now holds the rule.
-- Messages in English and Amharic; two feature tests in `UsersEndpointsTest`.
+- **Switching a person off or giving them a new password ends their sessions:** their bearer tokens are deleted, so a tablet signed in
+  as them gets a 401 and goes back to the sign-in page (before, a switched-off person's tablet stayed signed in and every call was
+  refused with a 403, and an old password's sessions went on). Someone changing their own password keeps the session they changed it in.
+- Messages in English and Amharic; three feature tests in `UsersEndpointsTest`.
 
-Claim restated at `623f35e`; the tag stays on `2f6bbd9`.
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
