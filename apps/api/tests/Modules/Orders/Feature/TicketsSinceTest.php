@@ -73,6 +73,19 @@ it('returns the first page: the orders with a line on this station, the order he
         ->and($body['cursor'])->toBeString()->and($body['server_time'])->toBe($kitchen->serverTime->toIso8601String());
 })->group('module:orders', 'feature');
 
+it('leaves an order the waiter has not sent off the rail, on a first load and on a poll, until it is sent', function () {
+    $f = $this->floor;
+    $m = $f->menu;
+    $sent = $f->send([$m->line($m->sandwich)]);
+    ($this->settle)();
+    $cursor = ($this->since)($m->kitchenStation)->cursor;
+    $cart = $f->send([$m->line($m->sandwich)], null, ['send' => false]);
+    ($this->settle)();
+
+    expect(ticketOrderIds(($this->since)($m->kitchenStation)))->toBe([$sent['id']])
+        ->and($cart['id'])->not->toBeIn(ticketOrderIds(($this->since)($m->kitchenStation, $cursor)));
+})->group('module:orders', 'feature');
+
 it('orders the tickets oldest first, by the order of their first event at the station', function () {
     $f = $this->floor;
     $m = $f->menu;
