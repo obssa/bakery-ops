@@ -16,7 +16,8 @@ use Carbon\CarbonImmutable;
  * "ActingAsSession::start(user, 10 min)". The shared pad is not logged in as anyone: it sends its X-Device-Id and the
  * code; the branch comes from the enrolled device (or branch_id until Phase 5 enforces enrolment). A code identifies
  * nobody until it matches, so failed attempts are counted per entry point (branch + device); a pad that names the
- * user (user_id) counts them on that user (short_code_attempts / pin_locked_until).
+ * user (user_id) counts them on that user alone (short_code_attempts / pin_locked_until), never on the device (ADR 0035,
+ * PadLockClearTest).
  */
 
 beforeEach(function () {
@@ -181,7 +182,7 @@ it('locks a named user again after 5 wrong tries once the first lock has run out
     }
     $named('4821', 'pad-2')->assertOk(); // still open after 4: the count started again at 0
     foreach (range(1, 5) as $i) {
-        $named('0000', 'pad-3')->assertStatus(401); // pad-1 has 4 of its own 5 tries used; pad-3 is a fresh entry point
+        $named('0000', 'pad-3')->assertStatus(401); // named tries count on the person only, whichever pad sends them
     }
     $this->waiter->refresh();
     expect($this->waiter->short_code_attempts)->toBe(5)

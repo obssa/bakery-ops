@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authed, useSession } from "../session";
-import type { Category, Collection, Item, ItemKind, Locale, NewCategory, NewItem, NewUser, Role, StationAssignment, Unit, User } from "./types";
+import type { Category, Collection, Item, ItemKind, Locale, NewCategory, NewItem, NewUser, PadLockCleared, PadPerson, Role, StationAssignment, Unit, User } from "./types";
 
 // React Query hooks over the Phase 0 endpoints (Catalog and Identity). Reads run only while signed in; every write
 // carries the Idempotency-Key its form chose (useIdempotencyKey) and refreshes the lists it changes.
@@ -126,5 +126,35 @@ export function useResetShortCode() {
     mutationFn: ({ id, idempotencyKey }: { id: number; idempotencyKey: string }) =>
       authed<{ user_id: number; short_code: string }>(`/users/${id}/short-code/reset`, { method: "POST", body: {}, idempotencyKey }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+// --- the pad's lock screen (ADR 0035) --------------------------------------------------------------------------------------------------
+
+export const PAD_PEOPLE_KEY = ["pad-people"] as const;
+
+/**
+ * GET /short-code/people: the names the pad's lock screen offers, read by the signed-in pad account (no waiter has the pad yet). Read
+ * again each time the lock screen shows and every 30 s while it does, so a lock that ran out or was cleared elsewhere is seen.
+ */
+export function usePadPeople() {
+  const enabled = useSignedIn();
+  return useQuery({
+    queryKey: PAD_PEOPLE_KEY,
+    queryFn: async () => (await authed<Collection<PadPerson>>("/short-code/people")).data,
+    enabled,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchInterval: 30_000,
+  });
+}
+
+/** POST /short-code/clear-lock: a manager's or the admin's PIN lifts `user_id`'s lock (and this tablet's own); the names are read again. */
+export function useClearPadLock() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: ({ body, idempotencyKey }: Write<{ user_id: number; pin: string }>) =>
+      authed<PadLockCleared>("/short-code/clear-lock", { method: "POST", body, idempotencyKey }),
+    onSettled: () => void queries.invalidateQueries({ queryKey: PAD_PEOPLE_KEY }),
   });
 }

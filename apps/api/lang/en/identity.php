@@ -48,4 +48,8 @@ return [
     'pin' => [
         'rejected' => 'That PIN does not belong to someone allowed to approve this.',
     ],
+    // the pad's lock screen (ADR 0035): a manager's or the admin's PIN lifts a waiter's lock
+    'clear_lock' => [
+        'pin_required' => 'A manager or the admin must type their PIN (4 to 6 digits) to clear the lock.',
+    ],
 ];

@@ -47,4 +47,8 @@ return [
     'pin' => [
         'rejected' => 'ያ ፒን ይህን ለማጽደቅ የተፈቀደለት ሰው አይደለም።',
     ],
+    // the pad's lock screen (ADR 0035): a manager's or the admin's PIN lifts a waiter's lock
+    'clear_lock' => [
+        'pin_required' => 'መቆለፊያውን ለማንሳት ሥራ አስኪያጁ ወይም አስተዳዳሪው ፒን ቁጥራቸውን (ከ4 እስከ 6 አሃዝ) ማስገባት አለባቸው።',
+    ],
 ];

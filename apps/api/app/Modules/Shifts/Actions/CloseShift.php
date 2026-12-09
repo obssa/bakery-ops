@@ -16,10 +16,11 @@ use App\Shared\StateMachine\Verdict;
 use Carbon\CarbonImmutable;
 
 /**
- * POST /shifts/{shift}/close (phase-3 plan section 4): `open -> counting`. The person who counts at the shift's station, or the admin
- * and manager (shifts.manage), presses Close; the shift row is locked FOR UPDATE, which is what makes the freeze real (the Ledger's
- * enforcement check takes the same row in share mode: a movement that began first finishes first and is inside the counted figure,
- * one that starts after finds the shift no longer `open` and is refused 409 inventory.shift.required, section 10.1). One draft closing
+ * POST /shifts/{shift}/close (phase-3 plan section 4): `open -> counting`. The person who counts at the shift's station presses Close;
+ * the admin and the manager close any station's shift (they count everywhere through stations.all; shifts.manage is the admin's).
+ * The shift row is locked FOR UPDATE, which is what makes the freeze real (the Ledger's enforcement check takes the same row in share
+ * mode: a movement that began first finishes first and is inside the counted figure, one that starts after finds the shift no longer
+ * `open` and is refused 409 inventory.shift.required, section 10.1). One draft closing
  * count is made per stock place of the station, with its expected figure shown live from the ledger (DraftBuilder). A station with no
  * place to count and no cash drawer has nothing to count: the shift goes straight on to `locked`. Any other status than `open` is 409
  * shifts.shift.not_open naming it (a shift still `opening` is cancelled or opened, not closed). A repeat on a `counting` shift

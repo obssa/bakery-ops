@@ -6,7 +6,7 @@ import { openAccountMenu } from "../support/admin";
 import { demoProduction } from "../support/demoProduction";
 import { live, requireAdmin } from "../support/env";
 import { buildStationFixture } from "../support/fixture";
-import { chooseTable, openAs, openPad, typeCode } from "../support/pad";
+import { chooseTable, keypadHeading, lockHeading, openAs, openPad, personButton, typeCode } from "../support/pad";
 import { attachPhoto, removePhoto } from "../support/productPhoto";
 
 // Phase 6 gate project p6-a11y (docs/phases/phase-6-plan.md D7 and section 7; fresh-counter.md 5): on each restyled screen, in English and
@@ -90,10 +90,14 @@ test.describe("a11y", () => {
       try {
         await openPad(page, fixture.waiter, `${locale}/pad/`);
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
-        await expect(page.getByRole("heading", { name: t.pad.enter_code })).toBeVisible({ timeout: 30_000 });
-        await expectAccessible(page, `${locale}/pad/ (locked)`);
+        await expect(lockHeading(page, { who: t.pad.who_title })).toBeVisible({ timeout: 30_000 });
+        await expect(personButton(page, fixture.waiter.name)).toBeVisible({ timeout: 30_000 });
+        await expectAccessible(page, `${locale}/pad/ (locked, the names)`);
+        await personButton(page, fixture.waiter.name).click();
+        await expect(keypadHeading(page, fixture.waiter.name)).toBeVisible();
+        await expectAccessible(page, `${locale}/pad/ (locked, the keypad)`);
 
-        await typeCode(page, fixture.waiter.shortCode, t.pad.unlock);
+        await typeCode(page, fixture.waiter.name, fixture.waiter.shortCode, { unlock: t.pad.unlock, back: t.pad.back_to_names });
         await expect(page.getByText(`${t.pad.acting_prefix} ${fixture.waiter.name}`)).toBeVisible({ timeout: 30_000 });
         await page.getByRole("tab", { name: t.pad.tab_other }).click();
         const card = page.getByRole("button", { name: prefix(t.pad.add_item, { name }) });
