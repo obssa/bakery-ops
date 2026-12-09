@@ -1247,6 +1247,27 @@ Claim restated at `f8bccba`; the tag stays on `2f6bbd9`.
 
 Claim restated at `442882b`; the tag stays on `2f6bbd9`.
 
+**The first-time setup from the screens (phase-6/setup-screens; Ramin, 2026-12-09, ADR 0034).** Ramin asked for an in-app guide for
+every role and, most of all, for the admin's first setup. A survey found that a new branch could not be set up from the screens: the API
+had the endpoints, the web had no page for them. This PR adds those pages, so the guide only describes screens that exist.
+- **Admin > People:**
+  - **New station:** offers only the kinds the branch lacks, with names in both languages filled in from the API's defaults.
+  - **Manage**, on each person: their work stations (counts here, oversees batches here) and a new 4-digit pad code, shown once.
+  - **The people table:** shows each person's work stations and whether they have a pad code.
+- **Admin > Inventory:**
+  - **New stock place:** proposes the first kind the branch lacks, with its usual names and station.
+  - **Opening stock (new page, admin only):** the admin types what is on the shelf now. The page writes the difference from what the
+    ledger holds as one `count_adjustment`, and a bought item's opening cost, so saving the same count twice writes nothing. When the
+    chosen place belongs to a station that runs shifts, the page explains the shift rule: start that shift, or count in the store and
+    transfer.
+- **Proof:**
+  - `screens-setup-logic.spec.ts` checks the default names, which items are listed and costed, the base unit, the difference and who may
+    open the page.
+  - `screens-setup.spec.ts` does it all through the pages on the CI stack: a station, a person's work stations and pad code, a place, and
+    an opening count and cost read back from the ledger, then the same count again writes nothing. It also checks the page at 390 px.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
