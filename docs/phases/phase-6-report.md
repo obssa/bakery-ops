@@ -1347,6 +1347,17 @@ The setup guide's pictures, committed:
 
 Claim restated at `e940d05`; the tag stays on `2f6bbd9`.
 
+A branch always keeps an active admin (found while writing the admin's guide):
+
+- **`PATCH /users/{id}`** refuses an admin taking away their own admin role or switching off their own account (409
+  `identity.user.self_lockout`; another admin may do it), and refuses demoting or switching off the branch's last active admin, whoever
+  asks, a manager given `people.manage` as an override included (409 `identity.user.last_admin`). Admins who are switched off, and those
+  of other branches, do not count. The check runs inside the audited write with the branch's admins locked, so two admins demoting each
+  other at once cannot both pass. The people screen already hid these controls on one's own row; the API now holds the rule.
+- Messages in English and Amharic; two feature tests in `UsersEndpointsTest`.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
