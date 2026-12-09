@@ -116,7 +116,10 @@
         "done": "Every station that runs shifts has a template.",
         "action": "Open Shift templates"
       }
-    }
+    },
+    "guide": "Read the setup guide, step by step with pictures.",
+    "how": "How",
+    "how_named": "How: {step}, in the setup guide"
   },
   "help": {
     "title": "Help",
@@ -167,6 +170,11 @@
         "title": "How the bakery system works",
         "summary": "The whole system on one page: how an order travels from the waiter to the kitchen and the till, how baking, stock and shifts fit together, and who does what.",
         "for": "For everyone who works at the bakery. Read it first."
+      },
+      "setup": {
+        "title": "First-time setup for the admin",
+        "summary": "Set up a new bakery from an empty system, step by step, in the order each step needs: stations, stock places, the menu, opening stock, payments, tables, people, tablets and shifts.",
+        "for": "For the admin, on the first day. Allow two to three hours."
       }
     },
     "how_it_works": {
@@ -342,6 +350,215 @@
         "help": {
           "title": "Finding help",
           "body": "This guide opens from the account menu on every station screen, from the foot of the admin menu, and from the sign-in page. A <b>?</b> button beside a heading explains that part of the screen."
+        }
+      }
+    },
+    "setup": {
+      "before": {
+        "title": "Before you start",
+        "intro": "A new bakery starts empty: only the payment methods and the reasons for stock differences are there. Everything else you add once, here, and the system uses it every day after.",
+        "prepare": {
+          "title": "Have these ready",
+          "body": "Setting up goes fast when the facts are at hand. Gather:",
+          "p1": "The list of staff, each with their phone number and role.",
+          "p2": "The menu: every product with its price, and which station makes it.",
+          "p3": "The recipes: the ingredients and amounts for one portion or one batch.",
+          "p4": "A count of what is on the shelves today, with what each bought item cost.",
+          "p5": "Your suppliers, and the bank and mobile-money accounts you accept.",
+          "p6": "The shop's address, phone and tax number for the receipt.",
+          "p7": "The tablets for each station, and the receipt printer if you have one."
+        },
+        "checklist": {
+          "title": "Follow the checklist on Today",
+          "body": "After you sign in, <ui>Set up your bakery</ui> sits at the top of <ui>Today</ui>. It lists the steps of this guide in order, ticks each one by itself as soon as it is done, and its button opens the right page. The same list is always on <ui>System</ui>.",
+          "tip": "Work from the top down: each step needs the ones above it. The card goes away once every step is done."
+        }
+      },
+      "sign_in": {
+        "title": "Sign in for the first time",
+        "intro": "Your admin account is created once, on the server, by whoever installs the system. You receive a phone number and a password.",
+        "login": {
+          "title": "Sign in",
+          "body": "Open the bakery's address, type your <ui>Phone number</ui> and <ui>Password</ui>, and tap <ui>Sign in</ui>. Choose English or Amharic at the top first if you like; after signing in, the app opens in your own language.",
+          "careful": "The password is shown to the installer only once. Keep it somewhere safe and never share the admin account: everything it does is recorded as you."
+        },
+        "menu": {
+          "title": "Your language and how dates read",
+          "body": "Your name at the foot of the menu opens your account menu. There you change the <ui>Language</ui> and choose how <ui>Dates</ui> read for you: the Ethiopian calendar, the Gregorian calendar, or both. Each person sets this for themselves."
+        }
+      },
+      "brand": {
+        "title": "Your bakery's name, logo and clock",
+        "intro": "These appear on every screen and on the sign-in page. Open <ui>System</ui>.",
+        "name": {
+          "title": "Name and logo",
+          "body": "In <ui>Brand</ui>, type the business name in English and in Amharic and tap <ui>Save name</ui>. Then tap <ui>Upload logo</ui> and choose a square picture.",
+          "tip": "Give both names or neither: every name in the system is kept in both languages."
+        },
+        "clock": {
+          "title": "The clock",
+          "body": "Times read on the Ethiopian clock everywhere. Under <ui>Time</ui>, <ui>Also show international time</ui> adds the international time beside it, in 12 or 24 hours, for everyone and on the receipts. The table below the switch shows how times will read."
+        }
+      },
+      "stations": {
+        "title": "Stations",
+        "intro": "A station is a place where work is done and shown on its own screen: the till, the kitchen, the bar, the cake room, the bakery, and the store. Add the ones your bakery has. You need the till and at least one station that makes things.",
+        "add": {
+          "title": "Add each station",
+          "body": "Open <ui>People</ui> and go down to <ui>New station</ui>. Pick the <ui>Kind of station</ui>; the names fill in by themselves in both languages and you may change them. Then tap <ui>Add station</ui>, and repeat for the next kind.",
+          "p1": "<b>Runs shifts</b>: the station's stock is counted when each shift opens and closes. Leave it on for every station except the store.",
+          "p2": "<b>Overseer required</b>: a batch baked here waits until someone other than the baker confirms the count. It starts on for the cake room and the bakery."
+        },
+        "table": {
+          "title": "Check the stations table",
+          "body": "Your stations are listed in the table above the form. The <ui>Overseer required</ui> box switches the batch sign-off on or off at once. <ui>Edit</ui> changes a station's names and whether it runs shifts."
+        }
+      },
+      "places": {
+        "title": "Stock places",
+        "intro": "Stock is kept in places, and each station uses the stock of its own place. Every station needs one: the till's are the display case and the cash drawer.",
+        "add": {
+          "title": "Add a place for each station",
+          "body": "Open <ui>Inventory</ui> and tap <ui>New stock place</ui>. The <ui>Kind of place</ui> proposes the next kind you do not have yet, with its station under <ui>Worked from</ui> and its names. Check them and tap <ui>Add place</ui>. Repeat until every station has its place.",
+          "tip": "Places cannot be removed later, so add only the ones you use."
+        }
+      },
+      "catalog": {
+        "title": "The menu: categories, ingredients and products",
+        "intro": "Ingredients are what you buy and use; products are what you sell. A product's recipe links them, so every sale and every batch takes its ingredients out of stock by itself.",
+        "categories": {
+          "title": "Categories",
+          "body": "Open <ui>Catalog</ui> and tap <ui>Categories</ui>. Choose the kind, product or ingredient, type the names and tap <ui>Add category</ui>. The pad shows products by their category."
+        },
+        "ingredient": {
+          "title": "Ingredients first",
+          "body": "Tap <ui>Add ingredient</ui>. Type the names, choose its category and its <ui>Unit</ui>, the one you buy and count it in, then tap <ui>Create ingredient</ui>.",
+          "tip": "Each unit converts to its base unit, such as the gram, so a kilogram bought and grams used add up in the same stock."
+        },
+        "product": {
+          "title": "Then each product",
+          "body": "Tap <ui>Add product</ui>, type the names, choose its category and unit, and say how it is sold under <ui>Fulfilment</ui>:",
+          "p1": "<ui>Made to order</ui>: made when ordered, like a coffee or a sandwich.",
+          "p2": "<ui>Made in batches</ui>: baked ahead and sold from the display case, like bread or cake.",
+          "p3": "<ui>Bought in</ui>: bought ready to sell, like bottled water."
+        },
+        "recipe": {
+          "title": "Where it is made, its recipe and its price",
+          "body": "A product made to order needs <ui>Made at</ui>: the station whose screen shows its order lines. One made in batches needs <ui>Baked at</ui>. Add the recipe's ingredients and amounts, type the <ui>Price</ui>, and tap <ui>Create product</ui>. The pad lists a product only once it has a price.",
+          "careful": "A product made to order without a station never reaches the kitchen or bar screen. The checklist names any product still missing its station."
+        },
+        "photo": {
+          "title": "A photo, and the cost",
+          "body": "The product's page opens next. Drop a photo on it for the pad, and open <ui>Recipe and cost</ui> to see what one portion costs and the margin at its price. Change anything later here and tap <ui>Save changes</ui>."
+        }
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "add": {
+          "title": "Add your suppliers",
+          "body": "Under <ui>Inventory</ui>, open <ui>Suppliers</ui>, fill in <ui>New supplier</ui> and tap <ui>Add supplier</ui>. Every purchase you record later names its supplier."
+        }
+      },
+      "opening": {
+        "title": "Opening stock",
+        "intro": "Tell the system what is on the shelves today, so its stock starts true. Count into the store now; each station asks the store for its share once its first shift is open.",
+        "count": {
+          "title": "Count into the store",
+          "body": "Under <ui>Inventory</ui>, open <ui>Opening stock</ui> and choose the store as the <ui>Location</ui>. Type what you counted under <ui>Counted now</ui>, and for each bought item its <ui>Cost of one unit</ui>, then tap the save button at the foot.",
+          "careful": "A place worked from a station that runs shifts takes stock only while its shift is open. That is why the store, which runs no shifts, comes first.",
+          "tip": "Saving the same count again writes nothing: only the difference from what is held is saved."
+        },
+        "transfer": {
+          "title": "Move stock to the stations",
+          "body": "A station that runs shifts takes stock only while its shift is open. So on the first day, once a station has started its shift, ask the store for what it needs: open <ui>Transfers</ui>, tap <ui>New transfer</ui>, choose from the store to the station's place, the item and the quantity, and tap <ui>Send request</ui>.",
+          "tip": "The store keeper then taps <ui>Confirm</ui> in the list, and only confirming moves the stock. A request that cannot be met is rejected with a reason."
+        }
+      },
+      "payments": {
+        "title": "Payment methods and the receipt",
+        "channels": {
+          "title": "Payment methods",
+          "body": "Open <ui>Payments</ui>, then <ui>Payment methods</ui>. Cash and the common banks and mobile money are there already. <ui>Switch off</ui> the ones you do not accept, and use <ui>Edit</ui> to say what the cashier must take for each:",
+          "p1": "<ui>Ask for a photo of the receipt</ui>: the cashier photographs the customer's transfer slip.",
+          "p2": "<ui>Ask for a reference number</ui>: the cashier types the transaction number, so the manager can check it against the statement."
+        },
+        "receipt": {
+          "title": "The receipt",
+          "body": "Open <ui>Receipts</ui>. Fill in the business names, the address, the phone and the tax number. Under printing, switch the printer off until it is installed: the till then shows the receipt as a link and a code the customer scans. Tap <ui>Save receipt settings</ui>."
+        }
+      },
+      "tables": {
+        "title": "Tables",
+        "several": {
+          "title": "Add your tables",
+          "body": "Open <ui>Tables</ui> and tap <ui>Add several</ui>. Type how the codes start and the numbers from and to; the preview shows the tables before you add them. Waiters pick these tables on the pad.",
+          "tip": "A bakery with no waiters needs no tables: the step ticks itself."
+        }
+      },
+      "people": {
+        "title": "People",
+        "intro": "Each person gets their own account: what they may do comes from their role, and everything they do carries their name.",
+        "add": {
+          "title": "Add each person",
+          "body": "On <ui>People</ui>, fill in <ui>New person</ui>: the full name, the phone number they sign in with, the <ui>Role</ui>, the <ui>Language</ui> their screens open in, and a password. Tap <ui>Add person</ui>.",
+          "careful": "Give each password to its person privately. A person who forgets theirs gets a new one from <ui>Manage</ui>."
+        },
+        "manage": {
+          "title": "Their work stations",
+          "body": "Tap <ui>Manage</ui> on a person. Under <ui>Work stations</ui>, tick each station they work at, whether they count its stock at shift change and, at a station that needs one, whether they are its overseer. Tap <ui>Save work stations</ui>.",
+          "tip": "A chef sees the kitchen screen, a barista the bar screen and a baker their board only at the stations ticked here."
+        },
+        "code": {
+          "title": "Pad codes and PINs",
+          "body": "In the same panel, <ui>Make a pad code</ui> gives the person a 4-digit code. A waiter unlocks the shared pad with it. For a manager or an admin, the same code is the PIN that approves voids and refunds, so give them one too.",
+          "careful": "The code shows only once. Tell it to the person straight away; if it is lost, make a new one and the old one stops working."
+        }
+      },
+      "devices": {
+        "title": "Tablets",
+        "enrol": {
+          "title": "Enrol each tablet",
+          "body": "On each station's tablet, sign in as the admin and open <ui>Devices</ui> from <ui>People</ui>. Under <ui>Enrol this device</ui>, name the tablet after its place, such as the front till, choose its kind and tap <ui>Enrol this device</ui>. Then sign out, and the station's staff sign in on it.",
+          "tip": "A lost or stolen tablet is revoked from the same page, and stops working at once."
+        }
+      },
+      "shifts": {
+        "title": "Shifts and counting",
+        "intro": "Decide how strictly stock is counted, when shifts run, and when you want to hear that stock is low.",
+        "rules": {
+          "title": "The counting rules",
+          "body": "On <ui>System</ui>, open <ui>Counting rules</ui>. Each rule is on for all stations or for some:",
+          "p1": "<ui>Opening count</ui>: count at the start of a shift too, not only at the end.",
+          "p2": "<ui>Co-signature</ui>: a second person confirms each count.",
+          "p3": "<ui>Manager approval</ui>: a manager reads every difference before the stock changes."
+        },
+        "templates": {
+          "title": "Shift times",
+          "body": "Open <ui>Shifts</ui>, then <ui>Templates</ui>. Under <ui>New template</ui>, name the shift, choose when it starts and ends on the Ethiopian clock, its days and its stations, and tap <ui>Add template</ui>. Every station that runs shifts needs at least one."
+        },
+        "roster": {
+          "title": "Who works when",
+          "body": "<ui>Roster</ui> shows each station's week. <ui>Schedule</ui> puts people on a shift ahead of time; only people who work and count at that station can be chosen."
+        },
+        "reorder": {
+          "title": "Low-stock alerts",
+          "body": "Under <ui>Inventory</ui>, open <ui>Reorder</ui>. A <ui>New reorder rule</ui> says, for an item, the minimum to keep and how much to order; below it, the item appears on the reorder list and the roles under <ui>Roles to tell</ui> are told. Tap <ui>Save rule</ui>."
+        }
+      },
+      "finish": {
+        "title": "Practise, then open",
+        "intro": "When the checklist is complete, the bakery is ready. Before the first real customer, let everyone try their own screen.",
+        "done": {
+          "title": "Every step done",
+          "body": "<ui>System</ui> shows the setup with every step ticked, and the card on <ui>Today</ui> is gone. From now on, Today shows the day's sales, stock alerts and shifts instead."
+        },
+        "practise": {
+          "title": "A practice round",
+          "body": "Have each person sign in on their own tablet and do their job once: a waiter sends an order, the kitchen makes it, the cashier takes the payment, a baker finishes a batch. Void the practice orders afterwards, with a manager's PIN."
+        },
+        "first_day": {
+          "title": "The first day",
+          "body": "Each station starts its shift and counts, the day runs, and each station closes and counts again. The manager approves the counts. The guide How the bakery system works explains each part."
         }
       }
     }

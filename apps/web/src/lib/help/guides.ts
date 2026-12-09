@@ -102,6 +102,71 @@ export const GUIDES: readonly Guide[] = [
         ] },
     ],
   },
+  {
+    id: "setup",
+    roles: ["admin"],
+    sections: [
+      { id: "before", intro: true, steps: [
+          { id: "prepare", points: 7 },
+          { id: "checklist", tip: true, link: "/admin" },
+        ] },
+      { id: "sign-in", intro: true, steps: [
+          { id: "login", careful: true },
+          { id: "menu" },
+        ] },
+      { id: "brand", intro: true, steps: [
+          { id: "name", tip: true, link: "/admin/system" },
+          { id: "clock" },
+        ] },
+      { id: "stations", intro: true, steps: [
+          { id: "add", points: 2, link: "/admin/people" },
+          { id: "table" },
+        ] },
+      { id: "places", intro: true, steps: [
+          { id: "add", tip: true, link: "/admin/inventory" },
+        ] },
+      { id: "catalog", intro: true, steps: [
+          { id: "categories", link: "/admin/catalog" },
+          { id: "ingredient", tip: true },
+          { id: "product", points: 3, link: "/admin/catalog/new" },
+          { id: "recipe", careful: true },
+          { id: "photo" },
+        ] },
+      { id: "suppliers", steps: [
+          { id: "add", link: "/admin/inventory/suppliers" },
+        ] },
+      { id: "opening", intro: true, steps: [
+          { id: "count", tip: true, careful: true, link: "/admin/inventory/opening" },
+          { id: "transfer", tip: true, link: "/admin/inventory/transfers" },
+        ] },
+      { id: "payments", steps: [
+          { id: "channels", points: 2, link: "/admin/payments/channels" },
+          { id: "receipt", link: "/admin/payments/receipts" },
+        ] },
+      { id: "tables", steps: [
+          { id: "several", tip: true, link: "/admin/tables" },
+        ] },
+      { id: "people", intro: true, steps: [
+          { id: "add", careful: true, link: "/admin/people" },
+          { id: "manage", tip: true },
+          { id: "code", careful: true },
+        ] },
+      { id: "devices", steps: [
+          { id: "enrol", tip: true, link: "/admin/people/devices" },
+        ] },
+      { id: "shifts", intro: true, steps: [
+          { id: "rules", points: 3, link: "/admin/system/counting" },
+          { id: "templates", link: "/admin/shifts/templates" },
+          { id: "roster", link: "/admin/shifts/roster" },
+          { id: "reorder", link: "/admin/inventory/reorder" },
+        ] },
+      { id: "finish", intro: true, steps: [
+          { id: "done" },
+          { id: "practise" },
+          { id: "first-day" },
+        ] },
+    ],
+  },
 ];
 
 export function guideOf(id: GuideId): Guide | null {

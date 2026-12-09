@@ -120,6 +120,23 @@ export function setupSteps(s: SetupSnapshot): SetupStep[] {
   ];
 }
 
+/** Where the setup guide (help/setup) explains each step: its `<section>-<step>` anchor, checked against the guide by screens-help-logic. */
+export const SETUP_GUIDE_ANCHORS: Readonly<Record<SetupStepId, string>> = {
+  stations: "stations-add",
+  places: "places-add",
+  categories: "catalog-categories",
+  ingredients: "catalog-ingredient",
+  products: "catalog-product",
+  opening: "opening-count",
+  channels: "payments-channels",
+  receipt: "payments-receipt",
+  tables: "tables-several",
+  people: "people-add",
+  assignments: "people-manage",
+  devices: "devices-enrol",
+  shifts: "shifts-templates",
+};
+
 /** How many steps are done, of how many. */
 export function setupProgress(steps: readonly SetupStep[]): { done: number; total: number } {
   return { done: steps.filter((x) => x.state === "done").length, total: steps.length };

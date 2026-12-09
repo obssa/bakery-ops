@@ -5,12 +5,14 @@ import { canOpen, ROUTES } from "../../src/lib/access";
 import type { Me, Role, StationCode } from "../../src/lib/api/types";
 import { allKeys, allShots, GUIDE_IDS, GUIDES, guideHref, messageKey, shotPath } from "../../src/lib/help/guides";
 import { HELP_ROLES, HELP_SCREENS, ROLE_SCREENS, SCREEN_ROUTE, type Access } from "../../src/lib/help/roles";
+import { SETUP_GUIDE_ANCHORS } from "../../src/lib/setupChecklist";
 
 // The in-app Help (ADR 0034) as plain data, checked without a page (it runs in p6-a11y beside the screenshots):
 // 1. every word a guide reads exists in both languages, so no guide shows a raw key;
 // 2. every picture a guide shows exists in both languages and stays small, so no guide shows a broken image;
 // 3. each guide has its page and its access rule, and every "Open this page" link points at a page the app has;
-// 4. "Who does what" says what the API's own permission matrix says, so the Help never promises a screen a role cannot open.
+// 4. each step of the setup checklist points at a step of the setup guide;
+// 5. "Who does what" says what the API's own permission matrix says, so the Help never promises a screen a role cannot open.
 
 const WEB = resolve(__dirname, "../..");
 const REGISTRY = resolve(WEB, "../api/app/Modules/Identity/Contracts/PermissionRegistry.php");
@@ -65,6 +67,13 @@ test.describe("the in-app Help (ADR 0034)", () => {
     for (const guide of GUIDES)
       for (const section of guide.sections)
         for (const step of section.steps) if (step.link) expect(ROUTES[step.link], `${guide.id} ${section.id} ${step.id}: ${step.link}`).toBeTruthy();
+  });
+
+  test("every step of the setup checklist opens a step of the setup guide", () => {
+    const setup = GUIDES.find((guide) => guide.id === "setup");
+    expect(setup, "the setup guide").toBeTruthy();
+    const anchors = new Set(setup!.sections.flatMap((section) => section.steps.map((step) => `${section.id}-${step.id}`)));
+    for (const [id, anchor] of Object.entries(SETUP_GUIDE_ANCHORS)) expect(anchors.has(anchor), `${id} → ${anchor}`).toBe(true);
   });
 
   test("every picture exists in both languages and stays small", () => {

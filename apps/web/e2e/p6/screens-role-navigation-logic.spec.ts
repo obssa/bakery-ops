@@ -47,6 +47,7 @@ const OPEN: Record<string, string[]> = {
   // Help (ADR 0034): open to anyone, signed in or not
   "/help": [],
   "/help/how-it-works": [],
+  "/help/setup": [],
 };
 
 /** The pages that are not places a menu leads to. */

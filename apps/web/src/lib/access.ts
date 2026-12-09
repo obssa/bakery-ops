@@ -34,6 +34,7 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   // Help (ADR 0034): open to anyone; a signed-out reader opens it too (the pages have no guard)
   "/help": { anyOf: [] },
   "/help/how-it-works": { anyOf: [] },
+  "/help/setup": { anyOf: [] },
 
   "/admin": { anyOf: [], console: true },
   "/admin/catalog": { anyOf: ["catalog.view"] },

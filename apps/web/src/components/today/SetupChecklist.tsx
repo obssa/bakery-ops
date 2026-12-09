@@ -7,7 +7,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { CanLink } from "@/components/CanLink";
 import type { Category, Collection, Device, DiningTable, Item, Locale, Menu, PaymentChannel, ReceiptSettings, ShiftTemplate, Station, User } from "@/lib/api/types";
 import type { LocationRow } from "@/lib/api/inventory";
-import { setupNeeded, setupProgress, setupSteps, type SetupSnapshot, type SetupStep } from "@/lib/setupChecklist";
+import { guideHref } from "@/lib/help/guides";
+import { SETUP_GUIDE_ANCHORS, setupNeeded, setupProgress, setupSteps, type SetupSnapshot, type SetupStep } from "@/lib/setupChecklist";
 import { authed, can, useSession } from "@/lib/session";
 import { buttonClass, focusRing } from "../styles";
 
@@ -148,7 +149,12 @@ export function SetupCard({ steps, foldable = true }: { steps: readonly SetupSte
         </div>
       </div>
       <div id={id} hidden={!open} className="space-y-4 px-5 pb-5 pt-4">
-        <p className="text-[15px] text-neutral-700">{t("intro")}</p>
+        <p className="text-[15px] text-neutral-700">
+          {t("intro")}{" "}
+          <CanLink href={guideHref("setup")} className={`font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800 ${focusRing}`}>
+            {t("guide")}
+          </CanLink>
+        </p>
         <ol className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
           {steps.map((step, index) => (
             <StepRow key={step.id} step={step} number={index + 1} next={step === next} />
@@ -179,6 +185,13 @@ function StepRow({ step, number, next }: { step: SetupStep; number: number; next
         {step.missing.length > 0 ? <p className="text-[14px] font-medium text-amber-800">{t("missing", { names: step.missing.slice(0, 6).join(", "), more: Math.max(0, step.missing.length - 6) })}</p> : null}
         {step.state === "unknown" ? <p className="text-[13px] text-neutral-600">{t("unknown")}</p> : null}
       </div>
+      <CanLink
+        href={guideHref("setup", SETUP_GUIDE_ANCHORS[step.id])}
+        aria-label={t("how_named", { step: t(`steps.${step.id}.title`) })}
+        className={`inline-flex min-h-11 items-center rounded-lg px-2 text-[14px] font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800 ${focusRing}`}
+      >
+        {t("how")}
+      </CanLink>
       {step.state !== "done" ? (
         <CanLink href={step.href} className={buttonClass({ variant: next ? "primary" : "secondary", size: "md" })}>
           {t(`steps.${step.id}.action`)}
