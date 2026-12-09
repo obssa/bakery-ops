@@ -294,7 +294,7 @@ test.describe("guide pictures: the first-time setup", () => {
       await form.getByRole("button", { name: msg(locale, "recipe.add_line") }).click();
       await form.getByLabel(fmt(locale, "recipe.field_ingredient", { n: 2 })).selectOption(String(ingredient("coffee").id));
       await form.getByLabel(fmt(locale, "recipe.field_qty", { n: 2 })).fill("0.018");
-      await form.getByLabel(msg(locale, "catalog.new.price_label")).fill(LATTE.price);
+      await form.getByRole("textbox", { name: msg(locale, "catalog.new.price_label") }).fill(LATTE.price);
       return made;
     }
 
@@ -312,7 +312,7 @@ test.describe("guide pictures: the first-time setup", () => {
       // the first line's row: the ingredient's cell and the row that holds it (RecipeLinesEditor)
       const firstRow = firstLine.locator("xpath=../..");
       await madeAt.evaluate((element) => element.scrollIntoView({ block: "start" }));
-      await shot(locale, "catalog-recipe", [madeAt, firstRow, form.getByLabel(msg(locale, "catalog.new.price_label")), form.getByRole("button", { name: msg(locale, "catalog.new.create_product") })]);
+      await shot(locale, "catalog-recipe", [madeAt, firstRow, form.getByRole("textbox", { name: msg(locale, "catalog.new.price_label") }), form.getByRole("button", { name: msg(locale, "catalog.new.create_product") })]);
     }
 
     // the products, as the new product page writes them: the item, where it is made, its recipe and its price
