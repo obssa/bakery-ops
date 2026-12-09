@@ -96,7 +96,7 @@ test.describe("screens: the first-time setup", () => {
       const works = drawer.getByRole("checkbox", { name: t.works_at.replace("{station}", kitchen.name_en) });
       await works.uncheck();
       await works.check();
-      await expect(drawer.getByRole("listitem").filter({ has: works }).getByRole("checkbox", { name: t.can_count_here })).toBeChecked();
+      await expect(drawer.getByRole("listitem").filter({ has: page.getByRole("checkbox", { name: t.works_at.replace("{station}", kitchen.name_en) }) }).getByRole("checkbox", { name: t.can_count_here })).toBeChecked();
       await drawer.getByRole("button", { name: t.save_work_stations }).click();
       await expect(drawer.getByText(t.work_stations_saved.replace("{name}", waiter.name))).toBeVisible({ timeout: 15_000 });
       const saved = (await admin.get<{ data: UserRow[] }>("/users")).data.find((u) => u.id === waiter.id);
