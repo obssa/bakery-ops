@@ -3,7 +3,7 @@
 import { Smartphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { CARD, EmptyRow, FORM_GRID, TableCard, TEXT_LINK } from "@/components/admin/kit";
+import { ACTIONS_CELL, CARD, EmptyRow, FORM_GRID, TableCard, TEXT_LINK } from "@/components/admin/kit";
 import { Alert, Avatar, Button, Chip, Field, PageHeader, Select, Skeleton, Status, TextInput } from "@/components/ui";
 import { usePatchStation, useStations } from "@/lib/api/catalog";
 import { useCreateUser, usePatchUserOnCall, useUsers } from "@/lib/api/hooks";
@@ -14,11 +14,13 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { buttonClass } from "@/components/styles";
 import { Link } from "@/i18n/navigation";
 import { can, useSession } from "@/lib/session";
+import { NewStationCard, PersonDrawer } from "./PersonSetup";
 
 // Admin > People (Phase 0 step 0.7, "People minimal"): the branch's users and a form to add one with a role and the
-// language their screens open in. Roles, stations, short codes and devices get their own screens later; the devices screen (step 5.1b)
-// is linked from here. The go-live settings (2026-11-02) add the On call switch to each person: the admin, the shift manager on duty and
-// everyone switched On call hear the ops alerts (backups, the restore drill) and the failed receipt prints.
+// language their screens open in. The devices screen (step 5.1b) is linked from here. The go-live settings (2026-11-02) add the On call
+// switch to each person: the admin, the shift manager on duty and everyone switched On call hear the ops alerts (backups, the restore drill)
+// and the failed receipt prints. The first-time setup (ADR 0034) adds what the API had and the web did not: each person's work stations and
+// pad code (Manage, PersonSetup.tsx) and a New station form under the stations.
 //
 // Step 6.4d (fresh-counter.md 4.4, the CatalogList board's title row and table): the title row with its Amharic twin and "Devices" as its
 // action; the people a table card (each name beside its initials, the role, the language, the status as a chip, the On call box); the new
@@ -39,6 +41,7 @@ export function PeopleScreen({ titleAm }: { titleAm?: string }) {
         <PeopleTable />
         <NewPersonCard />
         <StationsTable />
+        <StationsForm />
       </div>
     </RequireAuth>
   );
@@ -75,7 +78,11 @@ function PeopleTable() {
   const t = useTranslations();
   const errorText = useErrorText();
   const users = useUsers();
+  const stations = useStations();
+  const locale = useLocale() as Locale;
   const [saved, setSaved] = useState<string | null>(null);
+  const [managing, setManaging] = useState<number | null>(null);
+  const managed = users.data?.find((u) => u.id === managing) ?? null;
 
   if (users.isError) {
     return (
@@ -88,50 +95,76 @@ function PeopleTable() {
     );
   }
   return (
-    <TableCard caption={t("people.list")} title={t("people.list")} intro={t("people.on_call_intro")} action={<Status>{saved}</Status>} minWidth="min-w-[760px]">
-      <thead>
-        <tr>
-          <th scope="col">{t("people.col_name")}</th>
-          <th scope="col">{t("people.col_phone")}</th>
-          <th scope="col">{t("people.col_role")}</th>
-          <th scope="col">{t("people.col_language")}</th>
-          <th scope="col">{t("people.col_status")}</th>
-          <th scope="col" className="text-center">
-            {t("people.col_on_call")}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {users.isPending ? (
-          <LoadingRows span={6} />
-        ) : users.data.length === 0 ? (
-          <EmptyRow span={6}>{t("people.no_people")}</EmptyRow>
-        ) : (
-          users.data.map((user) => (
-            <tr key={user.id}>
-              <td>
-                <span className="flex items-center gap-3">
-                  <Avatar name={user.name} />
-                  <span className="font-semibold text-neutral-900">{user.name}</span>
-                </span>
-              </td>
-              <td className="whitespace-nowrap tabular-nums text-neutral-700">{user.phone}</td>
-              <td className="text-neutral-700">{user.roles.map((r) => t(`people.roles.${r}`)).join(", ")}</td>
-              <td className="text-neutral-700" lang={user.locale}>
-                {t(`locale.${user.locale}`)}
-              </td>
-              <td>
-                <Chip tone={user.is_active ? "positive" : "neutral"} dot>
-                  {user.is_active ? t("people.active") : t("people.inactive")}
-                </Chip>
-              </td>
-              <OnCallCell user={user} onSaved={setSaved} />
-            </tr>
-          ))
-        )}
-      </tbody>
-    </TableCard>
+    <>
+      <TableCard caption={t("people.list")} title={t("people.list")} intro={t("people.on_call_intro")} action={<Status>{saved}</Status>} minWidth="min-w-[1040px]">
+        <thead>
+          <tr>
+            <th scope="col">{t("people.col_name")}</th>
+            <th scope="col">{t("people.col_phone")}</th>
+            <th scope="col">{t("people.col_role")}</th>
+            <th scope="col">{t("people.col_language")}</th>
+            <th scope="col">{t("people.col_work_stations")}</th>
+            <th scope="col">{t("people.col_pad_code")}</th>
+            <th scope="col">{t("people.col_status")}</th>
+            <th scope="col" className="text-center">
+              {t("people.col_on_call")}
+            </th>
+            <th scope="col">
+              <span className="sr-only">{t("people.col_actions")}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.isPending ? (
+            <LoadingRows span={9} />
+          ) : users.data.length === 0 ? (
+            <EmptyRow span={9}>{t("people.no_people")}</EmptyRow>
+          ) : (
+            users.data.map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <span className="flex items-center gap-3">
+                    <Avatar name={user.name} />
+                    <span className="font-semibold text-neutral-900">{user.name}</span>
+                  </span>
+                </td>
+                <td className="whitespace-nowrap tabular-nums text-neutral-700">{user.phone}</td>
+                <td className="text-neutral-700">{user.roles.map((r) => t(`people.roles.${r}`)).join(", ")}</td>
+                <td className="text-neutral-700" lang={user.locale}>
+                  {t(`locale.${user.locale}`)}
+                </td>
+                <td className="text-neutral-700">
+                  {user.stations.length === 0 ? "—" : user.stations.map((s) => (locale === "am" ? s.name_am || s.name_en : s.name_en || s.name_am)).join(", ")}
+                </td>
+                <td>
+                  <Chip tone={user.has_short_code ? "blue" : "neutral"}>{user.has_short_code ? t("people.pad_code_set_short") : t("people.pad_code_none_short")}</Chip>
+                </td>
+                <td>
+                  <Chip tone={user.is_active ? "positive" : "neutral"} dot>
+                    {user.is_active ? t("people.active") : t("people.inactive")}
+                  </Chip>
+                </td>
+                <OnCallCell user={user} onSaved={setSaved} />
+                <td className={ACTIONS_CELL}>
+                  <Button variant="secondary" size="md" compact onClick={() => setManaging(user.id)} aria-label={t("people.manage_named", { name: user.name })}>
+                    {t("people.manage")}
+                  </Button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </TableCard>
+      {managed ? <PersonDrawer user={managed} stations={stations.data ?? []} onClose={() => setManaging(null)} /> : null}
+    </>
   );
+}
+
+/** The New station form under the stations, once they are known (a code the branch has is not offered again). */
+function StationsForm() {
+  const stations = useStations();
+  if (!stations.isSuccess) return null;
+  return <NewStationCard stations={stations.data} />;
 }
 
 // The On call switch of one person (PATCH /users/{id} {on_call}, people.manage, audited as user.update). It moves at once and goes back

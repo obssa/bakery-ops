@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authed, useSession } from "../session";
-import type { Category, Collection, Item, ItemKind, NewCategory, NewItem, NewUser, Unit, User } from "./types";
+import type { Category, Collection, Item, ItemKind, NewCategory, NewItem, NewUser, StationAssignment, Unit, User } from "./types";
 
 // React Query hooks over the Phase 0 endpoints (Catalog and Identity). Reads run only while signed in; every write
 // carries the Idempotency-Key its form chose (useIdempotencyKey) and refreshes the lists it changes.
@@ -84,6 +84,29 @@ export function usePatchUserOnCall() {
   return useMutation({
     mutationFn: ({ id, body, idempotencyKey }: Write<{ on_call: boolean }> & { id: number }) =>
       authed<User>(`/users/${id}`, { method: "PATCH", body, idempotencyKey }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+/** PUT /users/{id}/stations (people.manage): the person's work stations, replaced as a whole (an empty list: none). */
+export function useReplaceUserStations() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body, idempotencyKey }: Write<{ assignments: StationAssignment[] }> & { id: number }) =>
+      authed<{ user_id: number; assignments: StationAssignment[] }>(`/users/${id}/stations`, { method: "PUT", body, idempotencyKey }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+/**
+ * POST /users/{id}/short-code/reset (people.manage): a new 4-digit code for the shared pad. The answer carries the code once, in clear; the
+ * server keeps only its hash, so the screen shows it until it is closed and never again.
+ */
+export function useResetShortCode() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, idempotencyKey }: { id: number; idempotencyKey: string }) =>
+      authed<{ user_id: number; short_code: string }>(`/users/${id}/short-code/reset`, { method: "POST", body: {}, idempotencyKey }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["users"] }),
   });
 }

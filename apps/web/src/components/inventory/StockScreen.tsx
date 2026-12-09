@@ -6,6 +6,7 @@ import { useState } from "react";
 import { EmptyRow, Notice, SearchBox, TableCard, Toolbar, ToolbarSelect } from "@/components/admin/kit";
 import { Button, Chip, PageHeader } from "@/components/ui";
 import { useLocations, useStock, useStockAlerts, type StockAlert } from "@/lib/api/inventory";
+import { NewPlaceButton } from "./NewPlace";
 import { InventoryNav, QueryBox, qty, useStamp, useNamer } from "./shared";
 
 // Admin > Inventory > Stock (Phase 2, step 2.8b): the balances of one place (on hand, reserved, available, in the base
@@ -62,7 +63,7 @@ export function StockScreen({ titleAm }: { titleAm?: string }) {
 
   return (
     <>
-      <PageHeader title={t("stock.title")} intro={t("stock.intro")} twin={titleAm ? { text: titleAm, lang: "am" } : undefined} />
+      <PageHeader title={t("stock.title")} intro={t("stock.intro")} twin={titleAm ? { text: titleAm, lang: "am" } : undefined} actions={<NewPlaceButton />} />
       <div className="flex flex-col gap-6">
         <InventoryNav />
         <Toolbar>

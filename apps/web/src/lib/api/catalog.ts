@@ -9,6 +9,7 @@ import type {
   ItemImageAnswer,
   ItemPrice,
   Menu,
+  NewStation,
   NewScheduledRequest,
   ProductImageDetail,
   ProductionBoardPage,
@@ -207,12 +208,24 @@ export function useStations() {
   return useQuery({ queryKey: ["stations"], queryFn: async () => (await authed<Collection<Station>>("/stations")).data, enabled });
 }
 
-/** PATCH /stations/{station}: the requires_overseer switch. */
+/** PATCH /stations/{station}: the requires_overseer switch, the shifts switch, the names. */
 export function usePatchStation() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body, idempotencyKey }: Write<{ requires_overseer: boolean }> & { id: number }) =>
+    mutationFn: ({ id, body, idempotencyKey }: Write<Partial<Pick<Station, "requires_overseer" | "tracks_shifts" | "name_en" | "name_am">>> & { id: number }) =>
       authed<Station>(`/stations/${id}`, { method: "PATCH", body, idempotencyKey }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["stations"] });
+      void client.invalidateQueries({ queryKey: ["stations-of-board"] });
+    },
+  });
+}
+
+/** POST /stations (people.manage): a new station of the branch (setup, Admin > People). */
+export function useCreateStation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ body, idempotencyKey }: Write<NewStation>) => authed<Station>("/stations", { method: "POST", body, idempotencyKey }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["stations"] });
       void client.invalidateQueries({ queryKey: ["stations-of-board"] });

@@ -44,6 +44,7 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   "/admin/inventory/reorder": { anyOf: ["inventory.view"] },
   "/admin/inventory/purchases": { anyOf: ["purchases.record"] },
   "/admin/inventory/suppliers": { anyOf: ["purchases.record"] },
+  "/admin/inventory/opening": { anyOf: ["inventory.adjust"] },
   "/admin/planner": { anyOf: ["production.plan"] },
   "/admin/shifts": { anyOf: ["shifts.view"] },
   "/admin/shifts/templates": { anyOf: ["shifts.view"] },

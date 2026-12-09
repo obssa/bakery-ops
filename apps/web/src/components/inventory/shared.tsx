@@ -27,6 +27,7 @@ const SECTIONS = [
   { href: "/admin/inventory/suppliers", key: "suppliers" },
   { href: "/admin/inventory/transfers", key: "transfers" },
   { href: "/admin/inventory/reorder", key: "reorder" },
+  { href: "/admin/inventory/opening", key: "opening" },
 ] as const;
 
 /** The Inventory screens the person may open: the navigation "Inventory sections" with the same link names, as segmented tabs. */

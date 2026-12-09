@@ -325,7 +325,26 @@ export interface Station {
   name_en: string;
   name_am: string;
   requires_overseer: boolean;
+  /** whether the station opens and closes shifts (a store does not unless told to) */
+  tracks_shifts: boolean;
   sort: number;
+}
+
+/** POST /stations (people.manage): one station per code, named in both languages. */
+export interface NewStation {
+  code: StationCode;
+  name_en: string;
+  name_am: string;
+  requires_overseer: boolean;
+  tracks_shifts: boolean;
+  sort?: number;
+}
+
+/** One row of PUT /users/{id}/stations: where a person works, whether they count there, whether they oversee batches there. */
+export interface StationAssignment {
+  station_id: number;
+  can_count: boolean;
+  is_overseer: boolean;
 }
 
 export interface LineModifier {
