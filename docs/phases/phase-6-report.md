@@ -1356,7 +1356,7 @@ A branch always keeps an active admin (found while writing the admin's guide):
   other at once cannot both pass. The people screen already hid these controls on one's own row; the API now holds the rule.
 - Messages in English and Amharic; two feature tests in `UsersEndpointsTest`.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `623f35e`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
