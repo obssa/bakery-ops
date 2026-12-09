@@ -79,9 +79,10 @@ export function AuditScreen({ titleAm }: { titleAm?: string }) {
         twin={titleAm ? { text: titleAm, lang: "am" } : undefined}
         actions={exporter ? <ExportButtons filters={filters} query={query} /> : undefined}
       />
+      {/* two siblings with one key confuse React: after Apply the old form stayed beside the new one */}
       <div className="flex flex-col gap-6">
-        <FilterForm key={queryKey} filters={filters} onApply={(next) => go(auditFilterParams(next))} onClear={() => go({})} />
-        <AuditList key={queryKey} query={query} onOpen={(id) => go({ ...query, id: String(id) })} />
+        <FilterForm key={`filters-${queryKey}`} filters={filters} onApply={(next) => go(auditFilterParams(next))} onClear={() => go({})} />
+        <AuditList key={`list-${queryKey}`} query={query} onOpen={(id) => go({ ...query, id: String(id) })} />
       </div>
       {openId !== null ? <EntryDrawer key={openId} id={openId} onClose={() => go(query)} /> : null}
     </>
