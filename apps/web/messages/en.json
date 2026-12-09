@@ -175,6 +175,41 @@
         "title": "First-time setup for the admin",
         "summary": "Set up a new bakery from an empty system, step by step, in the order each step needs: stations, stock places, the menu, opening stock, payments, tables, people, tablets and shifts.",
         "for": "For the admin, on the first day. Allow two to three hours."
+      },
+      "admin": {
+        "title": "The admin's day",
+        "summary": "Keep the bakery's system healthy after setup: a look at Today and the System page, the counts only you can unlock, people who join or leave, tablets, and the audit log.",
+        "for": "For the admin, once the bakery is set up."
+      },
+      "manager": {
+        "title": "The manager's day",
+        "summary": "Run the day from Today: approve the counts, void with your PIN, move and receive stock, plan the bakers' work, check the payments against the bank and read the figures.",
+        "for": "For the manager, and for the admin, who does the same work."
+      },
+      "cashier": {
+        "title": "The cashier's guide",
+        "summary": "The till from the start of the shift to its close: the opening count, payments in cash, by transfer and split, the receipt, refunds and voids with a manager's PIN, and the cash count at the end.",
+        "for": "For the cashier. Read it before your first shift at the till."
+      },
+      "waiter": {
+        "title": "The waiter's guide",
+        "summary": "Take orders on the shared pad, send them to the kitchen and the bar, serve what is ready, and lock the pad whenever you leave it.",
+        "for": "For waiters, on their first day."
+      },
+      "kitchen_bar": {
+        "title": "The kitchen and bar guide",
+        "summary": "Run the kitchen or bar display: start and count the shift, take each ticket from New to Ready, give back what cannot be made, ask the store for stock, and close and count at the end.",
+        "for": "For chefs on the kitchen display and baristas on the bar display. Both screens work the same way."
+      },
+      "bakers": {
+        "title": "The bakers' guide",
+        "summary": "The production board for cake and bread bakers: taking a request, baking the batch, counting what came out, confirming a colleague's batch, and counting the station at the end of the shift.",
+        "for": "For the cake and bread bakers, and for the overseer who checks their batches."
+      },
+      "problems": {
+        "title": "Common problems",
+        "summary": "When a screen refuses something or acts unexpectedly: find the message or what you see, learn why it happens and exactly what to do.",
+        "for": "For everyone who works at the bakery, whenever something does not go as expected."
       }
     },
     "how_it_works": {
@@ -260,7 +295,7 @@
         },
         "bake": {
           "title": "The baker accepts, bakes and counts",
-          "body": "A baker at that station taps <ui>Accept request</ui>, then <ui>Start batch</ui> when the oven is free. Starting checks that the recipe's ingredients are there. When the batch comes out, the baker taps <ui>Finish · count made</ui> and enters what was made and what was wasted."
+          "body": "A baker at that station taps <ui>Accept request</ui>, then <ui>Start batch</ui> when the oven is free. Starting fixes the recipe the batch follows; no stock moves yet. When the batch comes out, the baker taps <ui>Finish · count made</ui> and enters what was made and what was wasted. The ingredients are checked then, or at the confirmation where the station needs one: if one is short, nothing is written and the batch waits."
         },
         "confirm": {
           "title": "Someone else confirms the count",
@@ -471,7 +506,7 @@
         "transfer": {
           "title": "Move stock to the stations",
           "body": "A station that runs shifts takes stock only while its shift is open. So on the first day, once a station has started its shift, ask the store for what it needs: open <ui>Transfers</ui>, tap <ui>New transfer</ui>, choose from the store to the station's place, the item and the quantity, and tap <ui>Send request</ui>.",
-          "tip": "The store keeper then taps <ui>Confirm</ui> in the list, and only confirming moves the stock. A request that cannot be met is rejected with a reason."
+          "tip": "A manager or the admin then taps <ui>Confirm</ui> in the list, and only confirming moves the stock. A request that cannot be met is rejected with a reason."
         }
       },
       "payments": {
@@ -559,6 +594,1213 @@
         "first_day": {
           "title": "The first day",
           "body": "Each station starts its shift and counts, the day runs, and each station closes and counts again. The manager approves the counts. The guide How the bakery system works explains each part."
+        }
+      }
+    },
+    "admin": {
+      "start": {
+        "title": "Your role",
+        "intro": "The admin holds every permission. You do everything the manager does, and you alone look after the people, the tablets, the setup and the health of the server.",
+        "only_you": {
+          "title": "What only the admin does",
+          "body": "These pages and buttons open for the admin alone:",
+          "p1": "<b>People</b> and its Devices page: people, their roles, stations, passwords and pad codes, and the enrolled tablets.",
+          "p2": "<b>System</b>: the server's health, the bakery's name and clock, and the Counting rules.",
+          "p3": "Changing the menu and prices, the payment methods and the opening stock.",
+          "p4": "<ui>Unlock for correction</ui> on a locked count, and exporting the audit log."
+        },
+        "setup": {
+          "title": "First-time setup",
+          "body": "Setting up a new bakery, from the stations to the shift times, has its own guide. Follow it first; this guide starts where it ends."
+        },
+        "manager_work": {
+          "title": "The manager's work is yours too",
+          "body": "Approving counts, voids and refunds with your PIN, transfers, purchases, the planner, checking payments and reading the figures work for you exactly as for a manager. The manager's guide explains each of them step by step.",
+          "careful": "Your PIN is your own pad code. Give yourself one under People if you have none, and never share it."
+        }
+      },
+      "daily": {
+        "title": "Every day",
+        "intro": "A quick look each morning keeps the system healthy: the shifts, the server, and anything waiting for a decision.",
+        "today": {
+          "title": "Today, with the system card",
+          "body": "On Today, besides the figures the manager reads, <ui>Shifts</ui> shows each station's shift, and <ui>System</ui> shows the server at a glance: the scheduler, the backups, the background jobs, and how many tablets were seen in the last 15 minutes. <ui>Open System</ui> opens the full System page.",
+          "p1": "All is well when the scheduler reads Running, the backups Up to date, and no background job has failed today.",
+          "p2": "Few tablets seen while the bakery is open means a station is offline or switched off: walk over and look.",
+          "tip": "Until every setup step is done, <ui>Set up your bakery</ui> also sits on Today. A bakery that is set up does not show it."
+        },
+        "approvals": {
+          "title": "Counts waiting for a decision",
+          "body": "<ui>Counts waiting for a decision</ui> on Shifts lists the counts that wait for a co-signature or for approval, oldest first. When nothing waits it says Nothing is waiting for a decision.. Deciding a count works as for a manager.",
+          "careful": "The person who counted never approves or co-signs their own count, the admin included. If you counted it yourself, a manager or another admin must approve it."
+        },
+        "unlock": {
+          "title": "Unlock a count for correction",
+          "body": "An approved count is locked and cannot be changed. If one was approved by mistake, open Shifts, then History, and press Review on that count. Press <ui>Unlock for correction</ui>, say why, and confirm with <ui>Unlock</ui>.",
+          "p1": "The locked count stays in the record. A new attempt opens for the counter, starting from the figures it was locked with.",
+          "p2": "The new attempt then goes through co-signing and approval like any count.",
+          "tip": "Unlock only for a real mistake, and write the reason fully: it is kept in the audit log."
+        }
+      },
+      "people": {
+        "title": "People",
+        "intro": "When someone joins, leaves, or forgets a code or a password. Adding a new person works as in the setup guide.",
+        "manage": {
+          "title": "Someone leaves, or forgets their code",
+          "body": "Press Manage on the person's row. When someone leaves, untick <ui>Can sign in</ui> and press Save details. When they forgot their pad code, or someone else may know it, press <ui>Give a new pad code</ui> and tell them the new code privately.",
+          "p1": "Switched off, a person can no longer sign in or unlock the pad. Their past work keeps their name; nobody is ever deleted.",
+          "p2": "The new code is shown only once, and the old one stops working at once. For a manager or an admin, the same code is the PIN that approves voids and refunds.",
+          "p3": "A person without a code shows Make a pad code instead.",
+          "careful": "You cannot take away your own admin role or switch off your own account: another admin can. Nor can the bakery's last active admin be changed to another role or switched off: add or switch on another admin first."
+        },
+        "password": {
+          "title": "A forgotten password",
+          "body": "In the same panel, under <ui>New password</ui>, type a new password of at least 8 characters and press <ui>Set password</ui>. The old password stops working at once. Give the new one to the person privately."
+        },
+        "role": {
+          "title": "A new role or new stations",
+          "body": "When someone moves to another job, change their <ui>Role</ui> in the same panel and press <ui>Save details</ui>; then tick their stations under <ui>Work stations</ui> and press <ui>Save work stations</ui>. What they may open changes with the role."
+        },
+        "on_call": {
+          "title": "Who is on call",
+          "body": "The <ui>On call</ui> column on People chooses who is called when something goes wrong with the server. The admins and the shift manager on duty are always told; switch on anyone else who should be.",
+          "tip": "They are told when a backup fails or is late, when the restore drill fails, and when a receipt does not print."
+        }
+      },
+      "devices": {
+        "title": "Tablets and devices",
+        "intro": "Every tablet and computer the bakery uses is enrolled once, on the device itself. When one is lost, broken or replaced, you revoke it here.",
+        "list": {
+          "title": "The enrolled devices",
+          "body": "Devices, from People, lists every enrolled device with its kind, its code and when it was last seen. A working device shows <ui>Active</ui>. <ui>Rename</ui> gives it a clearer name; <ui>Revoke</ui> switches off one that is lost, broken or replaced.",
+          "tip": "Name each device after where it stands, such as the front till, so the list and the audit log are easy to read. The card This device at the top enrols the tablet you are holding."
+        },
+        "revoke": {
+          "title": "Revoke a device",
+          "body": "Confirm with <ui>Revoke</ui>. The device stops working at once.",
+          "careful": "A revoked device is never enrolled again. If you find it later, the tablet makes a new code and you enrol it as a new device.",
+          "tip": "A stolen tablet may still be signed in. Revoke it first, then give its users a new password and pad code."
+        }
+      },
+      "system": {
+        "title": "The System page",
+        "intro": "The health of the server the bakery runs on, refreshed every 30 seconds. The health cards only report: nothing on them starts a backup or changes a setting.",
+        "health": {
+          "title": "Scheduler, backups and background jobs",
+          "body": "Further down the System page, <ui>Scheduler</ui> should read Running, <ui>Backups</ui> Up to date, and <ui>Background jobs</ui> should show nothing failed.",
+          "p1": "<b>Scheduler</b> runs the backups, the alerts and the nightly checks. It reads Stopped when it has not ticked for more than 3 minutes, and Not seen yet on a server where it has never run.",
+          "p2": "<b>Backups</b>: Up to date while the last good backup is less than 26 hours old, Too old after that, The last backup failed when the last run failed, and No backup yet when none has run yet. The card also shows the size, how many are kept, and the disk they use.",
+          "p3": "<b>Restore drill</b>: each week the newest backup is restored into a spare database and checked. Passed is good; Passed more than 8 days ago or Failed needs attention.",
+          "p4": "<b>Background jobs</b>: work the server does in the background, such as alerts and receipts. A few waiting is normal; failures are not.",
+          "careful": "If the scheduler stays stopped, no backup is made. Follow the runbook's steps for the scheduler, or call whoever looks after the server, the same day."
+        },
+        "weekly": {
+          "title": "Once a week",
+          "body": "Open System and check that the Restore drill passed in the last 8 days, that the disk used by the backups and the receipt photos is not growing faster than usual, and that every tablet in the bakery is listed under Tablets and devices."
+        }
+      },
+      "audit": {
+        "title": "The audit log",
+        "intro": "Every change in the system is recorded: who did it, on whose behalf, when, at which station and on which device, and what changed. Nothing in it can be edited.",
+        "filter": {
+          "title": "Find what happened",
+          "body": "Narrow the log with the filters, for example a <ui>Person</ui> or an <ui>Action</ui>, and press <ui>Apply</ui>. <ui>Open</ui> on a row shows the entry in full.",
+          "p1": "The person is the account that was signed in, or the waiter acting on a shared pad.",
+          "p2": "Add the dates, a station or a subject to narrow it further. The newest entries come first.",
+          "tip": "The log does not update by itself: press <ui>Refresh</ui> to see what happened since you opened it. Managers can read the log too; only the admin can export it, with <ui>Export</ui>."
+        },
+        "entry": {
+          "title": "Read an entry",
+          "body": "The entry shows when it happened, who did it and on whose behalf, the station, the shift and the device. Below, <ui>Before and after</ui> lists each field as it was and as it became; something new shows Recorded values instead. <ui>Close</ui> closes it.",
+          "tip": "PINs, reference numbers and file keys are never shown: they read Redacted."
+        },
+        "when": {
+          "title": "When to open the log",
+          "body": "Open it whenever a figure surprises you and you need to know who changed it:",
+          "p1": "A price or a recipe changed: filter on Items or Recipes.",
+          "p2": "Many voids or refunds: filter on Orders or Payments and look at who asked and whose PIN approved.",
+          "p3": "A stock figure moved: filter on Stock movements or Stock counts."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "backup": {
+          "title": "The backups are too old or failed",
+          "body": "Look at the scheduler first: when it is stopped, no backup runs. If the scheduler is running and the backup still fails, call whoever looks after the server the same day. Until a good backup is made, the day's work exists only on the server."
+        },
+        "lost_tablet": {
+          "title": "A tablet is lost or stolen",
+          "body": "Revoke it on Devices at once. Then give a new password and a new pad code to everyone who used it, starting with any manager."
+        },
+        "pin_shared": {
+          "title": "A manager's PIN may be known",
+          "body": "Give that manager a new pad code under People: the old PIN stops working at once. Then look in the audit log for voids and refunds approved with it that the manager does not recognise."
+        },
+        "only_admin": {
+          "title": "You are the only admin",
+          "body": "Add a second admin, or keep a manager who can approve counts. Otherwise a count you made yourself has nobody to approve it, and if you forget your password nobody can set a new one from the app."
+        },
+        "jobs_failed": {
+          "title": "Background jobs keep failing",
+          "body": "A failed job is often a receipt that did not print or an alert that was not sent. If <ui>Background jobs</ui> shows failures day after day, note the time and call whoever looks after the server."
+        }
+      }
+    },
+    "manager": {
+      "start": {
+        "title": "Your role",
+        "intro": "The manager runs the floor, the stock and the money from the Admin console. The system asks for you when something needs a decision: a count that differs, a void, a transfer, a payment to check.",
+        "open": {
+          "title": "What you can open",
+          "body": "After you sign in you land on <ui>Today</ui>. The menu on the left lists your pages:",
+          "p1": "<b>Orders</b>, <b>Payments</b> and <b>Tables</b>: every order live, the payments with their photos, and the dining tables.",
+          "p2": "<b>Catalog</b>, <b>Inventory</b> and <b>Planner</b>: the menu to read, the stock, transfers, purchases and the reorder list, and the bakers' plan.",
+          "p3": "<b>Shifts</b>: the shifts of every station and the counts waiting for a decision.",
+          "p4": "<b>Analytics</b> and <b>Audit log</b>: the figures over any range, and who did what.",
+          "p5": "The station screens too: the till, the waiter pad, the kitchen and bar displays and the Production board, at every station. The grid button <ui>Screens</ui> lists them."
+        },
+        "admin_only": {
+          "title": "What the admin keeps",
+          "body": "Some jobs are the admin's alone, so ask the admin for them: adding people and giving them a pad code or a new password, enrolling or revoking tablets, changing the menu and its prices, the payment methods, the counting rules, the opening stock, and unlocking a count that was approved by mistake.",
+          "careful": "Your PIN for voids and refunds is your pad code, given by the admin. Never tell it to anyone: every approval carries the name of the person whose PIN was typed. If someone may know it, ask the admin for a new one."
+        }
+      },
+      "today": {
+        "title": "Today",
+        "intro": "Start the day on Today: the sales so far, what is running low and which stations have their shift open.",
+        "figures": {
+          "title": "The day's figures",
+          "body": "Today opens on the day's figures. <ui>Sales</ui> is the money taken so far, with its change against the same weekday last week; Orders, Average ticket and Refunds follow. <b>Compare with last …</b> opens the sales of the last eight days on Analytics, so you see today beside the same day a week ago. <ui>Export day</ui> downloads the day's sales report as a spreadsheet file.",
+          "tip": "The figures are worked out from the day's sales a few minutes behind the till. Early in the morning a figure reads <ui>No figures yet</ui> until the first sale is counted; that is not a fault."
+        },
+        "floor": {
+          "title": "Stock alerts and shifts",
+          "body": "Lower down, <ui>Stock alerts</ui> lists what is out or running low, out first, with the place and what is left; Plan a purchase opens the reorder list. <ui>Shifts</ui> shows every station and its shift: Open with the time it opened, Opening or Closing while a count is being done, or No shift.",
+          "tip": "The shifts card looks again every 15 seconds, so you can leave Today open on a tablet in the office."
+        },
+        "morning": {
+          "title": "Your first ten minutes",
+          "body": "Each morning, before the rush:",
+          "p1": "Check that every station that works today shows Open. A station showing No shift may not be able to take stock from the store until someone there starts the shift.",
+          "p2": "Open Shifts and decide the counts that waited overnight: while one waits, that place cannot hand in its next count.",
+          "p3": "Confirm or reject the transfers the stations asked for, so their shelves are full before the first customer.",
+          "p4": "Read <ui>Stock alerts</ui> and plan the day's purchases from the reorder list.",
+          "p5": "Look at the bell: a count, a transfer or a disputed payment that needs you is listed there."
+        }
+      },
+      "approvals": {
+        "title": "Counts, voids and refunds",
+        "intro": "Some things wait for a manager: a stock count that differs from what was expected, and a void or a refund, which needs your PIN.",
+        "queue": {
+          "title": "The counts waiting for you",
+          "body": "A count that differs from what was expected waits on Shifts, under Counts waiting for a decision, oldest first. Its chip reads <ui>Waiting for approval</ui>, and the row shows who counted and the lines that differ. Press <ui>Review and approve</ui> to open it side by side.",
+          "careful": "The person who counted never approves their own count, whoever they are. If you counted it yourself, another manager or the admin approves it. While a count waits, the next count at that place cannot be handed in.",
+          "tip": "When the admin has switched Manager approval off for a station, a count there that differs is accepted by the rule and never comes to you."
+        },
+        "lines": {
+          "title": "Read the lines",
+          "body": "The review lists every line of the count. The lines that differ come first; a shortage is red, a surplus amber. For each one you see the Expected figure, the Counted one, the Difference and the Reason the counter gave.",
+          "p1": "<b>Expected</b>: what the stock records said was there when the count was made.",
+          "p2": "<b>Moved since</b>: stock that moved at the place after the count, such as a sale. It is not a difference: the difference is measured at the moment of the count."
+        },
+        "approve": {
+          "title": "Approve or send back",
+          "body": "Under Decision, write a <ui>Note</ui> if you want your reasoning on record, then press <ui>Approve</ui> to accept the count, or <ui>Send back</ui> to have it counted again.",
+          "p1": "Approving writes each difference to the stock as a correction with its reason. Only the difference is written, so what was sold or received since the count stays. The count is then locked and cannot be changed.",
+          "p2": "Sending back asks you to say what should be counted again and which lines to look at; the lines that differ are picked already. The counter gets a new attempt, filled in with their earlier figures.",
+          "careful": "An approval that would leave less than nothing in stock is refused and nothing is written; stock left the place after the count. Send the count back to be counted again."
+        },
+        "decide": {
+          "title": "How to decide on a count that differs",
+          "body": "Approving is final and changes the stock; sending back only costs a recount. So approve when the differences are explained, and send back when they are not:",
+          "p1": "<b>Approve</b> when the reason fits the amount: a broken bottle, a burnt tray, a cake given away with a note that says so.",
+          "p2": "<b>Send back</b> a figure that looks like a slip: ten times too big or too small, grams typed as kilograms, a whole shelf missed. Name the line in your note.",
+          "p3": "<b>Send back</b> a large shortage of a costly item with no clear reason, and count it again with the counter if you can.",
+          "p4": "Small differences in loose ingredients, such as flour or sugar, are normal. A shortage of the same item shift after shift is not: look at who was on duty in the history.",
+          "tip": "Decide counts quickly, ideally before the next shift starts at that place: until you do, its next count waits behind this one."
+        },
+        "cosign": {
+          "title": "Co-signing a count",
+          "body": "At a station where the admin asked for a second person, a handed-in count first shows <ui>Waiting for co-signature</ui>, and its button reads <ui>Review and co-sign</ui>. Open it, check the figures with the person who counted, and press <ui>Co-sign</ui>.",
+          "p1": "If nothing differs, the count is accepted and locked at once.",
+          "p2": "If something differs, it goes on to a manager or the admin for approval, as above.",
+          "tip": "A co-signature changes no stock. The person who counted never co-signs their own count."
+        },
+        "void": {
+          "title": "Void an order with your PIN",
+          "body": "An order that was sent but not paid is voided. Open Orders, tap the order, then Void order under its timeline. Type the <ui>Reason</ui>, then your <ui>Manager PIN</ui>, and press <ui>Void this order</ui>. The order is voided and the stock held for it is released.",
+          "p1": "Your PIN is your pad code, 4 to 6 digits. Only the PIN of an active manager or admin of the bakery is accepted.",
+          "p2": "What was already made stays used: voiding releases only the stock still held for lines not made yet.",
+          "p3": "At the till the cashier opens the same form and hands you the tablet to type your PIN.",
+          "careful": "A wrong PIN is refused with the message that the PIN does not belong to someone allowed to approve this. After five wrong PINs in a row, the PIN form is locked for 15 minutes for the person asking."
+        },
+        "void_refuse": {
+          "title": "When to say no to a void",
+          "body": "Your PIN is your signature: the order's record names both the person who asked and the person whose PIN approved. Read the order and its timeline before you type it, and refuse when:",
+          "p1": "The food was made and served: the customer should pay for it.",
+          "p2": "The reason says nothing, such as a single word. Ask what happened and have it written.",
+          "p3": "The order is already paid: a paid order is refunded, never voided.",
+          "tip": "Each week, read Voids and Refunds on Analytics. Many voids from the same person deserve a conversation."
+        },
+        "refund": {
+          "title": "Refunds",
+          "body": "A paid order is not voided. Until it is closed, a wrong payment on it is voided instead; once it is closed, it is refunded. The cashier starts a refund at the till, or you open the order's full record and use Refund this order. A manager's PIN approves it, the price of the chosen lines is paid back, and each product goes back to stock or not as the admin set it.",
+          "tip": "A cash refund is asked at the till, where the cashier's shift and drawer are open."
+        }
+      },
+      "stock": {
+        "title": "Stock: transfers and deliveries",
+        "intro": "Stations ask the store for stock, and deliveries come in from suppliers. Both are recorded here, so the stock on the screens stays true to the shelves.",
+        "transfer": {
+          "title": "Confirm a transfer",
+          "body": "When a station asks the store for stock, the request waits on Transfers under Requested. Check <b>Available at the source</b> against the quantity asked, then press <ui>Confirm</ui> to move it, or <ui>Reject</ui> with a reason.",
+          "p1": "Available is what is on the shelf less what is held for orders already sent.",
+          "p2": "Confirm when the goods have really left the store: confirming is what moves the stock in the system.",
+          "p3": "A reason for rejecting is shown to the person who asked, so make it useful: out of stock, ask tomorrow, take half.",
+          "careful": "If the source does not have that much available, confirming is refused, nothing moves and the request stays open: reject it, or restock and confirm again. Stock sent to a station with no shift open may also be refused until someone there starts the shift."
+        },
+        "purchase": {
+          "title": "Record a delivery",
+          "body": "Record a delivery with New purchase: choose the <ui>Supplier</ui>, type the <ui>Invoice number</ui> from the supplier's paper, then for each line the <ui>Item</ui>, the <ui>Quantity</ui> and the <ui>Unit cost</ui>. Press <ui>Save draft</ui>.",
+          "p1": "Choose the Unit the supplier sold in: an item weighed in grams can be bought by the kilogram, a liquid by the litre.",
+          "p2": "Receiving location starts as the store; change it only when the goods go straight to another place.",
+          "p3": "Only ingredients and products bought ready to sell are offered.",
+          "careful": "The same supplier and invoice number twice is stopped with a warning. Tick <ui>This is a different delivery: allow the duplicate invoice number</ui> only for a genuinely different delivery."
+        },
+        "receive": {
+          "title": "Confirm it when the goods are in",
+          "body": "The saved draft opens below. When the goods are on the shelf, press <ui>Confirm purchase</ui>: the stock goes into the receiving place and each item's average cost moves. Until then you can use <ui>Edit lines</ui>, or <ui>Cancel purchase</ui> if the delivery never came.",
+          "tip": "After confirming, Cost changes shows each item's average cost before and after. A big jump usually means a typing slip in the unit cost or the unit.",
+          "careful": "A confirmed purchase cannot be changed or undone. Check every line against the invoice and the goods before you confirm; if a mistake gets through, tell the admin."
+        },
+        "reorder": {
+          "title": "Plan what to buy",
+          "body": "Under Inventory, Reorder shows the Reorder list: each item at or under its minimum, with what is Available, how many Days of cover are left at the recent rate of use, and the Suggested order. Order from it, then record the delivery as a purchase when it arrives."
+        }
+      },
+      "plan": {
+        "title": "The production planner",
+        "intro": "Plan the bakers' work ahead: what must be ready, by when, and how urgent it is. The bakers see each request on the Production board.",
+        "schedule": {
+          "title": "Schedule a request",
+          "body": "Under Schedule a request, choose the <ui>Product</ui>, the <ui>Quantity</ui>, when it is <ui>Due</ui> and its <ui>Priority</ui>, then press <ui>Schedule request</ui>.",
+          "p1": "Leave the quantity empty for one usual batch. A quantity is in the product's own unit.",
+          "p2": "Use Urgent sparingly: if everything is urgent, nothing is.",
+          "p3": "A Note reaches the baker, for example what the batch is for.",
+          "tip": "Only products made in batches at a station, with a recipe, are offered. Scheduled requests stack: the same product can be planned for several times."
+        },
+        "open": {
+          "title": "The open requests",
+          "body": "Your request is now a row under Open requests, with every request not done yet, the earliest due first: its quantity, due time, priority and state. As a manager you cannot name the baker on this page; the notice under the list says so.",
+          "tip": "A baker at the station accepts the request on the board. To give it to a particular baker yourself, use the board, as the next step shows."
+        },
+        "give": {
+          "title": "Give a request to a baker, or cancel it",
+          "body": "Open the Production board and tap the request's card. Under <ui>Give it to a baker</ui>, choose the baker and tap <ui>Give it</ui>: they see it on the board and accept it. A request that was accepted but not started can be taken back and given to someone else the same way.",
+          "p1": "<ui>Cancel request</ui> on the same card cancels a request that has not started, with a reason.",
+          "p2": "A batch that has started cannot be cancelled: it is finished or sent back.",
+          "tip": "At a station that needs an overseer, you can also check a finished batch and confirm it with <ui>Confirm batch</ui>."
+        }
+      },
+      "money": {
+        "title": "Payments",
+        "intro": "Every transfer and mobile-money payment should be on the bank's or the wallet's statement. Checking them daily catches a fake slip while the cashier still remembers the customer.",
+        "reconcile": {
+          "title": "Reconciliation",
+          "body": "Reconciliation shows what each payment method took, day by day, to set against the statement. Choose the <ui>From date</ui> and the end date, a <ui>Payment method</ui> if you want one, and press <ui>Show</ui>. Each day is a table of its own.",
+          "p1": "Set Amount for each method against the statement's total for that day.",
+          "p2": "A number under Without photo is a link to those payments: look at them first.",
+          "p3": "Voided payments are left out; a disputed one still counts until it is voided. Net is the amount less the money paid back that day.",
+          "tip": "The last 7 days show by default, and at most 62 days at once. The page refreshes by itself every 30 seconds."
+        },
+        "verify": {
+          "title": "Verify or dispute a payment",
+          "body": "Open a payment from Payments. Compare its amount, reference and receipt photo with the statement. If the money is there, add a <ui>Note</ui> such as the statement line and press <ui>Verify payment</ui>. If it is not, write why under Why is it disputed? and press <ui>Dispute payment</ui>.",
+          "p1": "The note is kept in the audit log, so the next person knows where you found the money.",
+          "p2": "Disputing tells the admins and managers, and the payment still counts until it is voided. When the money turns up later, verify it: a disputed payment can still be verified.",
+          "careful": "A dispute needs a reason of 3 to 255 characters. A voided payment can no longer be verified.",
+          "tip": "On Payments, <ui>Flagged only</ui> finds the disputed payments and those whose reference or photo is also on another payment."
+        }
+      },
+      "reports": {
+        "title": "Analytics",
+        "intro": "See how the bakery is doing over any range of days.",
+        "analytics": {
+          "title": "Read the figures",
+          "body": "Analytics opens on Overview; the tabs at the top lead to the other pages. Choose a range such as <ui>7 days</ui>, tick <ui>Compare with the previous period</ui> to see the change, and read the headline figures, starting with <ui>Revenue</ui>. <ui>Export</ui> downloads the page as a spreadsheet, a plain table or a page to print.",
+          "p1": "<b>Sales</b>, <b>Payment methods</b> and <b>Products</b>: what sold, how it was paid, and each product's figures.",
+          "p2": "<b>Stations</b>, <b>Staff</b> and <b>Shifts</b>: each station's work, each person's, and each shift's.",
+          "p3": "<b>Net revenue</b> is the revenue less the refunds; <b>Voids</b> and <b>Cancelled orders</b> show what did not become a sale.",
+          "tip": "The figures come from daily summaries and say how fresh they are. A custom range is at most 400 days and cannot go past today."
+        },
+        "weekly": {
+          "title": "Once a week",
+          "body": "Choose <ui>7 days</ui> with <ui>Compare with the previous period</ui> ticked, and look at:",
+          "p1": "Revenue and orders against the week before: a sudden drop is worth a question.",
+          "p2": "Voids and Refunds, and on Staff, each person's voids and refunds.",
+          "p3": "On Products, the best sellers and the slow ones, to plan the bakers' week."
+        }
+      },
+      "close": {
+        "title": "The end of the day",
+        "checklist": {
+          "title": "Before you leave",
+          "body": "The day is done when the records match the shelves and the drawer:",
+          "p1": "Every station that worked has closed its shift and handed in its closing count; the cashier has counted the drawer.",
+          "p2": "Counts waiting for a decision is empty, or what is left there is for someone else to decide.",
+          "p3": "No transfer is left under Requested, and every delivery that arrived is confirmed.",
+          "p4": "Tomorrow morning's batches are scheduled on the planner."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "pin": {
+          "title": "Your PIN is refused",
+          "body": "Check that you typed your own pad code. If it is right and still refused, the admin may have given you a new code: ask the admin. After five wrong tries, wait 15 minutes before trying again."
+        },
+        "count_stuck": {
+          "title": "A count cannot be approved",
+          "body": "If it says you counted it yourself, another manager or the admin must approve it; you may still send it back. If it says the correction would leave less than nothing in stock, send it back and have it counted again.",
+          "tip": "A count approved by mistake is locked. Only the admin can unlock it for a correction."
+        },
+        "missing_product": {
+          "title": "A product is missing from the planner",
+          "body": "The planner offers only products made in batches at a station, with a recipe that has its ingredients. Ask the admin to set the product up that way."
+        },
+        "stale": {
+          "title": "The screen says it cannot reach the server",
+          "body": "What you see may be out of date, and approving needs the connection. Check the tablet's network; the page tries again by itself. Do not approve or verify twice: once the connection is back, look again before you press anything."
+        }
+      }
+    },
+    "cashier": {
+      "screens": {
+        "title": "Your screens",
+        "open": {
+          "title": "What you open",
+          "body": "Your screen is the Cashier till. It has three tabs: <ui>Unpaid orders</ui>, where you take payments; <ui>New order</ui>, where you sell at the counter yourself; and <ui>Closed orders</ui>, where a refund starts. Your shift sits in the top bar, and its count opens on a screen of its own.",
+          "p1": "The till looks after two places: the display case, where the baked goods wait to be sold, and the cash drawer. You count both when the shift opens and when it closes.",
+          "p2": "When a product in the display case runs out, the till asks the bakers for more by itself. The Production board opens for you too, so you can see what is being baked.",
+          "p3": "In the Admin console you see only what your role allows, such as the orders, the payments of your own shift and of the last 24 hours, and your own figures."
+        }
+      },
+      "start": {
+        "title": "Start the shift",
+        "intro": "The till takes no money until its shift is open. Opening it means counting what you take over: the display case and the cash drawer. From then on, every sale and every birr is yours until you close.",
+        "shift": {
+          "title": "Start shift",
+          "body": "With no shift running, the shift chip in the top bar reads <ui>No shift</ui>, and the strip under the bar says <ui>No shift is running</ui>. Tap <ui>Start shift</ui> in the strip. The chip turns to <ui>Opening</ui>, the strip says <ui>Opening count in progress</ui>, and its button becomes <ui>Open the count</ui>. Tap it to count.",
+          "tip": "Tapping the chip opens the shift panel. It also offers <ui>Start without counting</ui>, which opens the shift at once from the last closing count; use it only when last night's count is not approved yet. Where the admin has switched the opening count off, <ui>Start shift</ui> opens the shift at once.",
+          "careful": "Until the shift is open, the pay sheet refuses every payment, cash or transfer, and says why: <ui>Start the till shift before taking a payment.</ui> or <ui>The till shift is not open (its opening or closing count is in progress).</ui>."
+        },
+        "count": {
+          "title": "Count the display case",
+          "body": "The count screen opens. <ui>Places to count</ui> lists the till's two places, the display case and the cash drawer, each with its stage. Start with the display case: check each product on the shelf against the figure shown. If nothing changed since the last closing, tap <ui>Nothing changed</ui>, and every line you have not touched is marked counted at that figure. Where the shelf differs, type what you counted on its line and choose a reason. Then tap <ui>Review and submit</ui>, read the summary and tap <ui>Submit count</ui>.",
+          "tip": "A figure is saved as soon as you leave its box. <ui>As expected</ui> marks a single line you checked and found right.",
+          "careful": "A line that differs needs a reason, and some reasons ask for a note: the count cannot be handed in without them. While an earlier count at the same place still waits for a manager's decision, the new one can be filled in but not handed in."
+        },
+        "drawer": {
+          "title": "Count the cash drawer",
+          "body": "Now choose the cash drawer in the places. Under <ui>Notes and coins</ui>, type how many of each note and coin is in the drawer, and leave a field empty where there is none. Each field is saved when you leave it. <ui>Cash figures</ui> sets three figures side by side: <ui>Counted</ui>, <ui>Expected</ui> and the <ui>Difference</ui>. At the start of a shift, Expected is the float the last closing left in the drawer. Then tap <ui>Review and submit</ui> and <ui>Submit count</ui>.",
+          "tip": "Once a field is saved, the badge says <ui>Declared</ui>. If the drawer is empty, leave every field empty and tap <ui>Confirm this count</ui>. When both places are handed in, the shift opens by itself and the chip reads <ui>Open</ui>.",
+          "careful": "Count the notes one by one; never type a total you have not counted. If the cash differs from Expected, count again first. A difference needs a reason under <ui>Why does it differ?</ui>, and the review will not hand in the count without it. The manager reads every difference."
+        }
+      },
+      "pay": {
+        "title": "Take a payment",
+        "intro": "Orders waiting to be paid are listed oldest first. The payment opens beside the list, with the receipt at its right, so you can turn to another order at any time.",
+        "find": {
+          "title": "Find the order",
+          "body": "<ui>Unpaid orders</ui> lists the orders waiting to be paid, oldest first, with how many there are. Each card shows the order's number, its table or takeaway, what is left to pay, its items and its waiter, and how long it has waited: amber with <ui>Slow</ui>, red with <ui>Late</ui>. Tap the card to open its payment.",
+          "tip": "A paid order whose items are not all served stays in the list, marked <ui>Paid, waiting to be served</ui>, until it is served. A card stays shut while a payment for it, saved on this tablet without a connection, waits to be sent."
+        },
+        "method": {
+          "title": "The amount and the method",
+          "body": "At the top of the payment is the <ui>Amount due</ui>. Under <ui>Payment method</ui> there is a button for each way to pay, with what it needs written under its name, such as <ui>Reference and slip photo</ui>. Cash is chosen to start with. <ui>Complete payment</ui> stays grey until the payment is complete; the line above it says what is still missing.",
+          "tip": "<ui>All lines served</ui> shows when every item has been served. <ui>Void</ui> at the top cancels an unpaid order with a manager's PIN: see the next section."
+        },
+        "change": {
+          "title": "Cash and change",
+          "body": "Type the money the customer hands you in <ui>Cash received</ui>, or tap a note under <ui>Quick cash</ui>: 300, 500, 1,000, or <ui>Exact amount</ui> when they pay the exact amount. The dark block shows <ui>Change due:</ui> and the amount to give back. Count the change out, then tap <ui>Complete payment</ui>.",
+          "p1": "Type what you were handed, not the bill. The drawer keeps only the bill's amount and the change goes back to the customer, so the drawer matches at the close.",
+          "tip": "<ui>Keypad</ui> opens a number pad on the screen.",
+          "careful": "Cash that does not cover the bill cannot be completed: the sheet asks you to enter cash that covers the amount."
+        },
+        "receipt": {
+          "title": "The change and the receipt",
+          "body": "Once the payment is recorded, a line on the sheet tells you the change to give: hand it over now. The receipt is at the right. The customer scans its code (<ui>QR code of the receipt</ui>) with a phone camera; the code appears once you tap <ui>Copy receipt link</ui>, which also copies the link for you to send. <ui>Print receipt</ui> sends the receipt to the printer. Tap <ui>Done</ui> to go on to the next order.",
+          "tip": "When the admin has switched printing off, the button reads <ui>Print · off in Admin</ui> and the link and its code are made at once. The receipt can also be downloaded as a file. The link works for 72 hours."
+        },
+        "photo": {
+          "title": "Mobile money or a bank transfer",
+          "body": "Tap the method's own button under <ui>Payment method</ui>. To split the bill, change the <ui>Amount</ui> to what this method pays; the rest is paid next. Check the amount on the customer's confirmation, then type its <ui>Reference number</ui> exactly as it is written there. Tap <ui>Take a photo of the receipt</ui> and photograph the slip: its picture and <ui>Photo attached</ui> show once it is uploaded.",
+          "careful": "A method that asks for a photo or a reference will not take the payment without it. A reference that does not look like the method's references is refused: check it against the slip. A photo must be new: one already on another payment, or uploaded more than 12 hours ago, is refused, so take a new one.",
+          "tip": "If the same reference or the same photo was already used on another payment, the payment is still taken, but the sheet shows <ui>Check before the customer leaves</ui>. Check with the customer before they leave: the payment is marked for the manager to look at."
+        },
+        "split": {
+          "title": "Split a bill",
+          "body": "Tap <ui>Add a payment</ui> for each further method. The new payment starts with what is still owed, on cash if no other payment uses it. In any payment, <ui>Rest of the balance</ui> fills in what is still owed. <ui>Left to pay</ui> must reach 0.00 before <ui>Complete payment</ui> works. All the payments are then taken together.",
+          "careful": "At most 6 payments go on one bill, and they must add up to exactly the amount due. If any one of them is refused, none is taken: the sheet marks the payment to correct."
+        }
+      },
+      "refund": {
+        "title": "Give money back",
+        "intro": "A paid order that is closed is refunded; an order not paid yet is voided. Both need the PIN of a manager or the admin, typed by them on your till, with a reason. Nothing is deleted: the refund or the void is a new record beside the sale.",
+        "find": {
+          "title": "Find the closed order",
+          "body": "Open <ui>Closed orders</ui>: the orders closed lately, newest first. Find the customer's order by its number, its total and when it closed, then tap <ui>Refund</ui> on its card.",
+          "tip": "An order closes once it is paid in full and every item is served. A paid order still waiting to be served is not refunded: one of its payments can be voided instead."
+        },
+        "pin": {
+          "title": "Refund with a manager's PIN",
+          "body": "Under <ui>Lines to refund</ui>, choose what the customer is giving back; each line says whether it goes back to stock. The <ui>Refund amount</ui> is worked out from the lines and paid back from the last payment first. Type the <ui>Reason for the refund</ui>. Then a manager types their PIN in <ui>Manager's PIN</ui>. Tap <ui>Refund</ui>: the dialog says <ui>Refund done</ui>, and the receipt now shows the refund.",
+          "tip": "Give the cash back from the drawer as soon as the refund is done: it is taken off what the drawer should hold at the close.",
+          "careful": "A refund is possible only within 72 hours of the order's close. The PIN must be a manager's or the admin's, and 5 wrong tries lock it for 15 minutes. Cash given back leaves your drawer, so you must be working the till's open shift. Money paid by transfer goes back by a transfer made outside the app: type its reference in <ui>Reference of the transfer back</ui>. An order with a discount or tax is refunded whole."
+        },
+        "void": {
+          "title": "Void an unpaid order",
+          "body": "An order that was sent but not paid, such as one taken by mistake, is voided. Open it from <ui>Unpaid orders</ui> and tap <ui>Void</ui> at the top of its payment. Write the <ui>Reason</ui>, let a manager type the <ui>Manager PIN</ui>, and tap <ui>Void this order</ui>. The stock held for the order is released.",
+          "tip": "On an order that is partly paid, choose under <ui>What to void</ui> the whole order or one payment. On a paid order still waiting to be served, the button reads <ui>Void a payment</ui>: only a payment can be voided there, and the order is owed its amount again."
+        }
+      },
+      "end": {
+        "title": "End of the shift",
+        "intro": "At the end of the day you close the shift, count the drawer and the display case, and leave a float in the drawer for the next shift. The rest goes to the bank.",
+        "close": {
+          "title": "Close shift",
+          "body": "Tap the shift chip in the top bar, which reads <ui>Open</ui>, to open the shift panel, and tap <ui>Close shift</ui>. A box asks you to confirm, <ui>Close the shift</ui>: tap <ui>Close shift</ui> again. The strip then says <ui>Closing count in progress</ui>, with <ui>Open the count</ui>.",
+          "careful": "Finish the open orders first. Once the shift is closed, the till takes no payment and its stock cannot move until the closing count is handed in."
+        },
+        "declare": {
+          "title": "Count the drawer",
+          "body": "On the count screen choose the cash drawer, and count it note by note under <ui>Notes and coins</ui>, as at the start. <ui>Cash figures</ui> now compares <ui>Counted</ui> with <ui>Expected</ui>: the opening float plus the cash taken in the shift, less any cash given back in refunds. The <ui>Difference</ui> should be 0.00.",
+          "careful": "If it is not, count again before you explain it. A difference needs a <ui>Reason</ui>, and a <ui>Note</ui> when the reason asks for one; the count cannot be handed in without them."
+        },
+        "float": {
+          "title": "The float, the slips and the hand-in",
+          "body": "Type the <ui>Float left in the drawer</ui>: what stays in the drawer for the next shift, or 0.00 to empty it. <ui>To take to the bank</ui> shows the rest: put it aside for the bank. Under <ui>Payment channels</ui>, count the slips of each other method and write how many there are and what they add up to; leave a method empty if you did not count it. Then tap <ui>Review and submit</ui> and <ui>Submit count</ui>. Hand in the display case's count the same way as at the start.",
+          "tip": "Leave the float in the drawer exactly as you typed it: the next cashier's opening count expects it.",
+          "careful": "The float cannot be more than what you counted, and a closing cannot be handed in without one. A method whose slips differ from what the till took also needs a reason."
+        },
+        "after": {
+          "title": "After you hand in",
+          "body": "When both places are handed in, the shift ends and the till shows no shift until the next one starts. A count that matches is accepted and locked by itself. One that differs normally waits for a manager (<ui>Handed in. Waiting for a manager to approve.</ui>), who approves it or sends it back.",
+          "tip": "A count sent back says <ui>This count was sent back. A new attempt has been started.</ui>. Open it and count again: the lines are filled in with your earlier figures, and the manager's note says what to look at."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "no_shift": {
+          "title": "The sheet will not take a payment",
+          "body": "Read the line above <ui>Complete payment</ui>: it always says why. <ui>Start the till shift before taking a payment.</ui> means no shift is running: start it. <ui>The till shift is not open (its opening or closing count is in progress).</ui> means an opening or closing count is in progress: hand it in first. If a colleague already started the till's shift, the shift panel offers <ui>Join shift</ui>."
+        },
+        "offline": {
+          "title": "The connection drops",
+          "body": "The till keeps working. A payment you complete is saved on this tablet and sent when the connection is back; its card stays shut until then. Leave the tablet on. Trying again never takes the money twice."
+        },
+        "printer": {
+          "title": "The receipt does not print",
+          "body": "The screen says why, for example that the printer is out of paper or its cover is open. Give the customer the receipt link, or let them scan the code. Fix the printer, then use <ui>Print again</ui> if you need paper."
+        },
+        "pin": {
+          "title": "The PIN is refused",
+          "body": "Only a manager's or the admin's PIN approves a refund or a void; a cashier's code never does. After 5 wrong tries that PIN is locked for 15 minutes, and the screen says to try again in a few minutes. The reason you typed is kept."
+        },
+        "refund_refused": {
+          "title": "The refund is refused",
+          "body": "The dialog says why. After 72 hours from the order's close the time for a refund has passed: ask the manager. A cash refund needs the till's shift open with you on it. A refund by transfer needs the reference of the transfer back."
+        },
+        "count_refused": {
+          "title": "The count will not hand in",
+          "body": "The review lists what is missing: a line not counted, a difference without a reason, a reason without its note, the drawer not declared, or no float at a closing. If an earlier count at the same place still waits for a decision, ask the manager to decide it first."
+        }
+      }
+    },
+    "waiter": {
+      "before": {
+        "title": "Before your first order",
+        "intro": "All of your work is done on one screen, the Waiter pad. It runs on a shared tablet that stays signed in, and you open it with your own short code, so every order you take carries your name.",
+        "screens": {
+          "title": "What you can open",
+          "body": "Your role opens the Waiter pad. The Admin console opens too, but it shows only the few pages your role may read. Two jobs are not yours: the cashier takes the payment at the till, and voiding a sent order needs a manager's PIN."
+        },
+        "code": {
+          "title": "Your short code",
+          "body": "The admin makes your code, 4 digits, under <ui>People</ui>, and tells it to you once. Learn it by heart and never tell anyone: whoever types it takes orders in your name.",
+          "tip": "Nobody can read a code back, not even the admin. If you forget yours, the admin taps <ui>Give a new pad code</ui> and your old code stops working."
+        },
+        "tablet": {
+          "title": "The pad tablet",
+          "body": "While nobody has the pad, it shows a keypad and <ui>Enter your short code</ui>. If it shows the sign-in page instead, sign in with your <ui>Phone number</ui> and <ui>Password</ui>, then open the Waiter pad.",
+          "careful": "If the tablet says <ui>This tablet is not enrolled</ui>, it has not been set up for the bakery yet. Call the admin: no order can be taken on it until then."
+        }
+      },
+      "unlock": {
+        "title": "Unlock the pad",
+        "intro": "Each waiter opens the pad with their own code, takes their orders and locks it again. While it is open, everything done on it is done in your name.",
+        "code": {
+          "title": "Type your code",
+          "body": "Type your code on the keypad. Each digit shows as a dot in <ui>Short code</ui>, never as a number, so nobody behind you can read it. <ui>Clear</ui> wipes a mistyped code. <ui>Unlock</ui> opens the pad in your name once at least 4 digits are in.",
+          "p1": "A wrong code is refused with “That short code is not right.” The dots empty again: type it once more, slowly.",
+          "careful": "After five wrong codes the pad takes no code at all for 15 minutes and says “Too many wrong codes; try again in a few minutes.” This stops every waiter on that tablet, so never guess a code."
+        }
+      },
+      "order": {
+        "title": "Take an order",
+        "intro": "An order is three things: who it is for, what they want, and <ui>Send order</ui>. Nothing reaches the kitchen or the bar until you tap <ui>Send order</ui>.",
+        "table": {
+          "title": "Choose the table, or takeaway",
+          "body": "In <ui>Order type</ui>, choose <ui>Dine-in</ui> for guests at a table or <ui>Takeaway</ui> for a guest who takes it away. For dine-in, tap the guests' table: each table button shows its code and, in a word, where it stands. Choosing a table closes the sheet.",
+          "p1": "To open this sheet, tap <ui>Change</ui> at the head of the order panel, or <ui>Tables</ui> in the top bar.",
+          "p2": "<ui>free</ui>: no open order at the table. <ui>ordering</ui>: an order is being taken and has not been sent. <ui>waiting</ui>: an order is with the kitchen or the bar, or is ready and waiting to be served. <ui>served</ui>: everything is served and the bill is not paid yet.",
+          "tip": "A table can hold more than one order. When guests ask for more after you have sent, take a new order for the same table."
+        },
+        "add": {
+          "title": "Add the products",
+          "body": "The menu shows the products you can sell now. The categories run along the top, starting with <ui>All</ui>: tap one to see only its products. Tap a product's card to add one of it to the order, and tap again for another. The three dots beside a card's price open its options.",
+          "p1": "<ui>Search the menu</ui>, above the categories, finds a product by its English or its Amharic name.",
+          "p2": "A card that says how many are left, in amber, is running low: 3 or fewer remain.",
+          "p3": "A card in grey with <ui>Out of stock</ui> or <ui>Not stocked here</ui> cannot be sold now. Tapping it only tells you why.",
+          "tip": "A long press on a card opens its options too."
+        },
+        "options": {
+          "title": "Quantity, extras and a note",
+          "body": "Type how many in <ui>Quantity</ui>, from 1 to 999. Write what the kitchen or bar must know in <ui>Note for the kitchen</ui>, such as no sugar, in up to 200 characters. Then tap <ui>Add to order</ui>.",
+          "p1": "When the product has extras, they are listed under <ui>Modifiers</ui> with any change to the price. Tick the ones the guest wants.",
+          "p2": "A line with a note or extras stays a line of its own, so the station sees exactly what goes with what.",
+          "tip": "<ui>Cancel</ui> closes the sheet and adds nothing."
+        },
+        "cart": {
+          "title": "Check the order",
+          "body": "The order panel lists each line with its total. Tap + or − beside a line to change how many; at zero the line goes. <ui>Add an order note</ui> adds a note about the whole order. When the order is right, tap <ui>Send order</ui>.",
+          "p1": "Tap a line's name to open it: write or change its note there, or remove the line. <ui>Done</ui> closes it.",
+          "p2": "Under <ui>Send order</ui>, <ui>Clear cart</ui> empties an order you have not sent.",
+          "tip": "On a tablet held upright, the order sits in a bar at the bottom of the screen. Tap <ui>View order</ui> to open it and <ui>Hide order</ui> to close it."
+        },
+        "sent": {
+          "title": "Send it",
+          "body": "When the order has gone, <ui>Order sent. It is on your list.</ui> shows over the menu for a few seconds and the order panel is empty for the next one. The <ui>My orders</ui> button in the top bar now counts it with your other open orders. Each line has gone to the screen of the station that makes it, for example a coffee to the bar and a dish to the kitchen.",
+          "p1": "At this moment the stock each line needs is set aside for it, so nobody else can sell it. It is used up when the station marks the line ready.",
+          "p2": "A product sold from the display case, such as bread or cake, goes to no station: its line is ready as soon as the order is sent.",
+          "careful": "With no connection, the button reads <ui>Sending…</ui> and the order waits on the tablet. It goes by itself when the connection is back, and <ui>Order sent. It is on your list.</ui> shows then. Do not take the same order again on another tablet."
+        }
+      },
+      "stock": {
+        "title": "When something runs out",
+        "intro": "The pad offers only what can be sold now. Still, stock can run short between your tap and your send, or in the kitchen while a dish is being made.",
+        "short": {
+          "title": "Not enough stock when you send",
+          "body": "If a station does not hold enough for a line, nothing is sent. The line turns red: it names the ingredient that is short, by how much and at which station, and says: <ui>Not enough stock. Reduce or remove this line, then send again.</ui> Type a smaller number in the line's quantity box, or tap −, or remove the line. Then tap <ui>Send order</ui> again: the same order goes.",
+          "p1": "The refused order is now held for you with its table, so <ui>Change</ui> is gone from the order panel. To drop it and start again, tap <ui>Cancel this order</ui> under <ui>Send order</ui>.",
+          "tip": "Tell the guest straight away and offer something else, rather than waiting at the pad."
+        },
+        "returned": {
+          "title": "A line given back by the kitchen or bar",
+          "body": "Sometimes the kitchen or bar finds it cannot make a line after all and gives it back with a reason. The line on your list then reads Returned with the reason, for example “Returned: Out of stock.” Tell the guest at once and offer something else; take whatever they choose as a new order.",
+          "p1": "A returned line is no longer charged, so the order's total drops by itself. If every line of an order is given back, the order is cancelled.",
+          "p2": "The reasons are always one of four: an ingredient has spoiled, the equipment is not working, out of stock, or another reason with a note."
+        },
+        "cancel": {
+          "title": "Cancel or void an order",
+          "body": "On the pad you can cancel only an order that has not been sent, such as one refused for stock: tap <ui>Cancel order</ui> on its card under <ui>My orders</ui>. An order that has been sent cannot be cancelled on the pad. Ask the cashier: they void it at the till, and a manager approves the void with their PIN.",
+          "careful": "A paid order cannot be voided: it is refunded at the till instead."
+        }
+      },
+      "ready": {
+        "title": "Serve what is ready",
+        "intro": "The pad tells you when the kitchen or the bar has something ready for you, and you tell it when you have served it.",
+        "badge": {
+          "title": "The pad tells you",
+          "body": "When a line of yours is ready, the pad chimes, the tablet vibrates if it can, and the <ui>My orders</ui> button shows how many lines are ready, for example 2 ready. The speaker button beside it turns the chime off and on again.",
+          "tip": "The chime can sound only after the pad has been touched once since it was opened: browsers keep sound off until then. Muting is remembered on that tablet."
+        },
+        "serve": {
+          "title": "Mark it served",
+          "body": "Each of your open orders is a card with its number, its table and every line with where it stands; an order with something ready carries a ready badge. Take the ready line to the table, then tap <ui>Served</ui> beside it. Do this for each line you hand over.",
+          "p1": "The list opens from <ui>My orders</ui> in the top bar.",
+          "p2": "<ui>Sent</ui>: waiting at the station. <ui>Cooking</ui>: being made. <ui>Ready</ui>: take it now. <ui>Served</ui>: handed over.",
+          "p3": "The ticket leaves the kitchen or bar screen only when you mark the line served, so never skip the tap.",
+          "tip": "A served order stays on your list until the cashier takes the payment."
+        }
+      },
+      "lock": {
+        "title": "Lock the pad",
+        "intro": "Lock the pad every time you step away from it, so nobody can order in your name.",
+        "pad": {
+          "title": "Lock it",
+          "body": "Tap <ui>Lock pad</ui> in the top bar. The pad locks at once and shows the keypad for the next waiter.",
+          "p1": "The pad also locks by itself after a minute without a touch, and in any case 10 minutes after you unlocked it. The keypad then says <ui>The pad locked after a minute without a touch.</ui> or <ui>Your session ended. Enter your code again.</ui>. Type your code to go on.",
+          "p2": "An order you had not sent is kept for you: it comes back when you unlock with your code, and no other waiter sees it.",
+          "careful": "That unsent order lives only in the tablet's memory. If the page is reloaded or the tablet is signed out, it is lost, so send an order before you leave the pad for long."
+        },
+        "end": {
+          "title": "At the end of your shift",
+          "body": "Waiters count no stock, but leave nothing behind. Before you go home:",
+          "p1": "Open <ui>My orders</ui> and check that every line is served or returned.",
+          "p2": "Leave no unsent order: send it, or clear it with <ui>Clear cart</ui>.",
+          "p3": "Tell the cashier which of your tables have eaten and not paid yet.",
+          "p4": "Tap <ui>Lock pad</ui>."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "send_grey": {
+          "title": "The send button is grey",
+          "body": "<ui>Send order</ui> waits until the order can go: it needs at least one line, and a dine-in order needs its table, in which case the panel says <ui>Pick a table first.</ui> While a send is on its way, the button reads <ui>Sending…</ui>."
+        },
+        "offline": {
+          "title": "No connection",
+          "body": "A notice says: <ui>Cannot reach the server. Showing what was loaded; it may be out of date.</ui> The pad goes on with what it loaded. Orders you send wait on the tablet and go when the connection is back. The stock it shows may be old until then, so a send can still be refused for stock when it goes."
+        },
+        "other_waiter": {
+          "title": "A refused order of another waiter",
+          "body": "When an order that waited for the connection is refused later, the pad keeps it for its own waiter. While someone else has the pad, the order panel says: <ui>This refused order belongs to another waiter. It opens in their cart when they unlock the pad with their code.</ui> There is nothing for you to do."
+        },
+        "not_saved": {
+          "title": "The order was not saved",
+          "body": "If the order panel says <ui>The order was not saved: nobody is signed in on this tablet. Sign in, then send it again.</ui>, the tablet was signed out while you worked. Sign it in again, unlock the pad with your code, and send the order once more."
+        },
+        "no_tables": {
+          "title": "No tables to choose",
+          "body": "The tables sheet says <ui>No tables are set up yet. A manager adds them in Admin → Tables.</ui> Tell the manager. Meanwhile a <ui>Takeaway</ui> order needs no table and can still be sent."
+        },
+        "code_lost": {
+          "title": "You forgot your code",
+          "body": "Never borrow another waiter's code: your orders would then be in their name. Ask the admin for a new code; they make it with <ui>Give a new pad code</ui>."
+        }
+      }
+    },
+    "kitchen_bar": {
+      "before": {
+        "title": "Your display",
+        "intro": "The chef works on the Kitchen display and the barista on the Bar display. They are the same screen: where the kitchen's middle column says <ui>Cooking</ui>, the bar's says <ui>Making</ui>. The pictures in this guide are of the kitchen.",
+        "screens": {
+          "title": "What you can open",
+          "body": "Your display opens only at a station you work at: the admin ticks your stations under <ui>People</ui>. You also open your station's shift count, the Production board to see what the bakers are making, and the Admin console, which shows only the pages your role may read, such as the stock and the shifts."
+        },
+        "sign_in": {
+          "title": "Sign in on the station's tablet",
+          "body": "Sign in with your <ui>Phone number</ui> and <ui>Password</ui>, then tap Kitchen display or Bar display on the start page. The display keeps the tablet awake while it is open.",
+          "careful": "If the screen says <ui>No kitchen station is assigned to you. Ask an admin.</ui> or <ui>No bar station is assigned to you. Ask an admin.</ui>, you are not set up at that station yet. If it says <ui>This tablet is not enrolled</ui>, the admin must enrol the tablet first."
+        },
+        "screen": {
+          "title": "What is on the screen",
+          "body": "The display is dark, to be read across the room. From top to bottom:",
+          "p1": "The top bar: the station's name, the shift button, <ui>Live</ui> while the tickets are up to date, the clock, and the speaker button that turns the chime off and on.",
+          "p2": "Three columns, <ui>New</ui>, <ui>Cooking</ui> and <ui>Ready</ui>, each with how many tickets it holds. The oldest ticket is at the top.",
+          "p3": "Along the bottom, <ui>Stock strip</ui>: the ingredients at your station.",
+          "tip": "On a tablet held upright, the three columns become three buttons at the top and you see one column at a time. <ui>New</ui> shows a dot when a ticket arrives while you look at another column."
+        }
+      },
+      "start": {
+        "title": "Start the shift",
+        "intro": "Each station runs its own shift. Until a shift is open at your station, its stock cannot be used: no line can be marked ready and no stock can come in. So the first person in starts the shift and counts what is on the shelves.",
+        "shift": {
+          "title": "Start it",
+          "body": "With no shift running, the shift button in the top bar reads <ui>No shift</ui> and the strip under the bar says <ui>No shift is running</ui>. Tap <ui>Start shift</ui>. The shift starts with an opening count: the strip then says <ui>Opening count in progress</ui> and shows <ui>Open the count</ui>.",
+          "p1": "The shift button opens the shift menu: who is on duty, and the buttons for the shift as it stands.",
+          "p2": "<ui>Start without counting</ui>, in that menu, opens the shift at once from the last closing count. Use it only when last night's count is not approved yet.",
+          "p3": "Started by mistake? While the count is still open, <ui>Cancel start</ui> in the menu takes it back. Only the person who started it, or the admin, can do this.",
+          "tip": "When the admin has switched the opening count off for your station, <ui>Start shift</ui> opens the shift at once and the stock is counted only when it closes."
+        },
+        "count": {
+          "title": "Count what is on the shelves",
+          "body": "The count lists every item at your station with the figure the system holds. If the shelves hold what the screen says, tap <ui>Nothing changed</ui>: every line you have not touched is taken at the figure shown. If an item differs, type what you counted in its <ui>Counted</ui> box; the line then asks for a reason. When every line is done, tap <ui>Review and submit</ui>.",
+          "p1": "<ui>As expected</ui> on a line takes that one line as shown.",
+          "p2": "Count in the unit the line shows, often grams or millilitres. A figure may have decimals, such as 2.5, with at most four.",
+          "p3": "Found something that is not on the list? Add it under <ui>Add an item</ui> with the quantity you counted.",
+          "p4": "Above the count, <ui>Handover from the last shift</ui> shows how the last shift left each place and the notes it left for you."
+        },
+        "review": {
+          "title": "Review and hand it in",
+          "body": "The review sums the count up: how many lines there are, how many are as expected and how many differ, with each difference and its reason. Tap <ui>Submit count</ui> to hand it in, or <ui>Back to the count</ui> to change something.",
+          "p1": "<ui>Submit count</ui> stays grey while something is missing, and the review says what: lines not counted yet, differences with no reason, or a reason that needs a note.",
+          "p2": "A count where nothing differs is approved at once, unless your station asks a second person to co-sign every count. One with a difference waits for a manager's approval, but the shift does not wait for it: the shift opens as soon as every opening count is handed in.",
+          "tip": "Then tap <ui>Back to the station</ui> in the top bar to return to the display."
+        },
+        "join": {
+          "title": "Join or leave a running shift",
+          "body": "When you arrive and the shift is already running, there is no <ui>Start shift</ui> to tap: open the shift menu and tap <ui>Join shift</ui>, so the shift shows you on duty. If you go home before it closes, tap <ui>Leave shift</ui>. Two people starting at the same moment is also settled this way: the second is told “A shift is already running at this station. Join it instead.”"
+        }
+      },
+      "orders": {
+        "title": "From New to Ready",
+        "intro": "Every order sent from the pad or the till with something for your station appears as a ticket. A ticket stands in the column of its least advanced line: <ui>New</ui>, then <ui>Cooking</ui> (<ui>Making</ui> at the bar), then <ui>Ready</ui>.",
+        "new": {
+          "title": "A new ticket",
+          "body": "A new ticket shows the order number, the table or takeaway and who took the order, a timer, and each line for your station with how many, its extras and its note. Tap <ui>Accept</ui> when you start on a line. <ui>Reject</ui> gives a line back when it cannot be made.",
+          "p1": "The display chimes for every new ticket. The timer counts from the moment the order was sent: after 5 minutes it turns amber with <ui>Slow</ui>, after 10 red with <ui>Late</ui>.",
+          "p2": "Accepting moves no stock. It records that you are making the line, and the waiter's pad shows it as <ui>Cooking</ui>.",
+          "tip": "Only the lines your station makes reach your display. Products sold from the display case go to no station."
+        },
+        "cooking": {
+          "title": "Mark it ready",
+          "body": "The accepted ticket moves to <ui>Cooking</ui>. When the line is done, tap <ui>Ready</ui>.",
+          "p1": "At that moment the ingredients set aside for the line when it was sent are taken out of your station's stock, once.",
+          "p2": "A ticket with several lines stays in <ui>Cooking</ui> until its last line is ready.",
+          "p3": "A line found spoiled while it is being made can still be given back, with the small button beside <ui>Ready</ui>.",
+          "careful": "<ui>Ready</ui> cannot be undone. Tap it only when the dish or the drink is really done."
+        },
+        "ready": {
+          "title": "Waiting for the waiter",
+          "body": "When every line is ready, the ticket moves to <ui>Ready</ui> with a <ui>Ready for pickup</ui> strip that names the waiter who will collect it. The waiter's pad chimes at the same moment.",
+          "p1": "The ticket leaves the display when the waiter marks it served on the pad. There is no button for it here.",
+          "tip": "If a ticket stays in <ui>Ready</ui> for long, remind the waiter to collect it and mark it served."
+        },
+        "reject": {
+          "title": "Give a line back",
+          "body": "Choose why the line cannot be made. For something you have run out of, choose <ui>Out of stock</ui>. Then tap <ui>Confirm reject</ui>: the line goes back to the waiter, who sees it as returned with your reason.",
+          "p1": "The form opens with <ui>Reject</ui> on the line. <ui>Cancel</ui> closes it and gives nothing back.",
+          "p2": "The reasons are <ui>Ingredient spoiled</ui>, <ui>Equipment is down</ui>, <ui>Out of stock</ui> and <ui>Other (write a note)</ui>. Other needs a note, up to 500 characters.",
+          "p3": "What the line had set aside goes back into stock and the line is no longer charged. An order whose every line is given back is cancelled.",
+          "careful": "A line given back cannot be taken again. If the guest still wants it later, the waiter orders it anew.",
+          "tip": "There is no switch to take a product off the menu. The pad stops offering a product by itself when the stock for it runs out, and offers it again when stock arrives."
+        }
+      },
+      "stock": {
+        "title": "Your stock",
+        "intro": "The strip along the bottom of the display shows the ingredients at your station, the ones running out first, so you can ask the store for more before you run out.",
+        "strip": {
+          "title": "Read the strip",
+          "body": "<ui>Stock strip</ui> shows up to 8 ingredients held at your station, each with how much is available. One at or below its minimum is amber with <ui>Low</ui>; one with nothing left is red with <ui>Out</ui>. The + on a chip, <ui>Request transfer</ui>, asks the store for more of that ingredient. <ui>Request stock</ui>, at the end of the strip, asks for any other item.",
+          "p1": "Figures are in the item's smallest unit, such as grams or millilitres. Items with no minimum set come last."
+        },
+        "request": {
+          "title": "Ask the store for more",
+          "body": "Type how much you need in the <ui>Quantity</ui> box, in the unit shown beside it, and tap <ui>Send request</ui>. The sheet then says <ui>Transfer requested. The store keeper will confirm it.</ui>",
+          "p1": "Nothing moves yet. The stock reaches your station only when the store keeper confirms the request.",
+          "p2": "<ui>Note</ui> is there for anything the store must know.",
+          "careful": "Stock can come into your station only while its shift is open. Ask early in the shift, never after you have closed it.",
+          "tip": "Need 2 kilograms of flour? When the box is in grams, type 2000."
+        }
+      },
+      "close": {
+        "title": "Close the shift",
+        "intro": "At the end of the shift the station's stock is counted again, so the next shift starts from a figure everyone agrees on.",
+        "confirm": {
+          "title": "Close it",
+          "body": "The display asks before it closes: <ui>Closing the shift freezes this station's stock until the closing count is submitted. Make sure the open orders are finished.</ui> Tap <ui>Close shift</ui> to close, or <ui>Keep it open</ui> to go back.",
+          "p1": "To get here, tap the shift button in the top bar, then <ui>Close shift</ui> in the menu.",
+          "p2": "Anyone who counts at the station can close it, and so can a manager or the admin.",
+          "careful": "From the moment the shift is closed, your station's stock is frozen until the closing count is handed in. Marking a line ready uses stock, so finish or give back every open ticket first."
+        },
+        "count": {
+          "title": "The closing count",
+          "body": "The closing count works like the opening one. <ui>Nothing changed</ui> takes the expected figure for every line you have not touched. For an item that differs, type what you counted in its box; the line then asks for a <ui>Reason</ui>: choose one from the list, and write a note when the reason asks for one. Tap <ui>Review and submit</ui>, then <ui>Submit count</ui>.",
+          "p1": "A difference is nothing to hide: the reason tells the manager what happened, and the manager approves it before the stock changes.",
+          "p2": "Once every closing count is handed in, the shift waits for approval and the station is free: the next shift can start."
+        },
+        "notes": {
+          "title": "Leave a note for the next shift",
+          "body": "At the foot of the count screen, under <ui>Handover notes</ui>, write in <ui>Note for the next shift</ui>, choose under <ui>For</ui> whether it is for <ui>Everyone</ui> or one person, and tap <ui>Add note</ui>. The next shift reads it before it counts."
+        },
+        "sent_back": {
+          "title": "If a count comes back",
+          "body": "A manager may send a count back. It then shows <ui>This count was sent back. A new attempt has been started.</ui> and a new attempt is open: <ui>Count the lines again. They are filled in with your earlier figures.</ui> Count those lines again and hand the count in once more."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "not_live": {
+          "title": "The display is not up to date",
+          "body": "The top bar says <ui>Not up to date</ui> and the display says <ui>Cannot reach the server. Showing the last tickets; they may be out of date.</ui> Your taps wait on the tablet, showing <ui>Sending…</ui>, and go by themselves when the connection is back. Meanwhile, check new orders with the waiters."
+        },
+        "no_shift": {
+          "title": "Ready is refused: no shift is open",
+          "body": "The strip under the top bar says “No shift is open at this station. Start a shift here, or ask someone who has one open, before moving its stock.” Start the shift, or finish the count in progress, then tap <ui>Ready</ui> again."
+        },
+        "forbidden": {
+          "title": "You cannot start or close the shift",
+          "body": "If you are told “You can use shifts only at the station you work at.”, you are not set up to count at this station. Ask the admin to tick it for you under <ui>People</ui>."
+        },
+        "blocked": {
+          "title": "The count cannot be handed in",
+          "body": "If the count says <ui>Another count at this place is still waiting for a decision. This one can be filled in but not handed in until that is decided.</ui>, an earlier count at this place still waits for a manager. You can fill this one in now; ask the manager to decide the earlier one, then hand this one in."
+        },
+        "no_sound": {
+          "title": "No chime",
+          "body": "Touch the screen once after the display opens: browsers keep sound off until then. If the speaker button reads <ui>Unmute chime</ui>, the chime is muted on this tablet; tap it to turn the chime on."
+        }
+      }
+    },
+    "bakers": {
+      "screens": {
+        "title": "Your screens",
+        "open": {
+          "title": "What you open",
+          "body": "Your screen is the Production board. It shows the batches asked of the stations you work at, from the request to the confirmed count. Your station's shift sits in its top bar, and the shift's count opens on a screen of its own.",
+          "p1": "You do not ask for batches yourself. A request comes from the till when a product runs out in the display case, from the day's plan, or from someone allowed to use <ui>New batch</ui>.",
+          "p2": "<ui>Display case stock</ui> in the top bar shows what the display case holds, so you can see what is selling out. <ui>Request stock</ui> asks the store for an item your station needs.",
+          "p3": "In the Admin console you see only what your role allows. An overseer co-signs counts there, under <ui>Shifts</ui>."
+        }
+      },
+      "start": {
+        "title": "Start the shift",
+        "intro": "Your station runs shifts like the till does. Its stock moves only while a shift is open, so a batch cannot go into stock at a closed station.",
+        "begin": {
+          "title": "Start or join the shift",
+          "body": "If the strip under the top bar says <ui>No shift is running</ui>, tap <ui>Start shift</ui>. Where your station counts at the opening, the strip then offers <ui>Open the count</ui>: count the shelves as at the end of a shift, hand the count in, and the shift opens. If a colleague already started it, open the shift menu from the chip in the top bar and tap <ui>Join shift</ui>.",
+          "tip": "If you accept a request while no shift runs at a station you count at, an unscheduled shift (<ui>Unscheduled shift</ui>) opens for you at once, without an opening count. If a shift is running, accepting puts you on it."
+        }
+      },
+      "board": {
+        "title": "The production board",
+        "intro": "The board shows every batch your station is asked for, in four columns from left to right. A card moves one column to the right at each step.",
+        "columns": {
+          "title": "Four columns",
+          "body": "The board opens on your own station. The shift chip in the top bar shows your station's shift, such as <ui>Open</ui>; tap it for the shift menu. The columns are <ui>Requested</ui>, <ui>In progress</ui>, <ui>Pending confirmation</ui> and <ui>Done today</ui>.",
+          "tip": "The question mark beside each column title says what happens there and who acts. The board updates itself every few seconds, so there is no need to reload it. When there is more than one production station, a filter over the columns shows one station or <ui>All stations</ui>."
+        }
+      },
+      "requests": {
+        "title": "A new request",
+        "intro": "A request asks your station for a quantity of one product. You accept it before you bake, so everyone sees who is making it.",
+        "card": {
+          "title": "The request's card",
+          "body": "A new request waits in <ui>Requested</ui> with the product's photo, name and quantity. Tap the product's name to open its card and see the recipe. <ui>Accept request</ui> takes the request for you. You can also drag the card by its grip onto <ui>In progress</ui>: that accepts it and starts the batch in one move.",
+          "tip": "A request nobody has started shows how long it has waited. After 2 hours, or 30 minutes when it is <ui>Urgent</ui>, it says <ui>Waiting too long</ui>; past its due time it says how late it is. <ui>Stock out · asked automatically</ui> means the display case ran out and the till asked by itself.",
+          "careful": "A request given to, or already taken by, another baker is theirs, and accepting it is refused. You can take requests only for a station you work at."
+        },
+        "open": {
+          "title": "Check the recipe, then accept",
+          "body": "The card shows the recipe scaled to the quantity asked. For each ingredient the table gives what is <ui>Needed</ui> and what is <ui>On hand</ui> at your station, marked <ui>Enough</ui> or <ui>Short</ui>. Check it before you start, then tap <ui>Accept</ui>.",
+          "tip": "On a line marked <ui>Short</ui>, <ui>Request transfer</ui> asks the store for the missing amount, and the card says <ui>Transfer requested. The store keeper will confirm it.</ui>",
+          "careful": "Until the batch starts, whoever asked for it or a planner can still cancel the request. Once it starts it is never cancelled: it is finished, or sent back."
+        }
+      },
+      "batch": {
+        "title": "Baking a batch",
+        "intro": "Start the batch when it goes into the oven, and count what came out when it is done. The count you enter is what goes into stock, so count carefully.",
+        "start": {
+          "title": "Start batch",
+          "body": "Once you accept, the card stays in <ui>Requested</ui> with your name on the line that says who accepted it, and its button becomes <ui>Start batch</ui>. Tap it when the batch goes into the oven: the card moves to <ui>In progress</ui>.",
+          "tip": "Starting takes nothing from stock yet. The recipe you saw is kept with the batch, even if it is changed later.",
+          "careful": "Only the baker who accepted a request can start it, so never accept one for a colleague. A request nobody accepted cannot be started."
+        },
+        "oven": {
+          "title": "In the oven",
+          "body": "While the batch bakes, the card counts up the time it has been in the oven. When it comes out, tap <ui>Finish · count made</ui>.",
+          "careful": "A batch still in this column after a day turns amber and says how many days ago it started. Finish it and count it, so the stock stays right."
+        },
+        "finish": {
+          "title": "Count what came out",
+          "body": "The card opens on <ui>Finish the batch</ui>. Count the batch. Type the good ones in <ui>Produced</ui> and what you threw away in <ui>Waste</ui>, in the product's unit. Then tap <ui>Done</ui>.",
+          "tip": "<ui>Produced</ui> starts filled with the quantity planned: change it to what you really counted.",
+          "careful": "Neither number may be negative, and they cannot both be zero. Only the baker who started the batch finishes it. At a station that needs no overseer, Done puts the batch into stock at once; if an ingredient is short there, Done is refused and the batch stays in the oven column until the stock is moved in."
+        },
+        "waiting": {
+          "title": "Waiting for the overseer",
+          "body": "At a station that needs an overseer, the card moves to <ui>Pending confirmation</ui>. It shows how many were made of the quantity asked, and says <ui>Someone other than you confirms it.</ui>. At a station without an overseer it goes straight to <ui>Done today</ui>.",
+          "tip": "Nothing is added to stock yet: that happens when the overseer confirms. If the overseer sends the batch back, the card returns to <ui>In progress</ui> with their note: count again and tap <ui>Done</ui>."
+        }
+      },
+      "confirm": {
+        "title": "Confirming a batch (overseers)",
+        "intro": "Where a station needs an overseer, a second person checks each finished batch before it goes into stock. The station's overseer does it; a manager or the admin can too, but never the baker who made it.",
+        "find": {
+          "title": "Find the batch",
+          "body": "If you work at more than one production station, the board opens on all of them: choose the station in the filter over the columns. A batch waiting for you shows <ui>Confirm batch</ui> in <ui>Pending confirmation</ui>.",
+          "tip": "You can also drag the card onto <ui>Done today</ui> to confirm it."
+        },
+        "open": {
+          "title": "Check the count, then confirm",
+          "body": "Tap the product's name to open its card. It says how many were made and wasted, and who made them. Count the batch yourself. Tap <ui>Confirm</ui> when the figures are right, or <ui>Send back</ui> to return it to the baker with a <ui>Note for the baker</ui>.",
+          "tip": "Confirm adds what was made to stock, at the place the card names for the finished goods, and takes the ingredients from the station's stock at the same moment. The card moves to <ui>Done today</ui>.",
+          "careful": "You cannot confirm a batch you finished yourself. The goods usually go to the till's display case, so the confirm needs a shift open both at your station and at the till: if one is closed, the confirm is refused, the batch keeps waiting, and you ask for that shift to be started. A short ingredient refuses the confirm too. Send back needs a note."
+        }
+      },
+      "stock": {
+        "title": "When an ingredient runs short",
+        "transfer": {
+          "title": "Ask the store",
+          "body": "Your station bakes from its own stock place. When something runs short, tap <ui>Request stock</ui> in the top bar, choose the item and the quantity, and send the request. The store is the source unless you choose another place. The stock moves only when the transfer is confirmed in the store.",
+          "tip": "Check the recipe table before you start a batch: a line marked <ui>Short</ui> can be asked for straight from the request's card."
+        }
+      },
+      "count": {
+        "title": "Counting at the end of the shift",
+        "intro": "When the shift ends, the station is closed and its stock counted. At a station that needs a second person, an overseer then co-signs the count.",
+        "close": {
+          "title": "Close shift",
+          "body": "Finish and count every batch in the oven first. Then tap the shift chip in the top bar to open the shift menu, and tap <ui>Close shift</ui>. A box asks you to confirm, <ui>Close the shift</ui>: tap <ui>Close shift</ui> again.",
+          "careful": "From then on the station's stock cannot move until the closing count is handed in: no batch can go into stock or be confirmed there."
+        },
+        "open": {
+          "title": "Open the count",
+          "body": "The strip under the top bar now says <ui>Closing count in progress</ui>. Tap <ui>Open the count</ui>."
+        },
+        "lines": {
+          "title": "Count the shelves",
+          "body": "Each line shows what is <ui>Expected</ui> on the shelf. When everything you have not typed matches, <ui>Nothing changed</ui> marks those lines counted at the figure shown. Where the shelf differs, type what you counted in the line's <ui>Counted</ui> box, and choose why from its reason list. Then tap <ui>Review and submit</ui>.",
+          "tip": "A figure is saved as soon as you leave its box. <ui>As expected</ui> marks a single line you checked and found right. Something on the shelf that is not on the list goes under <ui>Add an item</ui>.",
+          "careful": "Some reasons ask for a note. The count is refused until every line is counted, every difference has a reason, and every reason that needs a note has one."
+        },
+        "review": {
+          "title": "Review and hand in",
+          "body": "<ui>Review the count</ui> sums the count up: how many lines, how many as expected and how many differ. Below that is each line that differs, with its reason. Tap <ui>Submit count</ui> to hand it in, or <ui>Back to the count</ui> to change something.",
+          "tip": "At a station that needs a second person, the count then says <ui>Handed in. Waiting for an overseer to co-sign.</ui>.",
+          "careful": "While an earlier count at the same place waits for a decision, this one can be filled in but not handed in."
+        },
+        "cosign": {
+          "title": "Co-sign a count (overseers)",
+          "body": "The count opens with its lines side by side. Check them with the person who counted, and read <ui>What happens when you co-sign</ui>. Add a <ui>Note</ui> if you wish, then tap <ui>Co-sign</ui>.",
+          "p1": "To find the count: a notification tells you that a count waits for your co-signature. In the Admin console, open <ui>Shifts</ui>; the count waits under <ui>Counts waiting for a decision</ui>. Tap <ui>Review and co-sign</ui> on its row.",
+          "tip": "A co-signature changes no stock. A count with no difference is then locked; one that differs goes on to a manager or the admin for approval.",
+          "careful": "Nobody co-signs their own count. Only the overseer of the station, a manager or the admin can."
+        }
+      },
+      "problems": {
+        "title": "If something goes wrong",
+        "taken": {
+          "title": "Accept is refused",
+          "body": "The request was given to, or taken by, another baker: it is theirs. If it was meant for you, ask a manager to give it to you."
+        },
+        "short": {
+          "title": "An ingredient is short",
+          "body": "The card names the ingredient, the place and how much is missing, and nothing is written. Ask the store for it with <ui>Request transfer</ui> or <ui>Request stock</ui>; once the transfer is confirmed, try again."
+        },
+        "no_shift": {
+          "title": "No shift is open",
+          "body": "A batch going into stock needs a shift open at your station and at the place the goods go to, usually the till's display case. When one of them is closed, the screen says that no shift is open: start your own shift, or ask the cashier to start the till's."
+        },
+        "sent_back": {
+          "title": "A batch comes back",
+          "body": "The overseer did not accept your figures. The card is back in <ui>In progress</ui> and shows their note. Count the batch again and tap <ui>Done</ui> with the right figures."
+        },
+        "count_sent_back": {
+          "title": "A count comes back",
+          "body": "A count sent back says <ui>This count was sent back. A new attempt has been started.</ui>. Open it and count again: the lines are filled in with your earlier figures, and the note says what to look at."
+        }
+      }
+    },
+    "problems": {
+      "sign_in": {
+        "title": "Signing in, pad codes and PINs",
+        "intro": "Most of these are put right by the admin on <ui>People</ui>, with <ui>Manage</ui> on the person.",
+        "wrong_password": {
+          "title": "The phone number or password is not right",
+          "body": "The sign-in page says this when the phone number and the password do not match an account. It says exactly the same for an account the admin has switched off, so the message alone does not tell you which. Check the <ui>Phone number</ui> digit by digit, type the <ui>Password</ui> again, and tap <ui>Sign in</ui>.",
+          "tip": "Forgot your password? The admin taps <ui>Manage</ui> on you, types a <ui>New password</ui> and taps <ui>Set password</ui>. The old password stops working at once.",
+          "careful": "If you are sure the password is right, ask the admin whether <ui>Can sign in</ui> is still ticked for you."
+        },
+        "switched_off": {
+          "title": "This account is switched off; ask the admin",
+          "body": "The admin has switched your account off, so the server refuses what you try, even on a tablet that is already signed in. A switched-off person can no longer sign in or unlock the pad, and their past work keeps their name. Only the admin can switch it back on: <ui>Manage</ui> on the person, tick <ui>Can sign in</ui>, then tap <ui>Save details</ui>."
+        },
+        "code_wrong": {
+          "title": "That short code is not right",
+          "body": "The pad did not recognise the code. Clear it, type your own 4-digit pad code again and tap <ui>Unlock</ui>. If you have forgotten it, the admin gives you a new one with <ui>Give a new pad code</ui>: it is shown only once, and the old code stops working at once.",
+          "careful": "After 5 wrong codes the pad says there were too many wrong codes, and that tablet refuses every code for 15 minutes, yours and everyone else's. A new pad code does not lift it. Wait, or use another tablet meanwhile."
+        },
+        "pad_locked": {
+          "title": "The pad locked after a minute without a touch.",
+          "body": "This is normal. The pad locks by itself after a minute without a touch, and after 10 minutes in any case, so nobody takes an order in your name. Type your pad code and tap <ui>Unlock</ui>. An order you had not sent yet comes back when you unlock with your code.",
+          "careful": "The unsent order is kept only in the open page. If the page is reloaded or the tablet restarts while the pad is locked, it is lost. Send each order as soon as it is complete."
+        },
+        "pin_rejected": {
+          "title": "That PIN does not belong to someone allowed to approve this",
+          "body": "A void or a refund asks for a manager's PIN. The PIN is the pad code of a manager or the admin, whoever is signed in on the tablet. A cashier's or a waiter's code is refused, and so is a mistyped one. Ask a manager to type their own code in <ui>Manager PIN</ui> or <ui>Manager's PIN</ui>.",
+          "tip": "A manager with no pad code has no PIN. The admin gives them one with <ui>Make a pad code</ui>.",
+          "careful": "After 5 wrong PINs, the person who asked cannot send a PIN for 15 minutes. A manager whose own pad code is locked is refused too, until the lock runs out."
+        }
+      },
+      "tablet": {
+        "title": "The tablet, the connection and syncing",
+        "intro": "The strip at the top of the screen says how the tablet stands: <ui>Online · all sent</ui>, changes waiting to be sent, or <ui>Offline</ui>.",
+        "not_enrolled": {
+          "title": "This tablet is not enrolled",
+          "body": "When the bakery requires enrolled tablets, the pad, the kitchen and bar screens, the till, production and the shift strip answer only tablets the admin has enrolled. This screen shows the tablet's device code. Ask the admin to sign in on this tablet: they can enrol it right on this screen, or under <ui>People</ui>, then <ui>Devices</ui>, with <ui>Enrol this device</ui>. Then tap <ui>Try again</ui>."
+        },
+        "revoked": {
+          "title": "This device was revoked",
+          "body": "The admin revoked this tablet under <ui>Devices</ui>, usually because it was lost or replaced. A revoked tablet is never enrolled again under its old code: it makes a new device code by itself, and the admin enrols it as a new device.",
+          "tip": "Changes that were waiting on the tablet stay on it until it is enrolled again. Nothing is lost."
+        },
+        "offline": {
+          "title": "Offline: the tablet has no connection",
+          "body": "The tablet cannot reach the server. Check the Wi-Fi or the mobile data. Meanwhile the screens keep showing what they last loaded, with a note that it may be out of date. What you can still do:",
+          "p1": "Sending an order, Accept, Ready and Reject on the kitchen and bar screens, marking an item served, taking a payment, starting and finishing a batch, and saving a count. Each is kept on the tablet and sent when the connection is back: the screen says Saved on this tablet. It will be sent when the connection is back.",
+          "p2": "A void, a refund, approving, co-signing or unlocking a count, printing, and every admin page need a connection. Their buttons say <ui>Needs a connection</ui> and stay off until it is back.",
+          "careful": "Keep the page open until the strip says <ui>Online · all sent</ui>. If the tablet warns that waiting changes are kept only while the page is open, do not close it."
+        },
+        "not_saved": {
+          "title": "Changes not saved",
+          "body": "A change made while offline was refused by the server when it was sent, for example an order the stock could not cover, or Ready while the station had no shift. It stays in this box with the server's reason and a hint until someone acts on it:",
+          "p1": "<ui>Edit and resend</ui>: opens the order or the payment again, so you change it and send it again.",
+          "p2": "<ui>Send again</ui>: once the cause is put right, such as the shift started or the stock moved in.",
+          "p3": "<ui>Discard</ui>: when the order has moved on and the change no longer makes sense.",
+          "tip": "A change made by another person waits until that person signs in on this tablet again."
+        },
+        "update": {
+          "title": "A new version of the app is ready.",
+          "body": "A newer version of the app has arrived. Tap <ui>Reload</ui> at a quiet moment. While changes are still waiting on the tablet, it waits until they are sent, so nothing is lost."
+        },
+        "crash": {
+          "title": "Something went wrong on this screen",
+          "body": "Part of the screen failed. Nothing you saved is lost. Tap <ui>Reload</ui>. If the same screen comes back, take a photo of it and send it to the admin: the line at the bottom says what failed."
+        }
+      },
+      "orders": {
+        "title": "Orders and the kitchen",
+        "out_of_stock": {
+          "title": "A product is grey: Out of stock or Not stocked here",
+          "body": "The pad shows how much of each product can be sold now, from the stock of the station that makes it, or else of the display case. A grey card cannot be ordered:",
+          "p1": "<ui>Out of stock</ui>: its ingredients or the baked goods are not there right now. The station asks the store for more, or the bakers bake another batch.",
+          "p2": "<ui>Not stocked here</ui>: the product's station has no stock place yet. Only the admin can fix this, under <ui>Inventory</ui>.",
+          "tip": "A product with no price is not on the pad at all. The admin sets its price in <ui>Catalog</ui>."
+        },
+        "shortfall": {
+          "title": "Some lines cannot be made with the stock on hand. Nothing was sent",
+          "body": "When you send, the stock for every line is held at once. If one line is short, the whole order stays on the pad and nothing reaches the kitchen. Each short line says what is missing and by how much. Reduce or remove those lines and tap <ui>Send order</ui> again; the other lines are kept.",
+          "tip": "Tell the station or the store: stock must be moved in before that product can be sold again. An order sent offline and refused this way waits under Changes not saved, with <ui>Edit and resend</ui>."
+        },
+        "not_owner": {
+          "title": "This is another waiter's order",
+          "body": "Only the waiter who took an order, a manager or the admin may change it. If your colleague has gone home, ask a manager to change it."
+        },
+        "kds_no_station": {
+          "title": "No kitchen station is assigned to you. Ask an admin.",
+          "body": "A chef sees the kitchen screen, and a barista the bar screen, only at the stations ticked for them. The admin taps <ui>Manage</ui> on you, ticks the kitchen or the bar under <ui>Work stations</ui> and taps <ui>Save work stations</ui>. Then open the screen again."
+        },
+        "ready_refused": {
+          "title": "Ready is refused: no shift is open at this station",
+          "body": "Marking a line <ui>Ready</ui> takes its ingredients out of the station's stock, and a station's stock moves only while its shift is open. Sending the order did not need the shift, so the ticket came in anyway. Tap <ui>Start shift</ui> on the station's shift strip, finish the opening count if it asks for one, and mark the line again.",
+          "careful": "After <ui>Close shift</ui>, the station's stock is frozen until the closing count is handed in. Finish every open ticket before you close the shift."
+        }
+      },
+      "till": {
+        "title": "The till and payments",
+        "no_shift": {
+          "title": "Start the till shift before taking a payment.",
+          "body": "Every payment, cash or not, belongs to the till's open shift, so the payment sheet stays off until the shift is open. Tap <ui>Start shift</ui> on the till's shift strip and count the drawer. If the sheet says the till shift is not open because its opening or closing count is in progress, finish that count first with <ui>Open the count</ui>.",
+          "careful": "Only someone who works at the till can start its shift. If you are refused, the admin ticks the till under your <ui>Work stations</ui>."
+        },
+        "amounts": {
+          "title": "The payments must add up to exactly the balance of the order",
+          "body": "The sheet takes the payment only when the payments together equal what is left to pay, no more and no less. Up to 6 payments can be taken together. For cash, type what the customer handed over: it must cover the cash amount, and the sheet shows the change.",
+          "tip": "If one payment of several is refused, none is taken. The sheet marks the one to correct."
+        },
+        "reference": {
+          "title": "This reference number does not look like the references of this payment method",
+          "body": "A method that asks for a reference may also check its shape, such as how it starts and how many digits it has. Compare what you typed with the customer's slip, sign by sign, and type it again. Such a method also refuses a payment with no reference at all: type the transaction number from the slip.",
+          "tip": "If a real slip is refused, tell the admin. They open <ui>Payments</ui>, then <ui>Payment methods</ui>, tap <ui>Edit</ui> on the method and test the slip's number under <ui>Try a reference</ui>.",
+          "careful": "A warning that the reference number or the receipt photo was already used on another payment does not stop the payment: it is taken. Check the slip before the customer leaves, and tell a manager if it is a copy."
+        },
+        "photo": {
+          "title": "The receipt photo is missing or cannot be used",
+          "body": "A method set to ask for a photo refuses the payment without one: photograph the customer's slip first, then take the payment. A photo is refused when it is already on another payment, was taken more than 12 hours ago, or cannot be found. Take a new photo of the slip.",
+          "tip": "If the photo did not upload, the sheet says so. The sheet and its photos are kept: try again when the connection is back."
+        },
+        "settled": {
+          "title": "Paid, waiting to be served",
+          "body": "The order is paid in full but stays open until its last item is served. The waiter taps <ui>Served</ui> on each item when it reaches the table, and the order then closes by itself. Until then a wrong payment can still be voided."
+        },
+        "void_paid": {
+          "title": "This order has been paid. Paid orders are refunded, not voided",
+          "body": "A void cancels a sent order that nobody has paid. Once money is taken:",
+          "p1": "Paid but not yet served: <ui>Void a payment</ui> takes back one wrong payment, with a manager's PIN, and the order is owed again.",
+          "p2": "Closed: tap <ui>Refund</ui> on the order under <ui>Closed orders</ui>."
+        },
+        "refund": {
+          "title": "The refund is refused",
+          "body": "A refund is checked in several ways. Find the reason the dialog shows:",
+          "p1": "The time allowed has passed: a refund is possible only within 72 hours of the order's close.",
+          "p2": "The order had a discount or tax: it can only be refunded whole, all its lines together.",
+          "p3": "The PIN is refused: only a manager or the admin can approve a refund with their PIN.",
+          "p4": "Cash goes back out of the drawer, so the person asking must be working the till's open shift.",
+          "p5": "Money paid by transfer goes back by a transfer you make outside the app: type its reference under <ui>Reference of the transfer back</ui>.",
+          "p6": "A product the admin set as not refundable, or a line already refunded, cannot be chosen. A refund is never more than the order took in."
+        },
+        "printer": {
+          "title": "The receipt printer is not connected right now",
+          "body": "The printer is reached through a small program on the computer beside it. When that computer is off, or printing is switched off in the receipt settings, nothing prints. Give the customer the receipt link, or let them scan the code on the screen, and tell the admin.",
+          "tip": "The admin turns printing on or off under <ui>Payments</ui>, then <ui>Receipts</ui>. The people marked <ui>On call</ui> are told when a receipt does not print."
+        }
+      },
+      "stock": {
+        "title": "Stock, transfers and counts",
+        "shift_required": {
+          "title": "No shift is open at this station",
+          "body": "A station that runs shifts lets its stock move only while a shift is open there. This message comes when you confirm a transfer into such a station, finish or confirm a batch, or mark a line ready, and that station's shift is not open. Someone who works there taps <ui>Start shift</ui> on its shift strip; then try again.",
+          "tip": "The store runs no shifts, so its stock can always move. It is the station on the other side that needs its shift."
+        },
+        "already_open": {
+          "title": "A shift is already running at this station. Join it instead",
+          "body": "Only one shift runs at a station at a time, and someone started it before you. Tap <ui>Join shift</ui> to work on it."
+        },
+        "start_forbidden": {
+          "title": "You can use shifts only at the station you work at",
+          "body": "You are not set up to work at this station. Ask the admin to tap <ui>Manage</ui> on you, tick the station under <ui>Work stations</ui>, and <ui>Counts stock here at the start and end of a shift</ui> if you count its stock, then tap <ui>Save work stations</ui>."
+        },
+        "transfer_short": {
+          "title": "There is not enough available at the source to move this much",
+          "body": "The place the stock comes from, usually the store, holds less than the request once what open orders are holding is set aside. Nothing moves and the request stays open. Either bring stock in and tap <ui>Confirm</ui> again, or tap <ui>Reject</ui> with a reason the person who asked will see.",
+          "careful": "Only people who work at the place the stock comes from can confirm or reject a transfer."
+        },
+        "no_destination": {
+          "title": "You do not work at a place that can ask for stock.",
+          "body": "Stock can be asked for only for a station you work at, and that station needs a stock place. The admin ticks your station under <ui>Work stations</ui>. If the station has no place yet, they add one under <ui>Inventory</ui>."
+        },
+        "count_refused": {
+          "title": "The count cannot be handed in",
+          "body": "The count is checked before it goes, and it is refused until:",
+          "p1": "every line is counted. <ui>Nothing changed</ui> marks every line you have not touched at the figure shown.",
+          "p2": "every line that differs from what was expected has a reason.",
+          "p3": "every reason that asks for a note has one, in <ui>Note (required)</ui>.",
+          "p4": "at the till, the notes and coins in the drawer are counted and, at closing, you say how much stays in the drawer for the next shift. That amount cannot be more than what was counted.",
+          "p5": "a cash difference has a reason, under <ui>Why does it differ?</ui>."
+        },
+        "blocked_pending": {
+          "title": "Another count at this place is still waiting for a decision",
+          "body": "Only one count at a place may wait at a time. You can fill this one in, but it can be handed in only after a manager or the admin approves or sends back the earlier one. Ask them to open <ui>Shifts</ui>, where <ui>Counts waiting for a decision</ui> lists it.",
+          "tip": "A new shift does not have to wait: <ui>Start without counting</ui> opens it from the last closing count."
+        },
+        "approve_self": {
+          "title": "You counted this yourself, so someone else must approve it",
+          "body": "Nobody approves or co-signs their own count, not even the admin. Ask another manager or the admin to open it and tap <ui>Approve</ui>. If the count is wrong, you may still tap <ui>Send back</ui> and count again.",
+          "tip": "In a small bakery, let a staff member at the station count, so that the manager can approve."
+        },
+        "adjustment_short": {
+          "title": "The correction would leave less than nothing in stock",
+          "body": "Stock left the place after the count was made, so approving it now would take the stock below zero. Nothing is changed. Tap <ui>Send back</ui>, write what should be counted again, and the counter counts again."
+        },
+        "duplicate_invoice": {
+          "title": "This supplier already has a purchase with this invoice number",
+          "body": "The same invoice was probably entered twice. Look in <ui>Purchases</ui> for the first one before you go on. If this really is a different delivery, tick <ui>This is a different delivery: allow the duplicate invoice number</ui> and save again.",
+          "careful": "A confirmed purchase cannot be changed or cancelled. A mistake is put right with a stock adjustment."
+        }
+      },
+      "production": {
+        "title": "Production",
+        "taken": {
+          "title": "This production request was given to, or taken by, someone else",
+          "body": "A request belongs to the baker who accepted it, or to the one it was given to. Only they can start it, and only the baker who started it finishes it. Pick another request, or ask a manager about this one.",
+          "tip": "<ui>Start</ui> works only after <ui>Accept</ui>: accept the request first."
+        },
+        "ingredient_short": {
+          "title": "Not enough of an ingredient at the station's place",
+          "body": "When a batch is finished, or confirmed where an overseer checks it, its ingredients are taken from the station's stock. If one is short, nothing is written and the batch keeps waiting. The message names the ingredient and how much is missing. Ask the store for it with <ui>Request stock</ui>; once it arrives, tap <ui>Done</ui> or <ui>Confirm</ui> again.",
+          "careful": "Do not lower the number made to make it pass: the stock would then be wrong."
+        },
+        "self_confirm": {
+          "title": "The person who finished a batch cannot confirm it",
+          "body": "At a station that needs an overseer, someone other than the baker checks the count. An overseer of the station, a manager or the admin taps <ui>Confirm</ui>; anyone else is refused. Until then the card says Waiting for an overseer to confirm the batch.",
+          "tip": "The admin chooses the overseers: <ui>Signs off batches made here (overseer)</ui>, under the person's <ui>Work stations</ui>."
+        },
+        "cannot_cancel": {
+          "title": "This production has started. Finish it or send it back",
+          "body": "A request can be cancelled only until its batch is started. After that the baker finishes it and counts what was made and what was wasted: made and wasted cannot both be zero. Where an overseer checks, they can <ui>Send back</ui> it with a note."
+        }
+      },
+      "people": {
+        "title": "People and the admin pages",
+        "no_access": {
+          "title": "Your account cannot open this page. Ask an admin.",
+          "body": "Each role opens only the pages it needs. People, Devices, Payment methods and System are the admin's alone. If your work needs this page, ask the admin; otherwise tap <ui>Go to my screen</ui>."
+        },
+        "own_role": {
+          "title": "You cannot change your own role or switch yourself off here.",
+          "body": "On your own entry under <ui>People</ui>, the role and <ui>Can sign in</ui> are greyed out: nobody changes their own role or switches their own account off. If it must change, another admin does it for you."
         }
       }
     }

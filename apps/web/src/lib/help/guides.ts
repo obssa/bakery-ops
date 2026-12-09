@@ -167,6 +167,330 @@ export const GUIDES: readonly Guide[] = [
         ] },
     ],
   },
+  {
+    id: "admin",
+    roles: ["admin"],
+    sections: [
+      { id: "start", intro: true, steps: [
+          { id: "only-you", points: 4 },
+          { id: "setup", link: "/help/setup" },
+          { id: "manager-work", careful: true, link: "/help/manager" },
+        ] },
+      { id: "daily", intro: true, steps: [
+          { id: "today", points: 2, tip: true, link: "/admin" },
+          { id: "approvals", careful: true, link: "/admin/shifts" },
+          { id: "unlock", points: 2, tip: true, link: "/admin/shifts/history" },
+        ] },
+      { id: "people", intro: true, steps: [
+          { id: "manage", points: 3, careful: true, link: "/admin/people" },
+          { id: "password" },
+          { id: "role" },
+          { id: "on-call", tip: true },
+        ] },
+      { id: "devices", intro: true, steps: [
+          { id: "list", tip: true, link: "/admin/people/devices" },
+          { id: "revoke", tip: true, careful: true },
+        ] },
+      { id: "system", intro: true, steps: [
+          { id: "health", points: 4, careful: true, link: "/admin/system" },
+          { id: "weekly" },
+        ] },
+      { id: "audit", intro: true, steps: [
+          { id: "filter", points: 2, tip: true, link: "/admin/audit" },
+          { id: "entry", tip: true },
+          { id: "when", points: 3 },
+        ] },
+      { id: "problems", steps: [
+          { id: "backup" },
+          { id: "lost-tablet" },
+          { id: "pin-shared" },
+          { id: "only-admin" },
+          { id: "jobs-failed" },
+        ] },
+    ],
+  },
+  {
+    id: "manager",
+    roles: ["manager"],
+    sections: [
+      { id: "start", intro: true, steps: [
+          { id: "open", points: 5 },
+          { id: "admin-only", careful: true },
+        ] },
+      { id: "today", intro: true, steps: [
+          { id: "figures", tip: true, link: "/admin" },
+          { id: "floor", tip: true },
+          { id: "morning", points: 5 },
+        ] },
+      { id: "approvals", intro: true, steps: [
+          { id: "queue", tip: true, careful: true, link: "/admin/shifts" },
+          { id: "lines", points: 2 },
+          { id: "approve", points: 2, careful: true },
+          { id: "decide", points: 4, tip: true },
+          { id: "cosign", points: 2, tip: true },
+          { id: "void", points: 3, careful: true, link: "/admin/orders" },
+          { id: "void-refuse", points: 3, tip: true },
+          { id: "refund", tip: true },
+        ] },
+      { id: "stock", intro: true, steps: [
+          { id: "transfer", points: 3, careful: true, link: "/admin/inventory/transfers" },
+          { id: "purchase", points: 3, careful: true, link: "/admin/inventory/purchases" },
+          { id: "receive", tip: true, careful: true },
+          { id: "reorder", link: "/admin/inventory/reorder" },
+        ] },
+      { id: "plan", intro: true, steps: [
+          { id: "schedule", points: 3, tip: true, link: "/admin/planner" },
+          { id: "open", tip: true },
+          { id: "give", points: 2, tip: true, link: "/production" },
+        ] },
+      { id: "money", intro: true, steps: [
+          { id: "reconcile", points: 3, tip: true, link: "/admin/payments/reconciliation" },
+          { id: "verify", points: 2, tip: true, careful: true, link: "/admin/payments" },
+        ] },
+      { id: "reports", intro: true, steps: [
+          { id: "analytics", points: 3, tip: true, link: "/admin/analytics" },
+          { id: "weekly", points: 3 },
+        ] },
+      { id: "close", steps: [
+          { id: "checklist", points: 4 },
+        ] },
+      { id: "problems", steps: [
+          { id: "pin" },
+          { id: "count-stuck", tip: true },
+          { id: "missing-product" },
+          { id: "stale" },
+        ] },
+    ],
+  },
+  {
+    id: "cashier",
+    roles: ["cashier"],
+    sections: [
+      { id: "screens", steps: [
+          { id: "open", points: 3, link: "/till" },
+        ] },
+      { id: "start", intro: true, steps: [
+          { id: "shift", tip: true, careful: true, link: "/till" },
+          { id: "count", tip: true, careful: true },
+          { id: "drawer", tip: true, careful: true },
+        ] },
+      { id: "pay", intro: true, steps: [
+          { id: "find", tip: true },
+          { id: "method", tip: true },
+          { id: "change", points: 1, tip: true, careful: true },
+          { id: "receipt", tip: true },
+          { id: "photo", tip: true, careful: true },
+          { id: "split", careful: true },
+        ] },
+      { id: "refund", intro: true, steps: [
+          { id: "find", tip: true },
+          { id: "pin", tip: true, careful: true },
+          { id: "void", tip: true },
+        ] },
+      { id: "end", intro: true, steps: [
+          { id: "close", careful: true },
+          { id: "declare", careful: true },
+          { id: "float", tip: true, careful: true },
+          { id: "after", tip: true },
+        ] },
+      { id: "problems", steps: [
+          { id: "no-shift" },
+          { id: "offline" },
+          { id: "printer" },
+          { id: "pin" },
+          { id: "refund-refused" },
+          { id: "count-refused" },
+        ] },
+    ],
+  },
+  {
+    id: "waiter",
+    roles: ["waiter"],
+    sections: [
+      { id: "before", intro: true, steps: [
+          { id: "screens" },
+          { id: "code", tip: true },
+          { id: "tablet", careful: true },
+        ] },
+      { id: "unlock", intro: true, steps: [
+          { id: "code", points: 1, careful: true, link: "/pad" },
+        ] },
+      { id: "order", intro: true, steps: [
+          { id: "table", points: 2, tip: true, link: "/pad" },
+          { id: "add", points: 3, tip: true },
+          { id: "options", points: 2, tip: true },
+          { id: "cart", points: 2, tip: true },
+          { id: "sent", points: 2, careful: true },
+        ] },
+      { id: "stock", intro: true, steps: [
+          { id: "short", points: 1, tip: true },
+          { id: "returned", points: 2 },
+          { id: "cancel", careful: true },
+        ] },
+      { id: "ready", intro: true, steps: [
+          { id: "badge", tip: true },
+          { id: "serve", points: 3, tip: true, link: "/pad" },
+        ] },
+      { id: "lock", intro: true, steps: [
+          { id: "pad", points: 2, careful: true },
+          { id: "end", points: 4 },
+        ] },
+      { id: "problems", steps: [
+          { id: "send-grey" },
+          { id: "offline" },
+          { id: "other-waiter" },
+          { id: "not-saved" },
+          { id: "no-tables" },
+          { id: "code-lost" },
+        ] },
+    ],
+  },
+  {
+    id: "kitchen-bar",
+    roles: ["chef", "barista"],
+    sections: [
+      { id: "before", intro: true, steps: [
+          { id: "screens" },
+          { id: "sign-in", careful: true, link: "/kds/kitchen" },
+          { id: "screen", points: 3, tip: true },
+        ] },
+      { id: "start", intro: true, steps: [
+          { id: "shift", points: 3, tip: true, link: "/kds/kitchen" },
+          { id: "count", points: 4 },
+          { id: "review", points: 2, tip: true },
+          { id: "join" },
+        ] },
+      { id: "orders", intro: true, steps: [
+          { id: "new", points: 2, tip: true, link: "/kds/kitchen" },
+          { id: "cooking", points: 3, careful: true },
+          { id: "ready", points: 1, tip: true },
+          { id: "reject", points: 3, tip: true, careful: true },
+        ] },
+      { id: "stock", intro: true, steps: [
+          { id: "strip", points: 1 },
+          { id: "request", points: 2, tip: true, careful: true },
+        ] },
+      { id: "close", intro: true, steps: [
+          { id: "confirm", points: 2, careful: true },
+          { id: "count", points: 2 },
+          { id: "notes" },
+          { id: "sent-back" },
+        ] },
+      { id: "problems", steps: [
+          { id: "not-live" },
+          { id: "no-shift" },
+          { id: "forbidden" },
+          { id: "blocked" },
+          { id: "no-sound" },
+        ] },
+    ],
+  },
+  {
+    id: "bakers",
+    roles: ["cake_baker", "bread_baker"],
+    sections: [
+      { id: "screens", steps: [
+          { id: "open", points: 3, link: "/production" },
+        ] },
+      { id: "start", intro: true, steps: [
+          { id: "begin", tip: true },
+        ] },
+      { id: "board", intro: true, steps: [
+          { id: "columns", tip: true },
+        ] },
+      { id: "requests", intro: true, steps: [
+          { id: "card", tip: true, careful: true },
+          { id: "open", tip: true, careful: true },
+        ] },
+      { id: "batch", intro: true, steps: [
+          { id: "start", tip: true, careful: true },
+          { id: "oven", careful: true },
+          { id: "finish", tip: true, careful: true },
+          { id: "waiting", tip: true },
+        ] },
+      { id: "confirm", intro: true, steps: [
+          { id: "find", tip: true },
+          { id: "open", tip: true, careful: true },
+        ] },
+      { id: "stock", steps: [
+          { id: "transfer", tip: true },
+        ] },
+      { id: "count", intro: true, steps: [
+          { id: "close", careful: true },
+          { id: "open" },
+          { id: "lines", tip: true, careful: true },
+          { id: "review", tip: true, careful: true },
+          { id: "cosign", points: 1, tip: true, careful: true, link: "/admin/shifts" },
+        ] },
+      { id: "problems", steps: [
+          { id: "taken" },
+          { id: "short" },
+          { id: "no-shift" },
+          { id: "sent-back" },
+          { id: "count-sent-back" },
+        ] },
+    ],
+  },
+  {
+    id: "problems",
+    roles: [],
+    sections: [
+      { id: "sign-in", intro: true, steps: [
+          { id: "wrong-password", tip: true, careful: true, link: "/admin/people" },
+          { id: "switched-off", link: "/admin/people" },
+          { id: "code-wrong", careful: true, link: "/admin/people" },
+          { id: "pad-locked", careful: true },
+          { id: "pin-rejected", tip: true, careful: true },
+        ] },
+      { id: "tablet", intro: true, steps: [
+          { id: "not-enrolled", link: "/admin/people/devices" },
+          { id: "revoked", tip: true, link: "/admin/people/devices" },
+          { id: "offline", points: 2, careful: true },
+          { id: "not-saved", points: 3, tip: true },
+          { id: "update" },
+          { id: "crash" },
+        ] },
+      { id: "orders", steps: [
+          { id: "out-of-stock", points: 2, tip: true },
+          { id: "shortfall", tip: true },
+          { id: "not-owner" },
+          { id: "kds-no-station", link: "/admin/people" },
+          { id: "ready-refused", careful: true },
+        ] },
+      { id: "till", steps: [
+          { id: "no-shift", careful: true, link: "/till" },
+          { id: "amounts", tip: true },
+          { id: "reference", tip: true, careful: true, link: "/admin/payments/channels" },
+          { id: "photo", tip: true },
+          { id: "settled" },
+          { id: "void-paid", points: 2 },
+          { id: "refund", points: 6, link: "/help/cashier" },
+          { id: "printer", tip: true, link: "/admin/payments/receipts" },
+        ] },
+      { id: "stock", steps: [
+          { id: "shift-required", tip: true },
+          { id: "already-open" },
+          { id: "start-forbidden" },
+          { id: "transfer-short", careful: true, link: "/admin/inventory/transfers" },
+          { id: "no-destination" },
+          { id: "count-refused", points: 5 },
+          { id: "blocked-pending", tip: true, link: "/admin/shifts" },
+          { id: "approve-self", tip: true, link: "/admin/shifts" },
+          { id: "adjustment-short" },
+          { id: "duplicate-invoice", careful: true, link: "/admin/inventory/purchases" },
+        ] },
+      { id: "production", steps: [
+          { id: "taken", tip: true },
+          { id: "ingredient-short", careful: true, link: "/production" },
+          { id: "self-confirm", tip: true },
+          { id: "cannot-cancel" },
+        ] },
+      { id: "people", steps: [
+          { id: "no-access" },
+          { id: "own-role", link: "/admin/people" },
+        ] },
+    ],
+  },
 ];
 
 export function guideOf(id: GuideId): Guide | null {

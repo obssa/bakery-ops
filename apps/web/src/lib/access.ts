@@ -35,6 +35,13 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   "/help": { anyOf: [] },
   "/help/how-it-works": { anyOf: [] },
   "/help/setup": { anyOf: [] },
+  "/help/admin": { anyOf: [] },
+  "/help/manager": { anyOf: [] },
+  "/help/cashier": { anyOf: [] },
+  "/help/waiter": { anyOf: [] },
+  "/help/kitchen-bar": { anyOf: [] },
+  "/help/bakers": { anyOf: [] },
+  "/help/problems": { anyOf: [] },
 
   "/admin": { anyOf: [], console: true },
   "/admin/catalog": { anyOf: ["catalog.view"] },

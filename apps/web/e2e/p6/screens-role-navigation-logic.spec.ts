@@ -48,6 +48,13 @@ const OPEN: Record<string, string[]> = {
   "/help": [],
   "/help/how-it-works": [],
   "/help/setup": [],
+  "/help/admin": [],
+  "/help/manager": [],
+  "/help/cashier": [],
+  "/help/waiter": [],
+  "/help/kitchen-bar": [],
+  "/help/bakers": [],
+  "/help/problems": [],
 };
 
 /** The pages that are not places a menu leads to. */
