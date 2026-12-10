@@ -325,7 +325,7 @@ export const GUIDES: readonly Guide[] = [
           { id: "sent", points: 2, careful: true },
         ] },
       { id: "stock", intro: true, steps: [
-          { id: "short", points: 1, tip: true },
+          { id: "short", points: 2, tip: true },
           { id: "returned", points: 2 },
           { id: "cancel", careful: true },
         ] },

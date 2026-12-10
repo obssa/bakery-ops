@@ -1204,6 +1204,7 @@
           "title": "Not enough stock when you send",
           "body": "If a station does not hold enough for a line, nothing is sent. The line turns red: it names the ingredient that is short, by how much and at which station, and says: <ui>Not enough stock. Reduce or remove this line, then send again.</ui> Type a smaller number in the line's quantity box, or tap −, or remove the line. Then tap <ui>Send order</ui> again: the same order goes.",
           "p1": "The refused order is now held for you with its table, so <ui>Change</ui> is gone from the order panel. To drop it and start again, tap <ui>Cancel this order</ui> under <ui>Send order</ui>.",
+          "p2": "The top of the pad also shows the refused send, with <ui>Edit and resend</ui> and <ui>Discard</ui>, and the sync chip counts it as one to check. It goes by itself once the corrected order is sent.",
           "tip": "Tell the guest straight away and offer something else, rather than waiting at the pad."
         },
         "returned": {
