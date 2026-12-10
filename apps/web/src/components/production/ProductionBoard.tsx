@@ -34,8 +34,9 @@ import { useOutbox } from "@/lib/outbox/store";
 import { boardSummary, dropMove, refusedMoves, type BoardSummary, type DropRefusal, type DropVerdict, type ShownMove } from "@/lib/productionBoard";
 import { useProductImages } from "@/lib/productImages";
 import { authed, can, useSession } from "@/lib/session";
-import { useStationHeader } from "@/lib/topBar";
+import { BAR_LABEL, useStationHeader } from "@/lib/topBar";
 import { useNow } from "@/lib/useNow";
+import { useWakeLock } from "@/lib/useWakeLock";
 import { ICON_STROKE } from "../icons";
 import { StationHeaderActions } from "../StationHeaderActions";
 import { focusRing } from "../styles";
@@ -62,7 +63,7 @@ import type { ProductionTwins } from "./twins";
 // phase-6/production-board (Ramin 2026-11-10: the board was too basic): a summary strip over the columns (each column's count with its icon,
 // the urgent requests waiting and the batches left in the oven over a day), the station filter as a segmented control when there are five
 // stations or fewer, each column under a tinted head with its icon, its step and a line saying what happens there, and an empty column
-// saying what lands in it. On a phone (under md) the columns are tabs with their counts, one column at a time, full width.
+// saying what lands in it. On a phone and a tablet held upright (under 1024 px) the columns are tabs with their counts, one column at a time, full width.
 //
 // phase-6/board-drag (Ramin 2026-11-11: "two menus on top of each other"; "can we move a card from one state to the other and its status
 // updates by itself"): the summary strip is gone, each step is named once, in its column head, which also carries what needs a look (the
@@ -95,6 +96,8 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
   const t = useTranslations("production");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
+  // the board on the bakery's wall tablet stays on while it is open (lib/useWakeLock.ts)
+  useWakeLock(true);
   const me = useSession((s) => s.me);
   const params = useSearchParams();
 
@@ -145,7 +148,7 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
   const total = columns ? COLUMNS.reduce((n, column) => n + columns[column].length, 0) : 0;
   const now = useNow(60_000);
   const summary = useMemo(() => (columns ? boardSummary(columns, now) : null), [columns, now]);
-  // the column a phone shows (the columns are tabs under md)
+  // the column a phone shows (the columns are tabs under 1024 px)
   const [tab, setTab] = useState<Column>("requested");
   const openedRequest = opened !== null ? snapshot?.state.requests.find((request) => request.id === opened.id) : undefined;
   const open = useCallback((request: ProductionRequest, focus?: "finish") => setOpened((current) => (current?.id === request.id && !focus ? null : { id: request.id, focus })), []);
@@ -320,20 +323,21 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
         {can(me, "inventory.view") ? (
           <Button type="button" variant="secondary" size="md" onClick={() => setSheet("display_case")}>
             <Store className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            <span aria-hidden="true">{t("display_case_short")}</span>
+            <span aria-hidden="true" className="@max-[70rem]/bar:hidden">{t("display_case_short")}</span>
             <span className="sr-only">{t("display_case")}</span>
           </Button>
         ) : null}
         {can(me, "transfers.request") ? (
           <Button type="button" variant="secondary" size="md" onClick={() => setSheet("request_stock")}>
             <PackagePlus className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {t("request_stock")}
+            <span className={BAR_LABEL}>{t("request_stock")}</span>
           </Button>
         ) : null}
         {can(me, "production.request") ? (
           <Button type="button" size="md" onClick={() => setSheet("new_batch")}>
             <Plus className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {t("new_batch")}
+            {/* the board's main action keeps its words down to a phone's bar */}
+            <span className="@max-[30rem]/bar:sr-only">{t("new_batch")}</span>
           </Button>
         ) : null}
       </StationHeaderActions>
@@ -406,7 +410,7 @@ export function ProductionBoard({ twins }: { twins?: ProductionTwins }) {
             onDragCancel={() => setDragged(null)}
           >
             {summary ? <ColumnTabs summary={summary} tab={tab} onTab={setTab} verdicts={verdicts} /> : null}
-            <div role="group" aria-label={t("board")} className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div role="group" aria-label={t("board")} className="grid items-start gap-4 lg:grid-cols-4">
               {COLUMNS.map((column) => (
                 <BoardColumn
                   key={column}
@@ -496,7 +500,7 @@ function CardPanel({ onClose, children }: { onClose: () => void; children: React
     <div
       ref={panel}
       tabIndex={-1}
-      className="fixed inset-0 z-20 overflow-y-auto border-l border-neutral-200 bg-white p-6 shadow-float outline-none motion-safe:animate-drawer-in md:left-auto md:top-17 md:w-[480px]"
+      className="fixed inset-0 z-20 overflow-y-auto border-l border-neutral-200 bg-white p-6 shadow-float outline-none motion-safe:animate-drawer-in md:left-auto md:top-16 md:w-[480px]"
     >
       {children}
     </div>
@@ -576,11 +580,14 @@ function CardLift({ request, locale }: { request: ProductionRequest; locale: Loc
   );
 }
 
-/** The columns as tabs on a phone (under md): four equal tabs, each its short name over its count; the chosen one is charcoal. */
+/**
+ * The columns as tabs on a phone and a tablet held upright (under 1024 px, ADR 0033): four equal tabs, each its short name over its count;
+ * the chosen one is charcoal. The chosen column then has the whole width (its cards two abreast on a tablet).
+ */
 function ColumnTabs({ summary, tab, onTab, verdicts }: { summary: BoardSummary; tab: Column; onTab: (column: Column) => void; verdicts: Record<Column, DropVerdict> | null }) {
   const t = useTranslations("production");
   return (
-    <div role="tablist" aria-label={t("tabs")} className="grid grid-cols-4 gap-1 rounded-2xl border border-neutral-200 bg-white p-1 md:hidden">
+    <div role="tablist" aria-label={t("tabs")} className="grid grid-cols-4 gap-1 rounded-2xl border border-neutral-200 bg-white p-1 lg:hidden">
       {COLUMNS.map((column) => (
         <ColumnTab key={column} column={column} chosen={column === tab} summary={summary} onTab={onTab} verdict={verdicts?.[column] ?? null} />
       ))}
@@ -651,7 +658,7 @@ function BoardColumn({
     <section
       ref={setNodeRef}
       aria-label={title}
-      className={`min-w-0 flex-col gap-3 rounded-2xl motion-safe:transition-opacity motion-safe:duration-150 ${phoneHidden ? "hidden md:flex" : "flex"} ${ok ? `outline-2 outline-offset-4 outline-dashed ${isOver ? "outline-ink-900" : "outline-ink-300"}` : ""} ${refusal ? "opacity-50" : ""}`}
+      className={`min-w-0 flex-col gap-3 rounded-2xl motion-safe:transition-opacity motion-safe:duration-150 ${phoneHidden ? "hidden lg:flex" : "flex"} ${ok ? `outline-2 outline-offset-4 outline-dashed ${isOver ? "outline-ink-900" : "outline-ink-300"}` : ""} ${refusal ? "opacity-50" : ""}`}
     >
       <div className={`flex flex-col gap-2 rounded-2xl border px-4 py-3 ${look.head}`}>
         <div className="flex items-center gap-3">
@@ -696,7 +703,9 @@ function BoardColumn({
           <p className="text-[13px] text-neutral-600">{t(`empty_${column}` as "empty_requested")}</p>
         </div>
       ) : (
-        children
+        // one card under the other in a column of four (from 1024 px) and on a phone; two abreast on a tablet held upright, where the
+        // chosen column has the whole width
+        <div className="grid gap-3 tab:grid-cols-2 lg:grid-cols-1">{children}</div>
       )}
     </section>
   );

@@ -11,6 +11,7 @@ import { createProductionFeed } from "@/lib/live/production";
 import { createCaseFeed, openProductIds } from "@/lib/live/stations";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Badge, Button, Panel } from "../ui";
 
 // The display-case panel of the till (/till): what the case holds, the ones running out first, and "Request production"
@@ -33,6 +34,7 @@ function Row({
   onAsk: (row: CaseRow) => void;
   refused: unknown;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("stations");
   const errorText = useErrorText();
   const locale = useLocale() as Locale;
@@ -44,7 +46,7 @@ function Row({
         <div className="min-w-0">
           <p className="text-base font-medium text-neutral-900">{name}</p>
           <p className="text-sm text-neutral-700">
-            {t("case_available", { qty: trimDecimal(row.available), unit: row.unit })}
+            {t("case_available", { qty: trimDecimal(row.available), unit: unitText(row.unit) })}
             {held ? ` · ${t("case_reserved", { qty: trimDecimal(row.reserved) })}` : ""}
           </p>
         </div>

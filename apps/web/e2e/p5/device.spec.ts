@@ -4,7 +4,7 @@ import { ApiFailure, type Api } from "../support/api";
 import { deviceOf } from "../support/devices";
 import { live, MULTI_CONTEXT_TEST_MS, requireAdmin, run } from "../support/env";
 import { buildWaiter, findOrCreateStation, loginOnce } from "../support/fixture";
-import { openAs, typeCode } from "../support/pad";
+import { lockHeading, openAs, typeCode } from "../support/pad";
 
 // Phase 5 gate project p5-device (docs/phases/phase-5-plan.md, step 5.1b and section 7; ADR 0017 and its 2026-10-29 note).
 //
@@ -93,14 +93,14 @@ test.describe("p5 device enrolment", () => {
       await expect(gate).toBeVisible({ timeout: 30_000 });
       await page.getByLabel("Device name").fill(name);
       await page.getByRole("button", { name: "Enrol this device" }).click();
-      const lock = page.getByRole("heading", { name: "Enter your short code" });
+      const lock = lockHeading(page);
       await expect(lock).toBeVisible({ timeout: 30_000 });
       await page.reload();
       await expect(lock).toBeVisible({ timeout: 30_000 });
       await expect(gate).toHaveCount(0);
       expect(await onTablet.get<ThisDevice>("/devices/this")).toMatchObject({ enrolled: true, revoked: false, device: { name, kind: "tablet" } });
       expect(await refusalOf(onTablet, "/menu")).toBeUndefined();
-      await typeCode(page, waiter.shortCode);
+      await typeCode(page, waiter.name, waiter.shortCode);
       await expect(page.getByText(`Acting: ${waiter.name}`)).toBeVisible({ timeout: 30_000 });
 
       // the admin revokes it from the office computer (enrolled for the admin in global setup), with a confirmation

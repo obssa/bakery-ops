@@ -3,7 +3,7 @@ import { freshDevice } from "../support/devices";
 import { requireAdmin, TICKET_VISIBLE_MS } from "../support/env";
 import { buildStationFixture, clearStaleOrders, loginOnce, sendOrder, type StationFixture } from "../support/fixture";
 import { ordersWithUuid, queuedWrites } from "../support/outbox";
-import { chooseTable, ensureUnlocked, openAs, openPad, openPadAndUnlock, typeCode } from "../support/pad";
+import { chooseTable, ensureUnlocked, lockHeading, openAs, openPad, openPadAndUnlock, typeCode } from "../support/pad";
 
 // Phase 5 gate project p5-offline (docs/phases/phase-5-plan.md, step 5.2c and section 7): the conflict tray and reconnect reconcile.
 // - A stock conflict made while the pad was offline: the waiter's send waits on the tablet, another sale takes the stock it needed, and
@@ -124,8 +124,8 @@ test.describe("p5 offline: the conflict tray and reconnect", () => {
     try {
       const pageB = await contextB.newPage();
       await openPad(pageB, fixture.waiter, "en/pad/", { device: await freshDevice(fixture.admin, "second-pad") });
-      await expect(pageB.getByRole("heading", { name: "Enter your short code" })).toBeVisible({ timeout: 30_000 });
-      await typeCode(pageB, fixture.waiter.shortCode);
+      await expect(lockHeading(pageB)).toBeVisible({ timeout: 30_000 });
+      await typeCode(pageB, fixture.waiter.name, fixture.waiter.shortCode);
       await expect(pageB.getByText(`Acting: ${fixture.waiter.name}`)).toBeVisible({ timeout: 30_000 });
 
       // both offline; each sends an order of the same table, which waits on its tablet

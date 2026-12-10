@@ -306,7 +306,8 @@ it('sells the last cake once: the second order gets the shortfall at the display
         ->assertJsonPath('shortfall.0.ingredient_item_id', $m->cake->id)
         ->assertJsonPath('shortfall.0.qty_short_display', '1 pcs')
         ->assertJsonPath('shortfall.0.station_id', $m->tillStation->id)
-        ->assertJsonPath('shortfall.0.message_en', 'Cannot add Black forest cake ×1: Black forest cake short by 1 pcs (Till).');
+        ->assertJsonPath('shortfall.0.message_en', 'Cannot add Black forest cake ×1: Black forest cake short by 1 pcs (Till).')
+        ->assertJsonPath('shortfall.0.message_am', fn (string $text): bool => str_contains($text, ' 1 ፍሬ ጎድሏል') && ! str_contains($text, 'pcs'));
 
     expect(stockRow($m->cake, $m->display))->on_hand->toBe('1.0000')->reserved->toBe('1.0000');
 })->group('module:orders', 'feature');

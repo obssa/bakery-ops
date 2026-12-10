@@ -29,7 +29,7 @@ import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { businessToday } from "@/lib/orderNo";
 import { can, useSession } from "@/lib/session";
 import { useDateFormat } from "@/lib/useDates";
-import { EmptyRow, Notice, TableCard, Toolbar, ToolbarCheck, ToolbarField, ToolbarSelect } from "../admin/kit";
+import { EmptyRow, Notice, PhoneFilters, TableCard, Toolbar, ToolbarCheck, ToolbarField, ToolbarSelect } from "../admin/kit";
 import { Alert, Button, IconButton, PageHeader, Skeleton, Status } from "../ui";
 import { PaymentDialog } from "./PaymentDialog";
 import { PhotoThumb, PhotoViewer } from "./PhotoViewer";
@@ -229,60 +229,62 @@ function FilterForm({ filters, onApply, onClear }: { filters: PaymentFilters; on
   const known = channels.some((channel) => String(channel.id) === draft.channelId);
   const flaggedHint = useId();
   return (
-    <form role="search" aria-label={t("list.filters")} onSubmit={onSubmit} className="space-y-2" noValidate>
-      <Toolbar className="items-start">
-        <ToolbarField label={t("list.from")} type="date" value={draft.from} error={issue === "dates" ? t("list.issue_dates") : undefined} onChange={(event) => set("from", event.target.value)} />
-        <ToolbarField label={t("list.to")} type="date" value={draft.to} onChange={(event) => set("to", event.target.value)} />
-        <ToolbarSelect label={t("list.channel")} value={draft.channelId} onChange={(event) => set("channelId", event.target.value)}>
-          <option value="">{t("list.all_channels")}</option>
-          {channels.map((channel) => (
-            <option key={channel.id} value={String(channel.id)}>
-              {channel.deleted_at ? t("list.channel_removed", { name: channelName(channel) }) : channelName(channel)}
-            </option>
-          ))}
-          {draft.channelId && !known ? <option value={draft.channelId}>{`#${draft.channelId}`}</option> : null}
-        </ToolbarSelect>
-        <ToolbarSelect label={t("list.status")} value={draft.status} onChange={(event) => set("status", event.target.value as PaymentFilters["status"])}>
-          <option value="">{t("list.all_statuses")}</option>
-          {PAYMENT_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {t(`status.${status}`)}
-            </option>
-          ))}
-        </ToolbarSelect>
-        <ToolbarField
-          label={t("list.order_no")}
-          inputMode="numeric"
-          value={draft.orderNo}
-          maxLength={10}
-          className="w-52"
-          error={issue === "order_no" ? t("list.issue_order_no") : undefined}
-          onChange={(event) => set("orderNo", event.target.value)}
-        />
-        <ToolbarCheck label={t("list.missing_photo")} checked={draft.missingPhoto} onChange={(event) => set("missingPhoto", event.target.checked)} />
-        <ToolbarCheck label={t("list.flagged")} checked={draft.flagged} aria-describedby={flaggedHint} onChange={(event) => set("flagged", event.target.checked)} />
-        <div className="flex gap-2.5">
-          <Button type="submit" size="md">
-            {t("list.apply")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="md"
-            onClick={() => {
-              setDraft(NO_FILTERS);
-              setIssue(null);
-              onClear();
-            }}
-          >
-            {t("list.clear")}
-          </Button>
-        </div>
-      </Toolbar>
-      <p id={flaggedHint} className="text-[13px] text-neutral-600">
-        {t("list.flagged_hint")}
-      </p>
-    </form>
+    <PhoneFilters>
+      <form role="search" aria-label={t("list.filters")} onSubmit={onSubmit} className="space-y-2" noValidate>
+        <Toolbar className="items-start">
+          <ToolbarField label={t("list.from")} type="date" value={draft.from} error={issue === "dates" ? t("list.issue_dates") : undefined} onChange={(event) => set("from", event.target.value)} />
+          <ToolbarField label={t("list.to")} type="date" value={draft.to} onChange={(event) => set("to", event.target.value)} />
+          <ToolbarSelect label={t("list.channel")} value={draft.channelId} onChange={(event) => set("channelId", event.target.value)}>
+            <option value="">{t("list.all_channels")}</option>
+            {channels.map((channel) => (
+              <option key={channel.id} value={String(channel.id)}>
+                {channel.deleted_at ? t("list.channel_removed", { name: channelName(channel) }) : channelName(channel)}
+              </option>
+            ))}
+            {draft.channelId && !known ? <option value={draft.channelId}>{`#${draft.channelId}`}</option> : null}
+          </ToolbarSelect>
+          <ToolbarSelect label={t("list.status")} value={draft.status} onChange={(event) => set("status", event.target.value as PaymentFilters["status"])}>
+            <option value="">{t("list.all_statuses")}</option>
+            {PAYMENT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {t(`status.${status}`)}
+              </option>
+            ))}
+          </ToolbarSelect>
+          <ToolbarField
+            label={t("list.order_no")}
+            inputMode="numeric"
+            value={draft.orderNo}
+            maxLength={10}
+            className="w-52"
+            error={issue === "order_no" ? t("list.issue_order_no") : undefined}
+            onChange={(event) => set("orderNo", event.target.value)}
+          />
+          <ToolbarCheck label={t("list.missing_photo")} checked={draft.missingPhoto} onChange={(event) => set("missingPhoto", event.target.checked)} />
+          <ToolbarCheck label={t("list.flagged")} checked={draft.flagged} aria-describedby={flaggedHint} onChange={(event) => set("flagged", event.target.checked)} />
+          <div className="flex gap-2.5">
+            <Button type="submit" size="md">
+              {t("list.apply")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              onClick={() => {
+                setDraft(NO_FILTERS);
+                setIssue(null);
+                onClear();
+              }}
+            >
+              {t("list.clear")}
+            </Button>
+          </div>
+        </Toolbar>
+        <p id={flaggedHint} className="text-[13px] text-neutral-600">
+          {t("list.flagged_hint")}
+        </p>
+      </form>
+    </PhoneFilters>
   );
 }
 

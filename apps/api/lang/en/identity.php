@@ -19,6 +19,8 @@ return [
     ],
     'user' => [
         'inactive' => 'This account is switched off; ask the admin.',
+        'self_lockout' => 'You cannot take away your own admin role or switch off your own account. Another admin can.',
+        'last_admin' => 'This is the branch\'s last active admin. Add or switch on another admin first.',
     ],
     'device' => [
         'required' => 'This device must send its X-Device-Id header.',
@@ -47,5 +49,9 @@ return [
     ],
     'pin' => [
         'rejected' => 'That PIN does not belong to someone allowed to approve this.',
+    ],
+    // the pad's lock screen (ADR 0035): a manager's or the admin's PIN lifts a waiter's lock
+    'clear_lock' => [
+        'pin_required' => 'A manager or the admin must type their PIN (4 to 6 digits) to clear the lock.',
     ],
 ];

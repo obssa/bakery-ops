@@ -193,6 +193,22 @@ return [
         },
         'payload' => fn (): array => [],
     ],
+    // the pad's lock screen (ADR 0035): the admin's own PIN lifts this device's lock (no user named), one short_code.lock_cleared event
+    [
+        'method' => 'POST',
+        'uri' => '/api/v1/short-code/clear-lock',
+        'module' => 'identity',
+        'table' => 'audit_log',
+        'setup' => function (TestCase $t) use ($admin): array {
+            $me = $admin();
+            // setting a code is an audited write: it needs an actor, and this entry runs before any other has set one
+            withActor($me->id);
+            app(ShortCodes::class)->set($me, '864210');
+
+            return [];
+        },
+        'payload' => fn (): array => ['pin' => '864210'],
+    ],
     [
         'method' => 'PUT',
         'uri' => '/api/v1/users/{id}/stations',

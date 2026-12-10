@@ -19,6 +19,7 @@ import { ROLES } from "@/lib/api/types";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { InventoryNav, QueryBox, qty, useNamer } from "./shared";
 
 // Admin > Inventory > Reorder (step 2.6a and 2.6b): the rules that say how little of an item is too little (for one place,
@@ -60,6 +61,7 @@ export function ReorderScreen({ titleAm }: { titleAm?: string }) {
 }
 
 function ReorderListPanel() {
+  const unitText = useUnitText();
   const t = useTranslations("inventory");
   const name = useNamer();
   const list = useReorderList();
@@ -96,12 +98,12 @@ function ReorderListPanel() {
                     {name(row.item)}
                   </th>
                   <td className="text-neutral-700">{row.location ? name(row.location) : t("whole_branch")}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums">{qty(row.available, row.item.unit)}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums text-neutral-700">{qty(row.min_qty, row.item.unit)}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums">{qty(row.available, unitText(row.item.unit))}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums text-neutral-700">{qty(row.min_qty, unitText(row.item.unit))}</td>
                   <td className="whitespace-nowrap text-right tabular-nums text-neutral-700">
                     {row.days_of_cover === null ? t("reorder.no_use") : t("reorder.days", { days: trimDecimal(row.days_of_cover) })}
                   </td>
-                  <td className="whitespace-nowrap text-right font-semibold tabular-nums">{qty(row.suggested_qty, row.item.unit)}</td>
+                  <td className="whitespace-nowrap text-right font-semibold tabular-nums">{qty(row.suggested_qty, unitText(row.item.unit))}</td>
                   <td>
                     {row.state === "out" ? (
                       <Chip tone="red" dot>
@@ -124,6 +126,7 @@ function ReorderListPanel() {
 }
 
 function RulesTable({ rows, manage, onEdit }: { rows: ReorderRule[]; manage: boolean; onEdit: (rule: ReorderRule) => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("inventory");
   const name = useNamer();
   const errorText = useErrorText();
@@ -186,8 +189,8 @@ function RulesTable({ rows, manage, onEdit }: { rows: ReorderRule[]; manage: boo
                     {itemName}
                   </th>
                   <td className="text-neutral-700">{rule.location ? name(rule.location) : t("whole_branch")}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums">{qty(rule.min_qty, rule.item.unit)}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums">{qty(rule.reorder_qty, rule.item.unit)}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums">{qty(rule.min_qty, unitText(rule.item.unit))}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums">{qty(rule.reorder_qty, unitText(rule.item.unit))}</td>
                   <td>
                     {rule.is_active ? (
                       <Chip tone="positive" dot>
@@ -245,6 +248,7 @@ function RulesTable({ rows, manage, onEdit }: { rows: ReorderRule[]; manage: boo
 }
 
 function RuleForm({ editing, onDone }: { editing: ReorderRule | null; onDone: () => void }) {
+  const unitText = useUnitText();
   const t = useTranslations();
   const ti = useTranslations("inventory");
   const name = useNamer();
@@ -323,10 +327,10 @@ function RuleForm({ editing, onDone }: { editing: ReorderRule | null; onDone: ()
             </Select>
           )}
         </Field>
-        <Field label={ti("reorder.min")} hint={unit ? ti("reorder.in_unit", { unit }) : undefined} error={fieldError("min_qty")}>
+        <Field label={ti("reorder.min")} hint={unit ? ti("reorder.in_unit", { unit: unitText(unit) }) : undefined} error={fieldError("min_qty")}>
           {(props) => <TextInput {...props} controlSize="md" inputMode="decimal" value={min} onChange={(event) => setMin(event.target.value)} />}
         </Field>
-        <Field label={ti("reorder.order_qty")} hint={unit ? ti("reorder.in_unit", { unit }) : undefined} error={fieldError("reorder_qty")}>
+        <Field label={ti("reorder.order_qty")} hint={unit ? ti("reorder.in_unit", { unit: unitText(unit) }) : undefined} error={fieldError("reorder_qty")}>
           {(props) => <TextInput {...props} controlSize="md" inputMode="decimal" value={order} onChange={(event) => setOrder(event.target.value)} />}
         </Field>
         </div>

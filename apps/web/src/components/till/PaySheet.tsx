@@ -509,17 +509,22 @@ export function PaySheet({
         <p id={blockId} role="status" aria-label={t("block_label")} className={block ? "text-base font-medium text-amber-900" : "sr-only"}>
           {block ? issueText(t, block, currency) : ""}
         </p>
-        <Button
-          type="button"
-          size="xl"
-          className="w-full"
-          disabled={block !== null || pending}
-          aria-describedby={block ? blockId : undefined}
-          onClick={() => void complete()}
-        >
-          <Check className="size-[22px]" strokeWidth={2.2} aria-hidden="true" />
-          {pending ? t("paying") : t("complete")}
-        </Button>
+        {/* in the dialog (a phone, a tablet held upright) Complete stays at the sheet's foot while the rows above scroll, clear of the
+            keyboard (the page shrinks with it: interactive-widget=resizes-content) and of the home bar (the dialog's padding); inline beside the
+            waiting list it ends the column as before (ADR 0033) */}
+        <div className={inline ? undefined : "sticky bottom-0 z-10 bg-white pt-3 shadow-[0_-14px_12px_-12px_rgb(0_0_0/0.10)]"}>
+          <Button
+            type="button"
+            size="xl"
+            className="w-full"
+            disabled={block !== null || pending}
+            aria-describedby={block ? blockId : undefined}
+            onClick={() => void complete()}
+          >
+            <Check className="size-[22px]" strokeWidth={2.2} aria-hidden="true" />
+            {pending ? t("paying") : t("complete")}
+          </Button>
+        </div>
       </div>
     );
   }

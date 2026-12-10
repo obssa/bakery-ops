@@ -129,6 +129,6 @@ it('registers the two batch types with their channels and keys, and writes their
         ->and(NotificationTypes::deepLink('batch_done', $done))->toBe('/production?request=51');
     $am = $text->render('batch_done', $done);
     expect($am->title->am)->toBe('ምርት ተጠናቀቀ፡ ብላክ ፎረስት ኬክ')
-        ->and($am->body->am)->toBe('10 pcs ብላክ ፎረስት ኬክ በየኬክ ክፍል ተዘጋጅቷል፣ 2 pcs ባከነ።')
-        ->and($text->render('batch_pending_confirmation', $pending)->body->am)->toBe('10 pcs ብላክ ፎረስት ኬክ በየኬክ ክፍል ተዘጋጅቷል፣ 2 pcs ባከነ። ያረጋግጡ ወይም ይመልሱ።');
+        ->and($am->body->am)->toBe('10 ፍሬ ብላክ ፎረስት ኬክ በየኬክ ክፍል ተዘጋጅቷል፣ 2 ፍሬ ባከነ።')
+        ->and($text->render('batch_pending_confirmation', $pending)->body->am)->toBe('10 ፍሬ ብላክ ፎረስት ኬክ በየኬክ ክፍል ተዘጋጅቷል፣ 2 ፍሬ ባከነ። ያረጋግጡ ወይም ይመልሱ።');
 });

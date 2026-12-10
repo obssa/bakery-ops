@@ -6,6 +6,7 @@ namespace App\Modules\Orders\Contracts;
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Orders\Enums\LineStatus;
+use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Http\Resources\OrderLineResource;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderEvent;
@@ -126,7 +127,9 @@ final class Tickets
         $tickets = [];
         foreach ($ids as $orderId) {
             $order = $orders->get($orderId);
-            if (! $order instanceof Order) {
+            // an order still open is the waiter's cart: its lines carry their station and status `queued` before the send, but the
+            // kitchen sees an order only once it is sent
+            if (! $order instanceof Order || $order->status === OrderStatus::Open) {
                 continue;
             }
             $name = $owners->get($order->owner_user_id);

@@ -11,7 +11,7 @@ import { currentCounts, phaseOf } from "@/lib/counts";
 import { useErrorText } from "@/lib/errors";
 import { authed, useSession } from "@/lib/session";
 import { useActiveStation } from "@/lib/station";
-import { useStationHeader } from "@/lib/topBar";
+import { BAR_LABEL, useStationHeader } from "@/lib/topBar";
 import { useClock, useIsoDay } from "@/lib/useDates";
 import { ICON_STROKE } from "../icons";
 import { StationHeaderActions } from "../StationHeaderActions";
@@ -131,7 +131,7 @@ function Loaded({ shiftId, titleAm }: { shiftId: number; titleAm?: string }) {
     <StationHeaderActions>
       <Button type="button" variant="secondary" size="md" onClick={() => router.back()}>
         <ArrowLeft className="size-[18px]" strokeWidth={ICON_STROKE} aria-hidden="true" />
-        {ts("count_back")}
+        <span className={BAR_LABEL}>{ts("count_back")}</span>
       </Button>
     </StationHeaderActions>
   );

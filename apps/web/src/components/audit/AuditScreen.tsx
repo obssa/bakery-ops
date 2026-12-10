@@ -35,7 +35,7 @@ import { useErrorText } from "@/lib/errors";
 import { businessToday } from "@/lib/orderNo";
 import { can, useSession } from "@/lib/session";
 import { useDateFormat } from "@/lib/useDates";
-import { ACTIONS_CELL, EmptyRow, Notice, TableCard, Toolbar, ToolbarField, ToolbarSelect } from "../admin/kit";
+import { ACTIONS_CELL, EmptyRow, Notice, PhoneFilters, TableCard, Toolbar, ToolbarField, ToolbarSelect } from "../admin/kit";
 import { LoadingRows } from "../admin/rows";
 import { addisStamp, saveBlob } from "../payments/shared";
 import { Alert, Button, PageHeader } from "../ui";
@@ -79,9 +79,10 @@ export function AuditScreen({ titleAm }: { titleAm?: string }) {
         twin={titleAm ? { text: titleAm, lang: "am" } : undefined}
         actions={exporter ? <ExportButtons filters={filters} query={query} /> : undefined}
       />
+      {/* two siblings with one key confuse React: after Apply the old form stayed beside the new one */}
       <div className="flex flex-col gap-6">
-        <FilterForm key={queryKey} filters={filters} onApply={(next) => go(auditFilterParams(next))} onClear={() => go({})} />
-        <AuditList key={queryKey} query={query} onOpen={(id) => go({ ...query, id: String(id) })} />
+        <FilterForm key={`filters-${queryKey}`} filters={filters} onApply={(next) => go(auditFilterParams(next))} onClear={() => go({})} />
+        <AuditList key={`list-${queryKey}`} query={query} onOpen={(id) => go({ ...query, id: String(id) })} />
       </div>
       {openId !== null ? <EntryDrawer key={openId} id={openId} onClose={() => go(query)} /> : null}
     </>
@@ -307,100 +308,102 @@ function FilterForm({ filters, onApply, onClear }: { filters: AuditFilters; onAp
   const stations = [...workStations].sort((a, b) => a.station_id - b.station_id);
   const stationKnown = stations.some((station) => String(station.station_id) === draft.stationId);
   return (
-    <form role="search" aria-label={t("filters.title")} onSubmit={onSubmit} className="flex flex-col gap-2.5" noValidate>
-      <Toolbar className="items-start">
-        <ToolbarField label={t("filters.from")} type="date" value={draft.from} error={issue === "dates" ? t("filters.issue_dates") : undefined} onChange={(event) => set("from", event.target.value)} />
-        <ToolbarField label={t("filters.to")} type="date" value={draft.to} onChange={(event) => set("to", event.target.value)} />
-        <ToolbarSelect label={t("filters.person")} title={t("filters.person_hint")} value={draft.actorId} onChange={(event) => set("actorId", event.target.value)}>
-          <option value="">{t("filters.anyone")}</option>
-          {people.map((person) => (
-            <option key={person.id} value={String(person.id)}>
-              {names.person(person)}
-            </option>
-          ))}
-        </ToolbarSelect>
-        <ToolbarSelect label={t("filters.station")} value={draft.stationId} onChange={(event) => set("stationId", event.target.value)}>
-          <option value="">{t("filters.any_station")}</option>
-          {stations.map((station) => (
-            <option key={station.station_id} value={String(station.station_id)}>
-              {locale === "am" ? station.name_am || station.name_en : station.name_en || station.name_am}
-            </option>
-          ))}
-          {draft.stationId && !stationKnown ? <option value={draft.stationId}>{t("station_no", { id: draft.stationId })}</option> : null}
-        </ToolbarSelect>
-      </Toolbar>
-      <Toolbar className="items-start">
-        <ToolbarSelect label={t("filters.action")} className="w-60" value={draft.actionPick} onChange={(event) => set("actionPick", event.target.value)}>
-          <option value="">{t("filters.any_action")}</option>
-          {ACTION_PREFIXES.map((prefix) => (
-            <option key={prefix} value={prefix}>
-              {t("filters.prefix_option", { name: t(`prefix.${prefix.slice(0, -1)}`), prefix })}
-            </option>
-          ))}
-          <option value={OTHER}>{t("filters.other_action")}</option>
-        </ToolbarSelect>
-        {draft.actionPick === OTHER ? (
+    <PhoneFilters>
+      <form role="search" aria-label={t("filters.title")} onSubmit={onSubmit} className="flex flex-col gap-2.5" noValidate>
+        <Toolbar className="items-start">
+          <ToolbarField label={t("filters.from")} type="date" value={draft.from} error={issue === "dates" ? t("filters.issue_dates") : undefined} onChange={(event) => set("from", event.target.value)} />
+          <ToolbarField label={t("filters.to")} type="date" value={draft.to} onChange={(event) => set("to", event.target.value)} />
+          <ToolbarSelect label={t("filters.person")} title={t("filters.person_hint")} value={draft.actorId} onChange={(event) => set("actorId", event.target.value)}>
+            <option value="">{t("filters.anyone")}</option>
+            {people.map((person) => (
+              <option key={person.id} value={String(person.id)}>
+                {names.person(person)}
+              </option>
+            ))}
+          </ToolbarSelect>
+          <ToolbarSelect label={t("filters.station")} value={draft.stationId} onChange={(event) => set("stationId", event.target.value)}>
+            <option value="">{t("filters.any_station")}</option>
+            {stations.map((station) => (
+              <option key={station.station_id} value={String(station.station_id)}>
+                {locale === "am" ? station.name_am || station.name_en : station.name_en || station.name_am}
+              </option>
+            ))}
+            {draft.stationId && !stationKnown ? <option value={draft.stationId}>{t("station_no", { id: draft.stationId })}</option> : null}
+          </ToolbarSelect>
+        </Toolbar>
+        <Toolbar className="items-start">
+          <ToolbarSelect label={t("filters.action")} className="w-60" value={draft.actionPick} onChange={(event) => set("actionPick", event.target.value)}>
+            <option value="">{t("filters.any_action")}</option>
+            {ACTION_PREFIXES.map((prefix) => (
+              <option key={prefix} value={prefix}>
+                {t("filters.prefix_option", { name: t(`prefix.${prefix.slice(0, -1)}`), prefix })}
+              </option>
+            ))}
+            <option value={OTHER}>{t("filters.other_action")}</option>
+          </ToolbarSelect>
+          {draft.actionPick === OTHER ? (
+            <ToolbarField
+              label={t("filters.action_text")}
+              title={t("filters.action_text_hint")}
+              value={draft.actionText}
+              maxLength={ACTION_MAX}
+              onChange={(event) => set("actionText", event.target.value)}
+            />
+          ) : null}
+          <ToolbarSelect label={t("filters.subject")} className="w-52" value={draft.subjectPick} onChange={(event) => set("subjectPick", event.target.value)}>
+            <option value="">{t("filters.any_subject")}</option>
+            {SUBJECT_CHOICES.map((kind) => (
+              <option key={kind} value={kind}>
+                {t(`subject.${kind}`)}
+              </option>
+            ))}
+            <option value={OTHER}>{t("filters.other_subject")}</option>
+          </ToolbarSelect>
+          {draft.subjectPick === OTHER ? (
+            <ToolbarField
+              label={t("filters.subject_text")}
+              title={t("filters.subject_text_hint")}
+              value={draft.subjectText}
+              maxLength={SUBJECT_TYPE_MAX}
+              onChange={(event) => set("subjectText", event.target.value)}
+            />
+          ) : null}
           <ToolbarField
-            label={t("filters.action_text")}
-            title={t("filters.action_text_hint")}
-            value={draft.actionText}
-            maxLength={ACTION_MAX}
-            onChange={(event) => set("actionText", event.target.value)}
+            label={t("filters.subject_id")}
+            inputMode="numeric"
+            value={draft.subjectId}
+            maxLength={10}
+            size={8}
+            error={issue === "subject_id" ? t("filters.issue_id") : undefined}
+            onChange={(event) => set("subjectId", event.target.value)}
           />
-        ) : null}
-        <ToolbarSelect label={t("filters.subject")} className="w-52" value={draft.subjectPick} onChange={(event) => set("subjectPick", event.target.value)}>
-          <option value="">{t("filters.any_subject")}</option>
-          {SUBJECT_CHOICES.map((kind) => (
-            <option key={kind} value={kind}>
-              {t(`subject.${kind}`)}
-            </option>
-          ))}
-          <option value={OTHER}>{t("filters.other_subject")}</option>
-        </ToolbarSelect>
-        {draft.subjectPick === OTHER ? (
           <ToolbarField
-            label={t("filters.subject_text")}
-            title={t("filters.subject_text_hint")}
-            value={draft.subjectText}
-            maxLength={SUBJECT_TYPE_MAX}
-            onChange={(event) => set("subjectText", event.target.value)}
+            label={t("filters.shift_id")}
+            inputMode="numeric"
+            value={draft.shiftId}
+            maxLength={10}
+            size={8}
+            error={issue === "shift_id" ? t("filters.issue_id") : undefined}
+            onChange={(event) => set("shiftId", event.target.value)}
           />
-        ) : null}
-        <ToolbarField
-          label={t("filters.subject_id")}
-          inputMode="numeric"
-          value={draft.subjectId}
-          maxLength={10}
-          size={8}
-          error={issue === "subject_id" ? t("filters.issue_id") : undefined}
-          onChange={(event) => set("subjectId", event.target.value)}
-        />
-        <ToolbarField
-          label={t("filters.shift_id")}
-          inputMode="numeric"
-          value={draft.shiftId}
-          maxLength={10}
-          size={8}
-          error={issue === "shift_id" ? t("filters.issue_id") : undefined}
-          onChange={(event) => set("shiftId", event.target.value)}
-        />
-        <Button type="submit" size="md">
-          {t("filters.apply")}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="md"
-          onClick={() => {
-            setDraft(draftOf(NO_AUDIT_FILTERS));
-            setIssue(null);
-            onClear();
-          }}
-        >
-          {t("filters.clear")}
-        </Button>
-      </Toolbar>
-    </form>
+          <Button type="submit" size="md">
+            {t("filters.apply")}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="md"
+            onClick={() => {
+              setDraft(draftOf(NO_AUDIT_FILTERS));
+              setIssue(null);
+              onClear();
+            }}
+          >
+            {t("filters.clear")}
+          </Button>
+        </Toolbar>
+      </form>
+    </PhoneFilters>
   );
 }
 

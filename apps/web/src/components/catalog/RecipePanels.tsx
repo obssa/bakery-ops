@@ -12,6 +12,7 @@ import { compareDecimal, isQuantityText, scaleDecimal, subtractDecimal, trimDeci
 import { useErrorText } from "@/lib/errors";
 import { authed, can, useSession } from "@/lib/session";
 import { useDateFormat } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { formatWhen } from "../production/RequestCard";
 import { focusRing } from "../styles";
 import { Alert, Badge, Button, Field, IconButton, Panel, Select, Status, TextInput } from "../ui";
@@ -195,10 +196,11 @@ function Figure({ label, value, note, action }: { label: string; value: string; 
 }
 
 function CostLines({ cost, names }: { cost: RecipeCost; names: Map<number, string> }) {
+  const unitText = useUnitText();
   const t = useTranslations("recipe");
   const locale = useLocale() as Locale;
   return (
-    <div className="mt-5 overflow-x-auto">
+    <div className="mt-5 relative overflow-x-auto">
       <table className="w-full border-collapse text-left text-base">
         <caption className="sr-only">{t("cost_lines", { version: cost.version })}</caption>
         <thead>
@@ -213,7 +215,7 @@ function CostLines({ cost, names }: { cost: RecipeCost; names: Map<number, strin
           {cost.lines.map((line) => (
             <tr key={line.ingredient.id} className="border-b border-neutral-100 last:border-0">
               <td className="py-2 pr-4">{(locale === "am" ? line.ingredient.name_am : line.ingredient.name_en) ?? names.get(line.ingredient.id) ?? `#${line.ingredient.id}`}</td>
-              <td className="py-2 pr-4">{`${trimDecimal(line.qty_base)} ${line.unit}`}</td>
+              <td className="py-2 pr-4">{`${trimDecimal(line.qty_base)} ${unitText(line.unit)}`}</td>
               <td className="py-2 pr-4">{line.unit_cost ?? <Badge tone="amber">{t("missing")}</Badge>}</td>
               <td className="py-2">{line.line_cost ?? "—"}</td>
             </tr>
@@ -231,7 +233,7 @@ function History({ rows, viewed, onView }: { rows: { version: number; is_active:
   const t = useTranslations("recipe");
   return (
     <Panel title={t("history")}>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-left text-base">
           <caption className="sr-only">{t("history_caption")}</caption>
           <thead>
@@ -267,6 +269,7 @@ function History({ rows, viewed, onView }: { rows: { version: number; is_active:
 }
 
 function VersionView({ product, version, onStartFrom }: { product: Item; version: number; onStartFrom: (recipe: Recipe) => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("recipe");
   const tc = useTranslations("common");
   const locale = useLocale() as Locale;
@@ -285,10 +288,10 @@ function VersionView({ product, version, onStartFrom }: { product: Item; version
       ) : (
         <div className="space-y-4">
           <p className="text-base text-neutral-800">
-            {t("yield_line", { qty: trimDecimal(recipe.data.yield_qty ?? "0"), unit: recipe.data.yield_unit_code ?? "" })}
+            {t("yield_line", { qty: trimDecimal(recipe.data.yield_qty ?? "0"), unit: unitText(recipe.data.yield_unit_code ?? "") })}
             {recipe.data.change_note ? ` · ${recipe.data.change_note}` : ""}
           </p>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full border-collapse text-left text-base">
               <caption className="sr-only">{t("lines_caption", { version })}</caption>
               <thead>
@@ -303,7 +306,7 @@ function VersionView({ product, version, onStartFrom }: { product: Item; version
                 {recipe.data.lines.map((line) => (
                   <tr key={line.id} className="border-b border-neutral-100 last:border-0">
                     <td className="py-2 pr-4">{names.get(line.ingredient_item_id) ?? `#${line.ingredient_item_id}`}</td>
-                    <td className="py-2 pr-4">{`${trimDecimal(line.qty)} ${line.unit_code}`}</td>
+                    <td className="py-2 pr-4">{`${trimDecimal(line.qty)} ${unitText(line.unit_code)}`}</td>
                     <td className="py-2 pr-4">{`${trimDecimal(line.waste_pct)}%`}</td>
                     <td className="py-2">{line.is_optional ? t("yes") : t("no")}</td>
                   </tr>
@@ -353,6 +356,7 @@ const STEP_ROW =
   "@2xl:items-center @2xl:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] @2xl:[grid-template-areas:'no_en_am_del']";
 
 function PublishForm({ product, base, first, onPublished }: { product: Item; base: Recipe | null; first: boolean; onPublished: () => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("recipe");
   const tc = useTranslations("common");
   const locale = useLocale() as Locale;
@@ -405,7 +409,7 @@ function PublishForm({ product, base, first, onPublished }: { product: Item; bas
 
   const unitOptions = (units.data ?? []).map((unit) => (
     <option key={unit.id} value={unit.id}>
-      {unit.code}
+      {unitText(unit.code)}
     </option>
   ));
 
@@ -490,6 +494,7 @@ function PublishForm({ product, base, first, onPublished }: { product: Item; bas
  * not published yet, so this is labelled a preview; the production card shows the server's figures for a real request.
  */
 function ScaledPreview({ locale, yieldQty, lines, previewQty, onQty, unitCode, nameOf }: { locale: Locale; yieldQty: string; lines: DraftLine[]; previewQty: string; onQty: (qty: string) => void; unitCode: (unitId: string) => string; nameOf: (id: string) => string }) {
+  const unitText = useUnitText();
   const t = useTranslations("recipe");
   const ready = isQuantityText(previewQty) && isQuantityText(yieldQty) && compareDecimal(yieldQty, "0") > 0;
   return (
@@ -512,7 +517,7 @@ function ScaledPreview({ locale, yieldQty, lines, previewQty, onQty, unitCode, n
               {lines.map((line) => (
                 <tr key={line.key} className="border-b border-neutral-100 last:border-0" lang={locale}>
                   <td className="py-2 pr-3">{line.ingredient ? nameOf(line.ingredient) : "—"}</td>
-                  <td className="py-2">{isQuantityText(line.qty) ? `${trimDecimal(scaleDecimal(line.qty, previewQty, yieldQty))} ${unitCode(line.unit)}` : "—"}</td>
+                  <td className="py-2">{isQuantityText(line.qty) ? `${trimDecimal(scaleDecimal(line.qty, previewQty, yieldQty))} ${unitText(unitCode(line.unit))}` : "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -11,6 +11,7 @@ import type { FeedSnapshot } from "@/lib/live/feed";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { useClock, useIsoDay } from "@/lib/useDates";
 import { countWait } from "@/lib/waiting";
+import { useUnitText } from "@/lib/useUnitText";
 import { Notice } from "../admin/kit";
 import { Chip, HelpTip, Skeleton } from "../ui";
 import { buttonClass } from "../styles";
@@ -33,6 +34,7 @@ import { itemName } from "./CountLines";
 const SHOWN_LINES = 4;
 
 function Row({ row }: { row: QueueRow }) {
+  const unitText = useUnitText();
   const clock = useClock();
   const isoDay = useIsoDay();
   const t = useTranslations("counts");
@@ -80,7 +82,7 @@ function Row({ row }: { row: QueueRow }) {
             <li key={line.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
               <span className="font-medium text-neutral-900">{itemName(line, locale)}</span>
               <span className="tabular-nums text-neutral-700">
-                {trimDecimal(line.expected_qty ?? "0")} → {trimDecimal(line.counted_qty ?? "0")} {line.item.unit}{" "}
+                {trimDecimal(line.expected_qty ?? "0")} → {trimDecimal(line.counted_qty ?? "0")} {unitText(line.item.unit)}{" "}
                 <strong className="font-semibold text-neutral-900">{signedQuantity(line.variance_qty ?? varianceOf(line))}</strong>
               </span>
             </li>

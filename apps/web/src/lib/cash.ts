@@ -50,6 +50,18 @@ export function toBank(counted: string, floatLeft: string | null): string | null
   return floatLeft === null ? null : subtractDecimal(counted, floatLeft, 2);
 }
 
+/**
+ * The cash paid in and the cash given back in refunds behind a shift's net figure (the API's cash_sales_total is payments less refunds;
+ * the cash channel's own sum is the payments alone). Null when nothing was given back, or when the cash channel is not listed: the net
+ * figure then stands on its own.
+ */
+export function cashRefundsOf(net: string | null, channels: { code: string; sum: string }[]): { taken: string; refunds: string } | null {
+  const taken = channels.find((row) => row.code === "cash")?.sum;
+  if (net === null || taken === undefined) return null;
+  const refunds = subtractDecimal(taken, net, 2);
+  return compareDecimal(refunds, "0", 2) > 0 ? { taken, refunds } : null;
+}
+
 export interface CashReview {
   /** counted minus expected, as the server worked it out */
   variance: string;

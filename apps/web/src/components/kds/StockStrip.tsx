@@ -9,6 +9,7 @@ import { useErrorText } from "@/lib/errors";
 import { createStripFeed } from "@/lib/live/stations";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { RequestTransferSheet } from "../inventory/RequestTransferSheet";
 import { focusRing } from "../styles";
 import { Alert } from "../ui";
@@ -31,6 +32,7 @@ const CHIP: Record<StockState, string> = {
 };
 
 export function StockStrip({ stationId }: { stationId: number }) {
+  const unitText = useUnitText();
   const t = useTranslations("stations");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
@@ -76,7 +78,8 @@ export function StockStrip({ stationId }: { stationId: number }) {
             ) : rows.length === 0 ? (
               <p className="text-[15px] text-night-text-muted">{t("strip_empty")}</p>
             ) : (
-              <ul className="flex max-h-[7.5rem] flex-wrap gap-2 overflow-y-auto">
+              // three whole rows of 44 px chips (the 8 a strip holds fit in three on a tablet), never a row cut in half; more scroll
+              <ul className="flex max-h-[9.25rem] flex-wrap gap-2 overflow-y-auto">
                 {rows.map((row) => {
                   const name = locale === "am" ? row.item.name_am : row.item.name_en;
                   return (
@@ -84,11 +87,11 @@ export function StockStrip({ stationId }: { stationId: number }) {
                       <span>
                         {name}
                         <span aria-hidden="true"> · </span>
-                        <span className="tabular-nums">{t("available", { qty: trimDecimal(row.available), unit: row.unit })}</span>
+                        <span className="tabular-nums">{t("available", { qty: trimDecimal(row.available), unit: unitText(row.unit) })}</span>
                         {row.min_qty !== null ? (
                           <span className="font-medium opacity-90">
                             <span aria-hidden="true"> · </span>
-                            {t("minimum", { qty: trimDecimal(row.min_qty), unit: row.unit })}
+                            {t("minimum", { qty: trimDecimal(row.min_qty), unit: unitText(row.unit) })}
                           </span>
                         ) : null}
                         {row.state !== "ok" ? (

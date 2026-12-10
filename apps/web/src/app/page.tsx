@@ -30,7 +30,7 @@ export default function StartPage() {
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-ground text-neutral-900 antialiased">
+      <body className="min-h-dvh bg-ground text-neutral-900 antialiased">
         <title>{en.app.name}</title>
         <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-16">
           <h1 className="text-2xl font-semibold">{en.app.name}</h1>

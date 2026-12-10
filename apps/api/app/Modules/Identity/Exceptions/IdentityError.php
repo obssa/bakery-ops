@@ -54,6 +54,18 @@ final class IdentityError extends RuntimeException implements DomainRefusal
         return new self('identity.user.inactive', 403);
     }
 
+    /** PATCH /users/{id}: an admin taking away their own admin role or switching off their own account (another admin may). */
+    public static function selfLockout(): self
+    {
+        return new self('identity.user.self_lockout', 409);
+    }
+
+    /** PATCH /users/{id}: a change that would leave the branch without an active admin (demoting or switching off the last one). */
+    public static function lastAdmin(): self
+    {
+        return new self('identity.user.last_admin', 409);
+    }
+
     public static function deviceRequired(): self
     {
         return new self('identity.device.required', 400);

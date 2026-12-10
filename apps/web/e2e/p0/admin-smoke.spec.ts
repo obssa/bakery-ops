@@ -171,10 +171,19 @@ test.describe("p0 admin smoke", () => {
     // exact: a product that is made shows its recipe, whose lines have "Unit, line 1" (phase-6/new-item-recipe); made in batches, the
     // recipe is optional and left empty here
     await form.getByLabel("Unit", { exact: true }).selectOption({ label: "Piece (pcs)" });
+    // made in batches, it is baked at a station (phase-6/setup-gaps); a branch with no station that makes things says so instead
+    const bakedAt = form.getByLabel("Baked at", { exact: true });
+    await expect(bakedAt.or(form.getByText("Add a kitchen, bar, cake room or bakery station first"))).toBeVisible({ timeout: 30_000 });
+    if (await bakedAt.count()) await bakedAt.selectOption({ index: 1 });
     await form.getByRole("button", { name: "Create product" }).click();
     await expect(page.getByRole("status").filter({ hasText: `Created “${bread.en}”.` })).toBeVisible({ timeout: 30_000 });
     await breadcrumb.getByRole("link", { name: "Catalog" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Catalog" })).toBeVisible();
+
+    // the live branch keeps every run's items (thousands by now), so the list is narrowed to this run's by the search (in the browser,
+    // and a Products/Ingredients link may clear it, so it is typed again after each)
+    const narrow = (label: string) => page.getByRole("searchbox", { name: label, exact: true }).fill(run);
+    await narrow("Search the catalog");
 
     // the products, the default: the product with how it is made, not the ingredient
     const items = page.getByRole("table", { name: "Items" });
@@ -184,10 +193,12 @@ test.describe("p0 admin smoke", () => {
     // the kind filter
     await page.getByRole("link", { name: "Ingredients", exact: true }).click();
     await expect(page).toHaveURL(/[?&]kind=ingredient/);
+    await narrow("Search the catalog");
     await expect(items.getByRole("row").filter({ hasText: flour.en })).toContainText(category.en);
     await expect(items.getByRole("row").filter({ hasText: bread.en })).toHaveCount(0);
     await page.getByRole("link", { name: "Products", exact: true }).click();
     await expect(page).toHaveURL(/[?&]kind=product/);
+    await narrow("Search the catalog");
     await expect(items.getByRole("row").filter({ hasText: bread.en })).toBeVisible();
     await expect(items.getByRole("row").filter({ hasText: flour.en })).toHaveCount(0);
 
@@ -199,8 +210,10 @@ test.describe("p0 admin smoke", () => {
     await expect(page.getByRole("heading", { level: 1, name: "ካታሎግ" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "የአስተዳዳሪ ክፍሎች" }).getByRole("link", { name: "ዛሬ", exact: true })).toBeVisible();
     const itemsAm = page.getByRole("table", { name: "ዕቃዎች" });
+    await narrow("ካታሎጉን ፈልግ");
     await expect(itemsAm.getByRole("row").filter({ hasText: bread.am })).toContainText("በጅምላ ተዘጋጅቶ የሚቀመጥ");
     await page.getByRole("link", { name: "ግብዓቶች", exact: true }).click();
+    await narrow("ካታሎጉን ፈልግ");
     await expect(itemsAm.getByRole("row").filter({ hasText: flour.am })).toContainText(category.am);
 
     // and back

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Count, CountLine, Locale, VarianceReason } from "@/lib/api/types";
 import { reviewOf, signedQuantity, varianceOf } from "@/lib/counts";
 import { trimDecimal } from "@/lib/decimal";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Button, Modal } from "../ui";
 import { itemName, reasonName } from "./CountLines";
 
@@ -29,6 +30,7 @@ export function ReviewDialog({
   onSubmit: () => void;
   onClose: () => void;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("counts");
   const locale = useLocale() as Locale;
   const review = reviewOf(count.lines, reasons);
@@ -45,7 +47,7 @@ export function ReviewDialog({
             <li key={line.id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-3 py-2 text-base">
               <span className="font-medium text-neutral-900">{itemName(line, locale)}</span>
               <span className="text-neutral-700">
-                {trimDecimal(line.expected_qty ?? "0")} → {trimDecimal(line.counted_qty ?? "0")} {line.item.unit}{" "}
+                {trimDecimal(line.expected_qty ?? "0")} → {trimDecimal(line.counted_qty ?? "0")} {unitText(line.item.unit)}{" "}
                 <strong className="text-neutral-900">{signedQuantity(varianceOf(line))}</strong>
               </span>
               <span className="w-full text-sm text-neutral-600">

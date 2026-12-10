@@ -1147,6 +1147,277 @@ its actions offers nothing until it is read again.
 
 Claim restated at `96bc39f` (the void dialog reads the payments' own actions before it says nothing can be voided: a settled order lists no void of its own, its payments do); the tag stays on `2f6bbd9`.
 
+**Phones and tablets, the foundations (phase-6/responsive-foundations, ADR 0033; Ramin, 2026-12-04).** Ramin found most screens not
+mobile friendly, even on a large phone, and asked for every page to work on small phones and to be made for tablets, which most staff
+will use. The survey found one layout switch at 1024 px, so a tablet held upright got the phone layout and a tablet on its side lost
+264 px to the sidebar. This PR lays the ground the screens move onto, one PR each after it:
+
+- **Device tiers (ADR 0033):** phone under 600 px, `tab:` from 600, `lg:` from 1024, `desk:` from 1366. `lib/useLayout.ts` answers the
+  same tiers in JS, for behaviour only.
+- **The page:**
+  - `viewport` (device width, `viewport-fit=cover`, the keyboard resizes the layout) and `min-h-dvh`.
+  - The safe-area utilities and touch defaults: no double-tap delay, no tap flash, fields at least 16 px on touch.
+  - `public/manifest.webmanifest` with the app's icons, so a tablet or a phone installs it and opens it standalone.
+  - "Full screen" in the person's menu on a touch screen that can do it.
+- **Dialogs and drawers:** a dialog is a bottom sheet on a phone and a card from 600 px. While one is open, the page behind does not
+  scroll, Tab stays inside it, and a focused field is scrolled above the keyboard (`lib/layers.ts`).
+- **Touch sizes:** section tabs, segments, the search's clear button and the roster's week buttons are 40 px, 44 px on touch. The
+  pad's stepper is 44 px. Every section's tab bar (inventory, payments, shifts, analytics) is one row that scrolls sideways, with the
+  current tab in view, instead of wrapping into rows.
+- **Wall screens stay on:** the kitchen and bar displays and the production board hold a screen wake lock (`lib/useWakeLock.ts`).
+- **Proof:** `screens-responsive` (p6-a11y) opens every page of the access table as the demo admin:
+  - **Widths:** 360 and 390 (en and am, mobile with touch), 768, 820, 1024, 1180 and 1366 (touch), and 1440.
+  - **Fails:** when a page scrolls sideways, naming what sticks out.
+  - **Records:** touch targets under 44 px, and saves every page at 390 and 820 in the artifact "screens".
+- **First run of the sweep:** the catalog and the shift history scrolled sideways on phones. A table's reader-only label (its
+  "Review" column's name) is placed absolutely, and a scroll box that is not `relative` let it out to the page's edge. Every sideways
+  scroll box is now `relative`, and the sweep names such an escaped element.
+
+Claim restated at `ebd42e0`; the tag stays on `2f6bbd9`.
+
+**Phones and tablets, the frames (phase-6/responsive-frames, ADR 0033).** The second part of the series: the two frames every screen
+sits in.
+- **Station bar** (`AppShell` StationBar, the pad, till, kitchen and bar displays, production board and count):
+  - **Sticky and one row from 600 px:** the bar sizes itself from its own width (a container), not the window's.
+  - **Phone:** two short rows.
+  - **Narrower bars:** the title shortens, and the screen's buttons drop their words for their icons, which readers still hear
+    (`lib/topBar.ts` BAR_LABEL). The pad's "My orders" keeps its count beside the icon.
+  - **On a phone,** the language button moves into the person's menu. Signed out, there is no menu, so it stays in the bar.
+- **Admin console** (`AdminFrame`):
+  - **Phone:** a sticky top bar with the menu drawer.
+  - **Tablet portrait (600 to 1023 px):** a rail of icons with short names, the bell and the person's button. The full menu is one tap
+    away in the drawer.
+  - **From 1024 px:** the sidebar, narrower (240 px) up to 1366 px.
+- **The drawer and the bell:** the drawer locks the page behind it and keeps the keyboard inside it. On a phone the bell's panel spans
+  the screen's width.
+
+Claim restated at `ef4ea85`; the tag stays on `2f6bbd9`.
+
+**Phones and tablets, the tables (phase-6/responsive-tables, ADR 0033).** The third part: the admin console's tables, filters and charts.
+- **Every kit table takes one of two shapes from its own box** (`lib/responsiveTable.ts`, `components/admin/kit.tsx` TableCard,
+  InnerTable and the new ResponsiveTableBox):
+  - **Cards:** when the box is under 560 px, or under 80 % of the table's minimum width. Each row is a card: its first cell the title,
+    every other cell a line named by its column (read from the table's own header), its buttons the last line. Readers still hear a
+    table: the parts get their roles explicitly.
+  - **Table:** otherwise. It scrolls sideways with its first column held in place.
+  - **What that gives:** a phone gets cards; a tablet held upright gets cards for the wide tables of figures and the table for the
+    narrow ones.
+- **Hand-made tables join the kit:** the catalog's two lists, a payment method's removed history and a shift's two cash tables.
+- **Filters on a phone:** the audit log's, payments' and reconciliation's filters fold behind one "Show filters" button.
+- **Charts:** narrow bar charts and Today's hourly chart name fewer hours, so the labels never collide.
+
+Claim restated at `09b022d`; the tag stays on `2f6bbd9`.
+
+**Phones and tablets, the stations (phase-6/tablet-stations, ADR 0033).** The fourth part: the screens staff work at all day, shaped for
+a tablet first.
+- **Pad and till order view** (`pad/OrderingSurface.tsx`, `MenuPanel.tsx`):
+  - **Under 1024 px:** the order is a dock at the screen's foot ("N items · total", "View order"). It opens a sheet with the lines and
+    their steppers over the menu, closed by "Hide order", Escape or a tap on the scrim.
+  - **From 1024 px:** a side panel, 300 to 380 px wide.
+  - **The menu:** fills its own width with cards about 156 px wide, so an upright tablet shows four columns.
+- **Till:** in a dialog (a phone, an upright tablet), "Complete payment" stays at the sheet's foot while the rows above scroll. The
+  waiting list is 280 to 360 px wide from 1024 px, which leaves room for the sheet on a 1024 tablet.
+- **Kitchen and bar displays, production board:** on a tablet held upright and on a phone, one lane at a time behind a switcher
+  (New · Cooking · Ready with live counts, a dot on a new ticket), its cards two abreast from 600 px. From 1024 px, all lanes side by
+  side as before.
+- **Shift count:** the count's lines become cards where the table does not fit (the tables kit).
+- **Start page:** larger cards on tablets, with a pressed state for touch.
+- **Touch targets:** 44 px where the sweep found them short: the catalog's row links, the people's on-call boxes, switches on a touch
+  screen, Today's card links. The sweep now counts a field's frame and a card's stretched tap area as what a finger presses.
+- **Table cards:** a column of buttons under a named column (the roster's days) keeps its label. Only an unnamed column is a row's
+  actions.
+- **Station bar after the captures** (they showed the kitchen display's and the production board's names squeezed to a letter at 820 px,
+  and the till's bar four rows tall on a phone):
+  - **Under 56 rem of bar:** the language button moves into the person's menu, the sync chip keeps only its dot, and the screen's Amharic
+    name beside the English one is left out (the Amharic page names the screen in Amharic).
+  - **The till's cash chip:** shows only its figure on a shorter bar; its words are still read.
+- **After each deploy:** a new `@live` smoke (`screens-responsive-live.spec.ts`) opens the start page and Today as the E2E branch's
+  admin at 390 px and 820 px, and fails if either scrolls sideways.
+
+Claim restated at `f8bccba`; the tag stays on `2f6bbd9`.
+
+**A screen that fails says what failed (phase-6/error-screen; Ramin, 2026-12-04).** Ramin's phone showed only the framework's line
+"Application error: a client-side exception has occurred", and a phone has no console to read. The app had no error boundary.
+- **Inside the shell** (`app/[locale]/error.tsx`): the failed screen is replaced under the bar by "Something went wrong on this
+  screen" with Reload and Back to start, in the page's language.
+- **When the shell itself fails** (`app/global-error.tsx`): the same page takes the whole document, its language read from the address.
+- **What failed** (`components/CrashReport.tsx`): one block a photo can carry, holding the error's name and message, the page, and the
+  first lines of where it was thrown. Reload first lets a waiting newer version of the app take over (the service worker's
+  SKIP_WAITING), so a device holding an old copy loads the current one.
+
+Claim restated at `442882b`; the tag stays on `2f6bbd9`.
+
+**The first-time setup from the screens (phase-6/setup-screens; Ramin, 2026-12-09, ADR 0034).** Ramin asked for an in-app guide for
+every role and, most of all, for the admin's first setup. A survey found that a new branch could not be set up from the screens: the API
+had the endpoints, the web had no page for them. This PR adds those pages, so the guide only describes screens that exist.
+- **Admin > People:**
+  - **New station:** offers only the kinds the branch lacks, with names in both languages filled in from the API's defaults.
+  - **Manage**, on each person: their work stations (counts here, oversees batches here) and a new 4-digit pad code, shown once.
+  - **The people table:** shows each person's work stations and whether they have a pad code.
+- **Admin > Inventory:**
+  - **New stock place:** proposes the first kind the branch lacks, with its usual names and station.
+  - **Opening stock (new page, admin only):** the admin types what is on the shelf now. The page writes the difference from what the
+    ledger holds as one `count_adjustment`, and a bought item's opening cost, so saving the same count twice writes nothing. When the
+    chosen place belongs to a station that runs shifts, the page explains the shift rule: start that shift, or count in the store and
+    transfer.
+- **Proof:**
+  - `screens-setup-logic.spec.ts` checks the default names, which items are listed and costed, the base unit, the difference and who may
+    open the page.
+  - `screens-setup.spec.ts` does it all through the pages on the CI stack: a station, a person's work stations and pad code, a place, and
+    an opening count and cost read back from the ledger, then the same count again writes nothing. It also checks the page at 390 px.
+
+Claim restated at `fd72b6d`; the tag stays on `2f6bbd9`.
+
+**The setup checklist, the in-app Help and the setup's last gaps (phase-6/setup-checklist, phase-6/help-center, phase-6/setup-gaps;
+Ramin, 2026-12-09, ADR 0034).** These continue the first-time setup above.
+- **"Set up your bakery":**
+  - The admin's Today shows the setup as 13 steps, in the order they depend on each other.
+  - Each step ticks itself from the branch's own data and links to its page.
+  - The card can be folded and goes away when every step is done.
+  - Admin > System always lists the same steps.
+  - A source that cannot be read leaves its step unknown, and an unknown step alone never keeps the card on screen.
+- **Help, at `/help`:**
+  - It opens for everyone, signed in or not, in both languages.
+  - The Help home has a search over the guides.
+  - The guide page has its contents, numbered steps, Tip and Careful boxes, zoomable pictures and an "Open this page" link.
+  - The first guide is "How the bakery system works". Its "Who does what" table is checked against the API's permission matrix.
+  - Help is linked from the account menus, the admin sidebar, the start page and the sign-in page.
+  - The role guides and the setup guide, with their screenshots, follow in their own PRs.
+- **The gaps the setup guide would otherwise have had to skip:**
+  - **Where a product is made:** "Made at" for a product made to order, so its lines reach the kitchen or bar screen. "Baked at" for one
+    made in batches, so the planner and New batch can ask for it. Both are on the new item page and on the product's page, and the
+    products step waits for both.
+  - **A person after adding them:** their name, role, language, whether they can sign in, and a new password, from Manage. The admin's
+    own role and status stay out of reach there.
+  - **A station after adding it:** its names and its shifts switch, from Edit in the stations table.
+- **Proof:**
+  - `screens-setup-logic.spec.ts` checks the checklist's rules and which station writes a save sends.
+  - `screens-help-logic.spec.ts` checks that every guide word exists in both languages with no English left in the Amharic, every page
+    and link exists, and "Who does what" matches the matrix.
+  - `screens-setup.spec.ts` does the details, the password, the station edit and the checklist through the pages.
+  - `new-item-recipe.spec.ts` creates a product made at a station and reads its station back.
+- **Left open:** the API does not yet refuse an admin who demotes or switches off themselves (or the last admin) through
+  `PATCH /users/{id}`. The screen keeps it out of reach; a server rule is a follow-up.
+
+Claim restated at `30cefd7`; the tag stays on `2f6bbd9`.
+
+The first-time setup guide, linked from the checklist (ADR 0034):
+
+- **The guide:** `help/setup` takes a new bakery from an empty branch to open in 14 sections, in the order the data depends on:
+  - before you start, the first sign-in, the name, logo and clock, stations, stock places;
+  - the menu (categories, ingredients, products, where each is made, the recipe and the price), suppliers, opening stock;
+  - payment methods and the receipt, tables, people (their work stations and pad codes), tablets;
+  - the counting rules, shift times, the roster, low-stock alerts, and a practice round before the first day.
+- **True to the screens:** every button and field the guide names is read from the app's own messages, in both languages. What the
+  ledger refuses is said as it is: a station that runs shifts takes stock only while its shift is open, so the opening count goes into the
+  store, and each station asks the store for its share once its first shift is open.
+- **From the checklist:** each step of "Set up your bakery" links to its step of the guide, and the card to the whole guide;
+  `screens-help-logic.spec.ts` checks that every such link lands on a step the guide has.
+- **The specs that make a product in batches** through the form (the refund settings, the admin smoke) now choose its Baked at station,
+  as the page asks since the gaps above.
+- **Pictures:** the guide reads without them for now; they come from a capture spec run on a fresh branch on CI, in their own PR.
+
+Claim restated at `e6270ff`; the tag stays on `2f6bbd9`.
+
+screens-setup read a person's language back through `GET /users/{id}`, which the API does not have (405); it reads the people list.
+
+Claim restated at `45503a6`; the tag stays on `2f6bbd9`.
+
+The setup guide's pictures, made on CI (ADR 0034, decision 4):
+
+- **`screens-guide-setup.spec.ts`** sets up a brand-new "Guide Bakery" branch (its admin made by `e2e.yml`, CI-only credentials like the
+  E2E admin) in the guide's order, and photographs each of its 28 steps in English and Amharic at 1180 x 820, with numbered markers over
+  the controls the text names. It ends on the setup checklist reading 13 of 13: the proof that a new bakery can be set up from the screens.
+- **The pictures** go up in the `screens` artifact; `scripts/guide_shots.py` turns them into WebP under `public/help/`, which the owner
+  reviews and commits (the pipeline never commits).
+- **Offline:** the service worker leaves `out/help/` out of the precache and keeps a picture once a page has shown it (`help-images`,
+  StaleWhileRevalidate); `web-build` checks both, and that the help pages are in the export.
+
+Claim restated at `981effe`; the tag stays on `2f6bbd9`.
+
+The setup guide's pictures, committed:
+
+- **56 WebP pictures** (28 steps in English and Amharic, 2.8 MB, none over 250 KB) under `public/help/<locale>/setup/`, each reviewed
+  by eye. The capture spec was corrected until every marked control is in its picture: the first control's label kept clear of the top,
+  every number drawn above every ring, the clock waiting for the health panel, and the receipt and the transfer dialog photographed in
+  taller windows so their last buttons stay in view.
+- **`guides.ts`** marks those 28 steps `shot: true`, so the guide pages show them; `screens-help-logic.spec.ts` checks each has its
+  file in both languages and stays small.
+- **The @live job** may take 45 minutes: its runs take 23 to 29, and a single retry cancelled it at 30.
+
+Claim restated at `e940d05`; the tag stays on `2f6bbd9`.
+
+A branch always keeps an active admin (found while writing the admin's guide):
+
+- **`PATCH /users/{id}`** refuses an admin taking away their own admin role or switching off their own account (409
+  `identity.user.self_lockout`; another admin may do it), and refuses demoting or switching off the branch's last active admin, whoever
+  asks, a manager given `people.manage` as an override included (409 `identity.user.last_admin`). Admins who are switched off, and those
+  of other branches, do not count. The check runs inside the audited write with the branch's admins locked, so two admins demoting each
+  other at once cannot both pass. The person drawer already disabled these controls on one's own row and shows the API's message for
+  the rest; the API now holds the rule.
+- **Switching a person off or giving them a new password ends their sessions:** their bearer tokens are deleted, so a tablet signed in
+  as them gets a 401 and goes back to the sign-in page (before, a switched-off person's tablet stayed signed in and every call was
+  refused with a 403, and an old password's sessions went on). Someone changing their own password keeps the session they changed it in.
+- Messages in English and Amharic; three feature tests in `UsersEndpointsTest`.
+- The `@live` admin smoke narrows the catalog to its own run with the search box before looking up a row: the live catalog holds
+  thousands of items left by earlier runs, and the unfiltered lookups timed out. The setup screens spec, which gives the shared waiter a
+  new password through the person drawer, now drops the sessions the test run keeps for them (in the worker and in the run's token
+  file), since that password ends them.
+
+Claim restated at `d9453fd`; the tag stays on `2f6bbd9`.
+
+A wrong pad code locks only that waiter (Ramin, 2026-12-10: "the lock is per waiter and not every waiter; a manager clears the tablet
+lock; manager closes shifts too"), ADR 0035:
+
+- **The pad asks who you are, then your code.** `POST /short-code/verify` with `user_id` counts a wrong code against that person only
+  (`short_code_attempts`, `pin_locked_until`); the tablet's own count is neither checked nor raised, so after five wrong codes that waiter
+  waits 15 minutes while the others keep unlocking the same pad. A code sent without a name (an older client) still locks the tablet.
+- **`GET /short-code/people`** lists the branch's people holding a code, by name, each with the seconds their lock still runs; the names
+  step shows a lock on a locked person's button.
+- **A manager clears a lock:** `POST /short-code/clear-lock` with `{ user_id?, pin }` and an Idempotency-Key. The PIN must hold the new
+  `pad.clear_lock` (manager and admin, granted by a migration since a deploy runs no seeder), checked with `Access::verifyPinFor`, which
+  locks the prompt after wrong PINs as for voids and refunds. It lifts the person's lock and this tablet's own, in one audit row that
+  names the pad account as actor and the manager as acting user. The lock screen shows how many minutes are left and "A manager can clear
+  it". Pest in `PadLockClearTest`; the `@live` pad flow locks one waiter, unlocks the pad as another person, refuses a waiter's PIN and
+  clears the lock with the manager's.
+- **Managers close shifts:** already so (they count at every station through `stations.all`, and `CloseShiftTest` covers a manager
+  closing any station's shift); the action's description now says so instead of naming `shifts.manage`, which is the admin's.
+
+Claim restated at `586c928`; the tag stays on `2f6bbd9`.
+
+A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for every role), ADR 0034:
+
+- **Seven guides** under Help, in English and Amharic: Admin (daily), Manager, Cashier, Waiter, Kitchen and bar, Bakers, and Common
+  problems (40 problems, each with what to do). Each says what the role can open, the start of the shift, the main jobs step by step,
+  the end of the shift and what to do when something goes wrong; the text names each control as the screen shows it.
+- **"Guide for this page"** beside the title of each admin page opens the part of a guide that explains it (`lib/help/pageGuides.ts`;
+  `screens-help-logic.spec.ts` checks every route and anchor).
+- **Pictures:** `e2e/p6/screens-guide-roles.spec.ts` takes them on CI as each demo role, on Addis time; `shoot()` now refuses a
+  picture whose marked control is cut off or under a sticky bar, naming the marker.
+- **Found while writing them, fixed:** the kitchen and bar rail showed an order the waiter had not sent; the audit log kept two filter
+  forms after Apply; the notifications for a count and the chain check now open their pages; the planner's notice and the System page's
+  intro were corrected; the stock strip shows three whole rows (a third row was cut in half); a control's name in a guide wraps on a
+  phone; Start on the production board no longer said to check the ingredients.
+- **The pictures are in:** 73 steps of the six role guides carry one in each language, and the setup guide's were retaken (the English
+  one of the bakery's name is kept). Each number sits by its own control, and a page is scrolled no further than its marked controls
+  need. Known and small: some pictures cut an unmarked card at the bottom edge, and a few are taller than a tablet's screen.
+- **Found in the pictures, fixed:** Today's "Sales by hour" cut the words morning and afternoon to "m…" and "aft…".
+
+Claim restated at `5cd4453`; the tag stays on `2f6bbd9`.
+
+Amharic units and cash refunds in plain words (Ramin agreed, 2026-12-10):
+
+- **Units:** Amharic screens, notifications and the pad's shortfall message say ፍሬ, ቁራጭ and ትሪ where they showed the codes pcs, slice
+  and tray (`lib/useUnitText.ts`, `Shared/I18n/UnitText.php`). Grams, millilitres and the rest keep their symbols, English keeps its
+  codes, and nothing stored changed.
+- **Cash refunds:** the till's cash widget, the cash declaration and the cash summary say how much was given back in cash refunds when
+  there were any, so the expected cash can be added up by hand. No figure changed.
+- **The guides' pictures were retaken** with both changes, and each number now sits on the edge of its own control, also inside another
+  marked area (the English one of the bakery's name is kept). The picture script frames a page again when something above loads late.
+- **Open with Ramin:** a native speaker's read-through of the Amharic guides and of the new refund wording.
+
+Claim restated at `e4866d3`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the

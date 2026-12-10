@@ -31,6 +31,18 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   "/production": { anyOf: ["production.view"] },
   "/shifts/count": { anyOf: ["shifts.view"] },
 
+  // Help (ADR 0034): open to anyone; a signed-out reader opens it too (the pages have no guard)
+  "/help": { anyOf: [] },
+  "/help/how-it-works": { anyOf: [] },
+  "/help/setup": { anyOf: [] },
+  "/help/admin": { anyOf: [] },
+  "/help/manager": { anyOf: [] },
+  "/help/cashier": { anyOf: [] },
+  "/help/waiter": { anyOf: [] },
+  "/help/kitchen-bar": { anyOf: [] },
+  "/help/bakers": { anyOf: [] },
+  "/help/problems": { anyOf: [] },
+
   "/admin": { anyOf: [], console: true },
   "/admin/catalog": { anyOf: ["catalog.view"] },
   "/admin/catalog/new": { anyOf: ["catalog.manage"] },
@@ -44,6 +56,7 @@ export const ROUTES: Readonly<Record<string, Rule>> = {
   "/admin/inventory/reorder": { anyOf: ["inventory.view"] },
   "/admin/inventory/purchases": { anyOf: ["purchases.record"] },
   "/admin/inventory/suppliers": { anyOf: ["purchases.record"] },
+  "/admin/inventory/opening": { anyOf: ["inventory.adjust"] },
   "/admin/planner": { anyOf: ["production.plan"] },
   "/admin/shifts": { anyOf: ["shifts.view"] },
   "/admin/shifts/templates": { anyOf: ["shifts.view"] },

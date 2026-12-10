@@ -12,6 +12,7 @@ import { isQuantityText } from "@/lib/decimal";
 import { stageOf, withDraftEdits } from "@/lib/counts";
 import { useErrorText } from "@/lib/errors";
 import { onOutboxApplied, useWaiting } from "@/lib/outbox/store";
+import { useUnitText } from "@/lib/useUnitText";
 import { ICON_STROKE } from "../icons";
 import { Alert, Badge, Button, Field, Panel, Select, TextInput } from "../ui";
 import { CashDeclaration } from "./CashDeclaration";
@@ -83,6 +84,7 @@ export function CountPanel({
   placeName: string;
   onChange: (count: Count) => void;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("counts");
   const o = useTranslations("outbox");
   const locale = useLocale() as Locale;
@@ -279,7 +281,7 @@ export function CountPanel({
                           <option value="">{t("add_choose")}</option>
                           {addable.map((item) => (
                             <option key={item.id} value={item.id}>
-                              {item.name} ({item.unit})
+                              {item.name} ({unitText(item.unit)})
                             </option>
                           ))}
                         </Select>

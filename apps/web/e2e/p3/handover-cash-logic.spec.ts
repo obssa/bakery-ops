@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { CashBlock, CashChannelRow, VarianceReason } from "../../src/lib/api/types";
-import { cashBody, cashReview, channelsBody, parseTally, signedMoney, tallyKeys, tallyOf, tallyTotal, toBank } from "../../src/lib/cash";
+import { cashBody, cashRefundsOf, cashReview, channelsBody, parseTally, signedMoney, tallyKeys, tallyOf, tallyTotal, toBank } from "../../src/lib/cash";
 import { CASH_POLL, cashSpec } from "../../src/lib/live/cash";
 
 // Step 3.7d, the parts of the till's cash screens that are plain logic (no browser, no API): the total of a tally by denomination (string
@@ -47,6 +47,17 @@ function cash(patch: Partial<CashBlock> = {}): CashBlock {
 }
 
 test.describe("p3 cash screens: logic", () => {
+  test("a cash refund is named: the payments and what was given back, behind the net figure the API sends", () => {
+    const rows = [{ code: "telebirr", sum: "90.00" }, { code: "cash", sum: "810.00" }];
+    expect(cashRefundsOf("360.00", rows)).toEqual({ taken: "810.00", refunds: "450.00" });
+    // only money given back in the shift: the drawer holds less than its float
+    expect(cashRefundsOf("-45.50", [{ code: "cash", sum: "0.00" }])).toEqual({ taken: "0.00", refunds: "45.50" });
+    // nothing given back, the cash channel not listed, or no figure yet: the net figure stands on its own
+    expect(cashRefundsOf("810.00", rows)).toBeNull();
+    expect(cashRefundsOf("810.00", [{ code: "telebirr", sum: "90.00" }])).toBeNull();
+    expect(cashRefundsOf(null, rows)).toBeNull();
+  });
+
   test("the denominations are listed largest first, with a count typed as digits only (empty means zero)", () => {
     expect(tallyKeys(ZERO)).toEqual(["200", "100", "50", "10", "5", "1", "0.50", "0.25", "0.10", "0.05"]);
     expect(parseTally("")).toBe(0);

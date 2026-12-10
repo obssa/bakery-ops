@@ -183,7 +183,9 @@ jobs:
     name: Playwright @live against the site
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 46 tests on one worker against the shared host took 23 to 29 minutes (2026-12-04 to 2026-12-09); one retry of a flaky test
+    # crossed 30 on 662fb7d and the run was cancelled before its last four tests. 45 leaves room for the retries the config allows.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:

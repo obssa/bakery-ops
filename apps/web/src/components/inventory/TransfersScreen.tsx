@@ -12,6 +12,7 @@ import { useConfirmTransfer, useRejectTransfer, useTransfers, type Transfer, typ
 import { compareDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { RequestTransferSheet } from "./RequestTransferSheet";
 import { InventoryNav, QueryBox, qty, useStamp, useNamer } from "./shared";
 
@@ -77,6 +78,7 @@ export function TransfersScreen({ titleAm }: { titleAm?: string }) {
 }
 
 function TransferTable({ rows, linked }: { rows: Transfer[]; linked: number | null }) {
+  const unitText = useUnitText();
   const stamp = useStamp();
   const t = useTranslations("inventory");
   const name = useNamer();
@@ -153,10 +155,10 @@ function TransferTable({ rows, linked }: { rows: Transfer[]; linked: number | nu
                     {transfer.note ? <span className="block text-[13px] font-normal text-neutral-600">{transfer.note}</span> : null}
                   </th>
                   <td className="min-w-36 text-right">
-                    <span className="block whitespace-nowrap font-semibold tabular-nums">{qty(transfer.qty, transfer.item.unit)}</span>
+                    <span className="block whitespace-nowrap font-semibold tabular-nums">{qty(transfer.qty, unitText(transfer.item.unit))}</span>
                     {transfer.source_available !== undefined ? (
                       <span className={`block text-[13px] tabular-nums ${short ? "font-semibold text-red-700" : "text-neutral-600"}`}>
-                        {t(short ? "transfers.source_short" : "transfers.source_available", { qty: qty(transfer.source_available, transfer.item.unit) })}
+                        {t(short ? "transfers.source_short" : "transfers.source_available", { qty: qty(transfer.source_available, unitText(transfer.item.unit)) })}
                       </span>
                     ) : null}
                   </td>
@@ -223,7 +225,7 @@ function TransferTable({ rows, linked }: { rows: Transfer[]; linked: number | nu
       {rejecting ? (
         <Modal label={t("transfers.reject_title")} onClose={() => setRejecting(null)}>
           <h3 className="text-lg font-semibold text-neutral-900">{t("transfers.reject_title")}</h3>
-          <p className="text-[15px] text-neutral-700">{t("transfers.reject_about", { item: name(rejecting.item), qty: qty(rejecting.qty, rejecting.item.unit) })}</p>
+          <p className="text-[15px] text-neutral-700">{t("transfers.reject_about", { item: name(rejecting.item), qty: qty(rejecting.qty, unitText(rejecting.item.unit)) })}</p>
           <Field label={t("transfers.reason")} hint={t("transfers.reason_hint")}>
             {(props) => <TextInput {...props} controlSize="md" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={255} required />}
           </Field>

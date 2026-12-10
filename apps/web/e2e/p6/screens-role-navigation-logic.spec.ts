@@ -44,6 +44,17 @@ const OPEN: Record<string, string[]> = {
   "/admin": [],
   // read by every role (catalog.view is everyone's); editing is catalog.manage, on the page's own buttons and /admin/catalog/new
   "/admin/catalog": ["catalog.view"],
+  // Help (ADR 0034): open to anyone, signed in or not
+  "/help": [],
+  "/help/how-it-works": [],
+  "/help/setup": [],
+  "/help/admin": [],
+  "/help/manager": [],
+  "/help/cashier": [],
+  "/help/waiter": [],
+  "/help/kitchen-bar": [],
+  "/help/bakers": [],
+  "/help/problems": [],
 };
 
 /** The pages that are not places a menu leads to. */

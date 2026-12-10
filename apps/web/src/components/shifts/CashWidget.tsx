@@ -7,11 +7,12 @@ import { useId, useMemo } from "react";
 import { ApiError } from "@/lib/api/client";
 import { getShiftCounts } from "@/lib/api/counts";
 import type { Locale, Shift } from "@/lib/api/types";
-import { tallyKeys } from "@/lib/cash";
+import { cashRefundsOf, tallyKeys } from "@/lib/cash";
 import { multiplyDecimal } from "@/lib/decimal";
 import { createCashFeed } from "@/lib/live/cash";
 import { useLiveFeed } from "@/lib/live/useLiveFeed";
 import { useSession } from "@/lib/session";
+import { BAR_LABEL } from "@/lib/topBar";
 import { focusRing } from "../styles";
 import { useBarPanel } from "./useBarPanel";
 
@@ -46,6 +47,8 @@ function Loaded({ shift, look }: { shift: Shift; look: "panel" | "summary" }) {
     .sort((a, b) => b.seq - a.seq)[0];
   const held = opening?.cash ? tallyKeys(opening.cash.denominations).filter((key) => (opening.cash?.denominations[key] ?? 0) > 0) : [];
   const currency = summary.currency;
+  // a refund paid out of the drawer comes off the cash taken: say so, or the figure reads as a mistake beside the channel's own sum
+  const givenBack = cashRefundsOf(summary.cash_sales_total, summary.by_channel);
 
   const details = (
     <div className="space-y-4">
@@ -69,14 +72,14 @@ function Loaded({ shift, look }: { shift: Shift; look: "panel" | "summary" }) {
           <dd className="mt-1 text-xl font-semibold text-neutral-900">
             {summary.cash_sales_total} <span className="text-sm font-normal text-neutral-600">{currency}</span>
           </dd>
-          <dd className="mt-1 text-sm text-neutral-600">{t("cash_taken_hint")}</dd>
+          <dd className="mt-1 text-sm text-neutral-600">{givenBack ? t("cash_taken_refunds", givenBack) : t("cash_taken_hint")}</dd>
         </div>
         <div className="rounded-xl border border-neutral-200 px-4 py-3">
           <dt className="text-sm text-neutral-600">{t("cash_expected")}</dt>
           <dd className="mt-1 text-xl font-semibold text-neutral-900">
             {summary.expected_total} <span className="text-sm font-normal text-neutral-600">{currency}</span>
           </dd>
-          <dd className="mt-1 text-sm text-neutral-600">{t("cash_expected_hint")}</dd>
+          <dd className="mt-1 text-sm text-neutral-600">{givenBack ? t("cash_expected_refunds") : t("cash_expected_hint")}</dd>
         </div>
         <div className="rounded-xl border border-neutral-200 px-4 py-3">
           <dt className="text-sm text-neutral-600">{t("cash_last_float")}</dt>
@@ -126,7 +129,8 @@ function Loaded({ shift, look }: { shift: Shift; look: "panel" | "summary" }) {
         onClick={panel.toggle}
         className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-100 motion-safe:transition-colors motion-safe:duration-150 ${focusRing}`}
       >
-        {t("cash_title")}
+        {/* in the station bar: on a shorter bar (a phone, a tablet held upright) the words are read and the figure is drawn */}
+        <span className={BAR_LABEL}>{t("cash_title")}</span>
         <span className="font-semibold tabular-nums text-neutral-900">
           {summary.expected_total} {currency}
         </span>

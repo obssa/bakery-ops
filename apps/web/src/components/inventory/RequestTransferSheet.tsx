@@ -13,6 +13,7 @@ import type { Item, Locale, Me, NewTransfer } from "@/lib/api/types";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Button, Field, Modal, Select, TextInput } from "../ui";
 
 // The one sheet that asks for stock to be moved. Two ways in:
@@ -136,6 +137,7 @@ function useTransferSend(onRequested?: () => void) {
 }
 
 function FixedItemSheet({ subject, onClose, onRequested }: { subject: TransferSubject; onClose: () => void; onRequested?: () => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("transfer");
   const errorText = useErrorText();
   const sending = useTransferSend(onRequested);
@@ -171,8 +173,8 @@ function FixedItemSheet({ subject, onClose, onRequested }: { subject: TransferSu
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
           {subject.toName ? <p className="text-base text-neutral-700">{t("to", { place: subject.toName })}</p> : null}
-          {subject.sourceAvailable !== undefined ? <p className="text-base text-neutral-700">{t("source_has", { qty: trimDecimal(subject.sourceAvailable), unit: subject.unit })}</p> : null}
-          <Field label={t("qty", { unit: subject.unit })} error={sending.invalid ? t("need_qty") : errorText.field(sending.error, "qty")}>
+          {subject.sourceAvailable !== undefined ? <p className="text-base text-neutral-700">{t("source_has", { qty: trimDecimal(subject.sourceAvailable), unit: unitText(subject.unit) })}</p> : null}
+          <Field label={t("qty", { unit: unitText(subject.unit) })} error={sending.invalid ? t("need_qty") : errorText.field(sending.error, "qty")}>
             {(fieldProps) => (
               <TextInput
                 {...fieldProps}
@@ -205,10 +207,11 @@ function FixedItemSheet({ subject, onClose, onRequested }: { subject: TransferSu
 
 /** The first request had gone through before the person changed it (ADR 0030): the change was not sent. */
 function EarlierNotice({ earlier }: { earlier: Transfer }) {
+  const unitText = useUnitText();
   const t = useTranslations("transfer");
   return (
     <p data-testid="transfer-sent-earlier" className="rounded-md bg-amber-50 px-4 py-3 text-base text-amber-900">
-      {t("sent_earlier", { qty: figure(earlier.qty, earlier.item.unit) })}
+      {t("sent_earlier", { qty: figure(earlier.qty, unitText(earlier.item.unit)) })}
     </p>
   );
 }
@@ -246,6 +249,7 @@ function figure(value: string, unit: string): string {
 }
 
 function PickItemSheet({ pick, onClose, onRequested }: { pick: TransferPick; onClose: () => void; onRequested?: () => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("transfer");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
@@ -296,7 +300,7 @@ function PickItemSheet({ pick, onClose, onRequested }: { pick: TransferPick; onC
   const item = candidates.find((candidate) => candidate.id === itemId) ?? null;
   // the chosen item stays in the list while the person types something else
   const listed = item && !shown.some((candidate) => candidate.id === item.id) ? [item, ...shown] : shown;
-  const unitOf = (row: Item) => row.base_unit_code ?? row.unit_code;
+  const unitOf = (row: Item) => unitText(row.base_unit_code ?? row.unit_code);
   const unit = item ? unitOf(item) : "";
 
   const [qty, setQty] = useState("");
@@ -339,7 +343,7 @@ function PickItemSheet({ pick, onClose, onRequested }: { pick: TransferPick; onC
             // the API answered with the first request (its client_uuid was known): what it holds, not what the form says now
             <p role="status" className="rounded-md bg-green-50 px-4 py-3 text-base text-green-800">
               <span className="block font-semibold">
-                {t("sent_what", { item: named(sending.earlier.item), qty: figure(sending.earlier.qty, sending.earlier.item.unit), from: named(sending.earlier.from_location), to: named(sending.earlier.to_location) })}
+                {t("sent_what", { item: named(sending.earlier.item), qty: figure(sending.earlier.qty, unitText(sending.earlier.item.unit)), from: named(sending.earlier.from_location), to: named(sending.earlier.to_location) })}
               </span>
               {t("sent_from", { from: named(sending.earlier.from_location) })}
             </p>

@@ -18,6 +18,8 @@ declare(strict_types=1);
 return [
     // identity
     'POST /api/v1/short-code/verify' => ['module' => 'identity', 'why' => 'the pad lock screen: a short code starts the acting-as session'],
+    'GET /api/v1/short-code/people' => ['module' => 'identity', 'why' => 'the pad lock screen: the names to pick from (ADR 0035)'],
+    'POST /api/v1/short-code/clear-lock' => ['module' => 'identity', 'why' => 'the pad lock screen: a manager PIN lifts a waiter lock (ADR 0035)'],
     // inventory
     'GET /api/v1/display-case' => ['module' => 'inventory', 'why' => 'till: the display case'],
     'GET /api/v1/stations/{station}/stock-strip' => ['module' => 'inventory', 'why' => 'KDS: the station stock strip'],

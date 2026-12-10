@@ -10,7 +10,7 @@ import { demoPerson, demoProduction } from "../support/demoProduction";
 import { freshDevice } from "../support/devices";
 import { live } from "../support/env";
 import { loginOnce, unitLookup } from "../support/fixture";
-import { openAs, typeCode } from "../support/pad";
+import { keypadHeading, lockHeading, openAs, typeCode } from "../support/pad";
 import { dropFile, FIXTURE_PHOTO } from "../support/productPhoto";
 import { currentShift, ensureOpenShift, finishClosingCounts, resolvePendingCounts, settleStation } from "../support/shifts";
 
@@ -69,13 +69,15 @@ const MESSAGES = { en, am } as const;
 interface DemoAccount {
   api: { token: string | null };
   device: string;
+  /** the name the pad's lock screen shows (ADR 0035: the waiter picks it before typing the code) */
+  name: string;
   code: string;
 }
 
 interface DemoBakery {
   admin: Api;
   device: string;
-  users: { id: number; phone: string; roles: string[] }[];
+  users: { id: number; phone: string; name: string; roles: string[] }[];
 }
 
 let bakery: Promise<DemoBakery> | null = null;
@@ -88,7 +90,7 @@ function demoBakery(): Promise<DemoBakery> {
     if (!phone || !password) throw new Error("DEMO_ADMIN_PHONE and DEMO_ADMIN_PASSWORD must be set (e2e.yml): the e2e job seeds the demo bakery.");
     const { api: admin } = await loginOnce(phone, password);
     const device = await freshDevice(admin, "screens");
-    const users = (await admin.get<{ data: { id: number; phone: string; roles: string[] }[] }>("/users")).data;
+    const users = (await admin.get<{ data: { id: number; phone: string; name: string; roles: string[] }[] }>("/users")).data;
     return { admin, device, users };
   })();
   bakery.catch(() => (bakery = null));
@@ -102,7 +104,7 @@ async function demoAccount(role: string): Promise<DemoAccount> {
   if (!user) throw new Error(`the demo bakery has no ${role}`);
   const { api } = await loginOnce(user.phone, process.env.DEMO_ADMIN_PASSWORD ?? "");
   const { short_code: code } = await demo.admin.post<{ short_code: string }>(`/users/${user.id}/short-code/reset`);
-  return { api, device: demo.device, code };
+  return { api, device: demo.device, name: user.name, code };
 }
 
 /**
@@ -136,10 +138,10 @@ async function padWithOrder(page: Page, locale: keyof typeof MESSAGES, shotLocke
   const t = MESSAGES[locale];
   const who = await demoAccount("waiter");
   await openAs(page, who.api, `${locale}/pad/`, { device: who.device });
-  await expect(page.getByRole("heading", { name: t.pad.enter_code })).toBeVisible({ timeout: 30_000 });
+  await expect(lockHeading(page, { who: t.pad.who_title })).toBeVisible({ timeout: 30_000 });
   if (shotLocked) await capture(page, shotLocked);
-  await typeCode(page, who.code, t.pad.unlock);
-  await expect(page.getByRole("heading", { name: t.pad.enter_code })).toBeHidden({ timeout: 30_000 });
+  await typeCode(page, who.name, who.code, { unlock: t.pad.unlock, back: t.pad.back_to_names });
+  await expect(keypadHeading(page, who.name)).toBeHidden({ timeout: 30_000 });
   const add = page.getByRole("tabpanel").getByRole("button", { name: locale === "am" ? /ን ጨምር፣/ : /^Add / });
   await expect(add.first()).toBeVisible({ timeout: 30_000 });
   for (const index of [0, 0, 1, 2]) await add.nth(index).click();
@@ -662,7 +664,7 @@ test.describe("screens: the new item page", () => {
       await form.getByLabel(c.field_name_en).fill("Chicken sandwich");
       await form.getByLabel(c.field_name_am).fill("የዶሮ ሳንድዊች");
       const sandwich = form.getByRole("region", { name: c.new.recipe_title });
-      await expect(sandwich).toContainText(c.new.recipe_for_one.replace("{unit}", "pcs"));
+      await expect(sandwich).toContainText(c.new.recipe_for_one.replace("{unit}", MESSAGES[locale].units.pcs));
       const firstIngredient = sandwich.getByLabel(r.field_ingredient.replace("{n}", "1"));
       await expect(firstIngredient.getByRole("option")).not.toHaveCount(1, { timeout: 30_000 });
       await firstIngredient.selectOption({ index: 1 });

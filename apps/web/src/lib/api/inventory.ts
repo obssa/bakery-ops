@@ -309,6 +309,25 @@ interface Keyed<T> {
   idempotencyKey: string;
 }
 
+/** A stock place to create (POST /locations, inventory.manage): named in both languages, of one type, worked from one station. */
+export interface NewLocation {
+  name_en: string;
+  name_am: string;
+  type: string;
+  station_id: number | null;
+}
+
+export function useCreateLocation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ body, idempotencyKey }: Keyed<NewLocation>) => authed<LocationRow>("/locations", { method: "POST", body, idempotencyKey }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["locations"] });
+      void client.invalidateQueries({ queryKey: INV });
+    },
+  });
+}
+
 export function useCreateSupplier() {
   return useInventoryWrite(({ body, idempotencyKey }: Keyed<{ name: string; phone?: string; tin?: string; notes?: string }>) =>
     authed<Supplier>("/suppliers", { method: "POST", body, idempotencyKey }),

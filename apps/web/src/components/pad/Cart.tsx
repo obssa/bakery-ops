@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale, Menu, MenuItem } from "@/lib/api/types";
 import { addDecimal, trimDecimal } from "@/lib/decimal";
 import { blocker, cartTotal, isSoldOut, lineTotalOf, setLineNotes, setQuantity, stepLine, unitPriceOf, removeLine, type Cart as CartState, type CartLine, type Refusal } from "@/lib/cart";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Button, Modal, ProductImage } from "../ui";
 import { controlClass, focusRing } from "../styles";
 
@@ -17,7 +18,7 @@ import { controlClass, focusRing } from "../styles";
 // on "My orders"). A refused send keeps the cart exactly as it was and marks the line the API names: the shortfall (ingredient, quantity
 // short, station) or another refusal, in the page language.
 
-const stepKey = `inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-[10px] bg-ground text-neutral-900 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-400 ${focusRing}`;
+const stepKey = `inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-[10px] bg-ground text-neutral-900 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:text-neutral-400 ${focusRing}`;
 
 function refusalText(refusal: Refusal, locale: Locale): string {
   return (locale === "am" ? refusal.message_am : refusal.message_en) || refusal.message_en || refusal.key;
@@ -88,6 +89,7 @@ function LineRow({
   category: string | null;
   onChange: (change: (cart: CartState) => CartState) => void;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("pad");
   const locale = useLocale() as Locale;
   const name = locale === "am" ? line.item.name_am : line.item.name_en;
@@ -131,7 +133,7 @@ function LineRow({
             value={trimDecimal(line.qty)}
             disabled={busy}
             onChange={(event) => onChange((c) => setQuantity(c, line.uuid, event.target.value))}
-            className={`block h-10 w-7 rounded-md bg-transparent text-center text-base font-semibold tabular-nums text-neutral-900 disabled:text-neutral-500 ${focusRing}`}
+            className={`block h-11 w-8 rounded-md bg-transparent text-center text-base font-semibold tabular-nums text-neutral-900 disabled:text-neutral-500 ${focusRing}`}
           />
           <button type="button" aria-label={t("increase", { name })} className={stepKey} disabled={busy} onClick={() => onChange((c) => stepLine(c, line.uuid, 1))}>
             <Plus className="size-4" strokeWidth={2.25} aria-hidden="true" />
@@ -145,7 +147,7 @@ function LineRow({
           {short.map((s, index) => {
             const ingredient = (locale === "am" ? s.ingredient_name_am : s.ingredient_name_en) ?? s.ingredient_name_en ?? "";
             const station = locale === "am" ? s.station_name_am : s.station_name_en;
-            const values = { ingredient, qty: trimDecimal(s.qty_short), unit: s.unit, station: station ?? "" };
+            const values = { ingredient, qty: trimDecimal(s.qty_short), unit: unitText(s.unit), station: station ?? "" };
             return (
               <p key={`${s.ingredient_item_id}-${index}`} className="font-semibold">
                 {station ? t("shortfall_line", values) : t("shortfall_line_no_station", values)}

@@ -186,7 +186,12 @@ export function NotificationBell({ placement = "below" }: { placement?: "below" 
         <section
           id={panelId}
           aria-label={t("title")}
-          className={`absolute z-30 w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-neutral-200 bg-white p-4 shadow-float ${placement === "above" ? "bottom-full left-0 mb-2" : "right-0 mt-2"}`}
+          className={`z-30 rounded-2xl border border-neutral-200 bg-white p-4 shadow-float ${
+            placement === "above"
+              ? "absolute bottom-full left-0 mb-2 w-[min(26rem,calc(100vw-2rem))]"
+              : // under the bell from 600 px; on a phone, where the bell may sit anywhere in the bar's second row, across the window's width
+                "fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto tab:absolute tab:inset-x-auto tab:right-0 tab:top-full tab:mt-2 tab:max-h-none tab:w-[min(26rem,calc(100vw-2rem))] tab:overflow-visible"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-neutral-900">{t("title")}</h2>

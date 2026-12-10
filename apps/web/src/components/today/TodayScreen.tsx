@@ -20,7 +20,9 @@ import { can, useSession } from "@/lib/session";
 import { backupState, heartbeatState, type SystemStatus } from "@/lib/system";
 import { useClock, useDateFormat } from "@/lib/useDates";
 import { useNow } from "@/lib/useNow";
+import { useUnitText } from "@/lib/useUnitText";
 import { useFreshness, useNames } from "../analytics/shared";
+import { SetupChecklist } from "./SetupChecklist";
 import { saveBlob } from "../payments/shared";
 import { buttonClass, focusRing } from "../styles";
 import { Alert, Chip, PageHeader, ProductImage, Skeleton, Status, type Tone } from "../ui";
@@ -41,7 +43,8 @@ import { Alert, Chip, PageHeader, ProductImage, Skeleton, Status, type Tone } fr
 
 const CARD = "rounded-[18px] border border-neutral-200 bg-white p-5";
 const ROW_DIVIDER = "border-b border-neutral-100 last:border-b-0";
-const LINK = `rounded-md text-sm font-semibold text-brand-600 hover:text-brand-700 ${focusRing}`;
+// a card's link: 44 px tall for a finger, its extra height taken back from the card's layout (the negative margin)
+const LINK = `-my-3 inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-brand-600 hover:text-brand-700 ${focusRing}`;
 
 /** An amount as the board writes it: digits grouped, a whole amount without its ".00" ("18,420", "112.30"). */
 function amountText(amount: string): string {
@@ -148,6 +151,7 @@ export function TodayScreen({ titleAm, shiftsAm }: { titleAm?: string; shiftsAm?
         actions={full ? <DayActions range={range} weekday={weekday} today={today} /> : undefined}
       />
       <div className="flex flex-col gap-6">
+        <SetupChecklist />
         {full ? (
           <>
             {overview.error ? <Alert>{errorText.message(overview.error)}</Alert> : null}
@@ -352,7 +356,7 @@ function SalesByHour({ range }: { range: AnalyticsRange }) {
           <div
             role="img"
             aria-label={peak === null || max === null ? t("hourly_label_empty") : t("hourly_label", { hour: hourLabel(peak, dates), amount: amountText(max) })}
-            className="grid h-45 items-end gap-2 border-b border-neutral-200 pb-1"
+            className="grid h-45 items-end gap-1 border-b border-neutral-200 pb-1 tab:gap-2"
             style={columns}
           >
             {shown.map((hour) => {
@@ -367,14 +371,17 @@ function SalesByHour({ range }: { range: AnalyticsRange }) {
               );
             })}
           </div>
-          <div aria-hidden="true" className="mt-2 grid gap-2 text-center text-xs tabular-nums text-neutral-600" style={columns}>
+          {/* on a narrow card (a phone) one hour in two is named, so the numbers never run into each other (ADR 0033) */}
+          <div aria-hidden="true" className="@container/hours mt-2 grid gap-1 text-center text-xs tabular-nums text-neutral-600 tab:gap-2" style={columns}>
             {shown.map((hour, index) => {
               // the Ethiopian hour, and under it the part of the day where a part starts (lib/clock.ts hourTick)
               const [number, part] = hourTick(hour, dates.locale, index === 0 ? undefined : shown[index - 1]).split("\n");
               return (
-                <span key={hour} className="min-w-0">
+                <span key={hour} className={`min-w-0 ${shown.length > 8 && index % 2 === 1 ? "@max-[34rem]/hours:invisible" : ""}`}>
                   <span className="block">{number}</span>
-                  {part ? <span className="block truncate text-[11px] leading-tight">{part}</span> : null}
+                  {/* the word is wider than one hour's column: it runs over its neighbours, centred under its hour, since a part of the
+                      day lasts six hours and the neighbours carry no word on this line */}
+                  {part ? <span className="flex justify-center whitespace-nowrap text-[11px] leading-tight">{part}</span> : null}
                 </span>
               );
             })}
@@ -469,6 +476,7 @@ function Channels({ answer }: { answer: Answer<Overview> | undefined }) {
 const STOCK_ROWS = 4;
 
 function StockAlerts() {
+  const unitText = useUnitText();
   const t = useTranslations("today");
   const ti = useTranslations("inventory");
   const locale = useLocale() as Locale;
@@ -501,7 +509,7 @@ function StockAlerts() {
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-[15px] font-semibold text-neutral-900">{named(row.item)}</span>
                     <span className="truncate text-[13px] text-neutral-600">
-                      {row.state === "out" ? t("stock_out_line", { place }) : t("stock_left", { place, qty: groupDigits(trimDecimal(row.available)), unit: row.item.unit })}
+                      {row.state === "out" ? t("stock_out_line", { place }) : t("stock_left", { place, qty: groupDigits(trimDecimal(row.available)), unit: unitText(row.item.unit) })}
                     </span>
                   </span>
                   <Chip tone={row.state === "out" ? "red" : "amber"} className="shrink-0">

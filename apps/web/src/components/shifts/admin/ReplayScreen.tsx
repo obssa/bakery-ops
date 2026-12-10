@@ -9,6 +9,7 @@ import { useErrorText } from "@/lib/errors";
 import { shortHash } from "@/lib/counts";
 import { addisDate, addisLocalInput, addisToIso } from "@/lib/shiftsAdmin";
 import { useClock, useIsoDay } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { EmptyRow, TableCard, Toolbar, ToolbarField, ToolbarSelect } from "../../admin/kit";
 import { Alert, Avatar, Button, Chip, type Tone } from "../../ui";
 import { OverviewCard } from "./Overview";
@@ -84,6 +85,7 @@ export function ReplayScreen() {
 }
 
 function ReplayView({ replay }: { replay: Replay }) {
+  const unitText = useUnitText();
   const clock = useClock();
   const isoDay = useIsoDay();
   const t = useTranslations("adminShifts");
@@ -148,10 +150,10 @@ function ReplayView({ replay }: { replay: Replay }) {
                       {name(balance.item)}
                     </th>
                     <td className="whitespace-nowrap text-right tabular-nums">
-                      {trimDecimal(balance.on_hand)} {balance.item.unit}
+                      {trimDecimal(balance.on_hand)} {unitText(balance.item.unit)}
                     </td>
                     <td className="whitespace-nowrap text-right tabular-nums text-neutral-700">
-                      {trimDecimal(balance.reserved)} {balance.item.unit}
+                      {trimDecimal(balance.reserved)} {unitText(balance.item.unit)}
                     </td>
                   </tr>
                 ))

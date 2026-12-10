@@ -147,7 +147,7 @@ function EntryBody({ entry }: { entry: AuditDetail }) {
           {raw ? t("entry.raw_hide") : t("entry.raw_show")}
         </Button>
         {raw ? (
-          <section aria-label={t("entry.raw")} className="overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          <section aria-label={t("entry.raw")} className="relative overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50 p-4">
             <pre className="whitespace-pre-wrap break-words font-mono text-sm text-neutral-800">{JSON.stringify({ before: entry.before, after: entry.after, context: entry.context }, null, 2)}</pre>
           </section>
         ) : null}
@@ -169,7 +169,7 @@ function DiffTable({ caption, rows, people, nested = false }: { caption: string;
   const t = useTranslations("audit");
   if (rows.length === 0) return <p className="text-base text-neutral-600">{t("entry.no_fields")}</p>;
   return (
-    <div className={nested ? "" : "overflow-x-auto rounded-xl border border-neutral-200"}>
+    <div className={nested ? "" : "relative overflow-x-auto rounded-xl border border-neutral-200"}>
       <table className="w-full border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -223,7 +223,7 @@ function ValuesTable({ caption, rows, people, nested = false }: { caption: strin
   const t = useTranslations("audit");
   if (rows.length === 0) return <p className="text-base text-neutral-600">{t("entry.no_fields")}</p>;
   return (
-    <div className={nested ? "" : "overflow-x-auto rounded-xl border border-neutral-200"}>
+    <div className={nested ? "" : "relative overflow-x-auto rounded-xl border border-neutral-200"}>
       <table className="w-full border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{caption}</caption>
         <thead>

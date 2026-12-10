@@ -94,9 +94,17 @@
 
   /* Motion, used only under motion-safe: a slow pulse for skeletons, 200 ms for a drawer coming in (from the right; the admin sidebar's
      drawer below 1024 px comes in from the left). */
+  /* Device tiers (ADR 0033): a phone is under 600 px; `tab:` is a tablet held upright and up
+     (600 px), `lg:` a tablet on its side (1024 px), `desk:` a laptop or a monitor (1366 px). Tailwind's own sm/md/xl stay for the screens
+     that use them. Inside the content, container queries (@container) decide a table's or a panel's shape from the room it really has. */
+  --breakpoint-tab: 37.5rem;
+  --breakpoint-desk: 85.375rem;
+
   --animate-skeleton: skeleton 2.4s ease-in-out infinite;
   --animate-drawer-in: drawer-in 200ms ease-out;
   --animate-sidebar-in: sidebar-in 200ms ease-out;
+  /* a sheet from the bottom edge (the pad's order below 1024 px) */
+  --animate-sheet-in: sheet-in 220ms ease-out;
 
   @keyframes skeleton {
     50% {
@@ -115,10 +123,64 @@
       transform: translateX(-100%);
     }
   }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
 }
 
 :root {
   color-scheme: light;
+}
+
+/* Touch first (the bakery's tablets and phones): a tap is never held for a double-tap zoom, no grey flash on a tapped control, the text
+   size is never inflated by the phone, and a pane that scrolls on its own does not drag the page behind it at its end. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+/* A phone zooms the page in when a field under 16 px takes the focus; on a touch screen every field is at least 16 px, so it never does. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* The notch and the home bar: a bar or a sheet at the window's edge keeps its content clear of them (viewport-fit=cover, the layout). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+/* a sideways strip that scrolls (section tabs, chips) without a scrollbar drawn under it */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 body {
@@ -207,6 +269,127 @@ body {
 /* The page behind the frame (an overscroll, a short page) is night too while a kitchen display is open. */
 body:has(.kitchen-night) {
   background-color: var(--color-night-ground);
+}
+
+/* The admin tables' two shapes (lib/responsiveTable.ts, ADR 0033), chosen from the room the table's box has. Unlayered, so these win over
+   the table's utility classes (its heights, its minimum width) where they say something.
+
+   A table that scrolls sideways in its box keeps its first column in place, on the card's white, with a hairline shadow while rows
+   scroll under it. */
+.rtable[data-scrolls] :is(thead, tbody, tfoot) > tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--color-white);
+  box-shadow: inset -1px 0 0 var(--color-neutral-200);
+}
+.rtable[data-scrolls] tbody > tr:hover > :first-child {
+  background-color: var(--color-neutral-50);
+}
+.rtable[data-scrolls] tfoot > tr > :first-child {
+  background-color: var(--color-neutral-50);
+}
+
+/* Cards: each row a card in a grid (one column on a phone, two or three where the box allows), its first cell the title, every other
+   cell a line with its column's name (data-label, from the header), a cell of buttons the last line. The header is kept for readers. */
+.rtable[data-stacked] {
+  overflow: visible;
+}
+.rtable[data-stacked] > table {
+  min-width: 0;
+  display: block;
+}
+.rtable[data-stacked] > table > thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.rtable[data-stacked] > table > tfoot {
+  padding-top: 0;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 14px;
+  padding: 0.75rem 0.875rem;
+}
+/* a card's fill in the components layer, so a row's own tint (a count line not counted yet, amber) still shows on its card */
+@layer components {
+  .rtable[data-stacked] > table > tbody > tr {
+    background-color: var(--color-white);
+  }
+  .rtable[data-stacked] > table > tfoot > tr {
+    background-color: var(--color-neutral-50);
+  }
+}
+/* a cell that holds a field (a count's figure, its reason) gives the field the line's room, not its own width */
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, label):has(input, select, textarea) {
+  flex: 1 1 12rem;
+  max-width: 22rem;
+  text-align: start;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > :is(td, th) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: auto;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-label]::before {
+  content: attr(data-label);
+  flex: 0 0 auto;
+  max-width: 50%;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutral-600);
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="title"] {
+  justify-content: flex-start;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="actions"] {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-neutral-100);
+}
+.rtable[data-stacked] > table > tbody > tr:has(> [data-cell="empty"]) {
+  border-style: dashed;
+}
+.rtable[data-stacked] > table > :is(tbody, tfoot) > tr > [data-cell="empty"] {
+  justify-content: flex-start;
+  text-align: start;
+}
+/* a table inside a card (a purchase's lines): its cards sit on the card's own padding, without a second frame around them */
+.rtable-inner[data-stacked] {
+  border: 0;
+}
+.rtable-inner[data-stacked] > table > :is(tbody, tfoot) {
+  padding: 0;
 }
 
 /* Ethiopic glyphs are taller than Latin ones: a little more line height keeps Amharic text from feeling cramped. */

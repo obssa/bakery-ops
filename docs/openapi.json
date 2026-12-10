@@ -15439,6 +15439,110 @@
                 }
             }
         },
+        "/v1/short-code/people": {
+            "get": {
+                "operationId": "identity.short-code.people",
+                "tags": [
+                    "ShortCode"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/short-code/clear-lock": {
+            "post": {
+                "operationId": "identity.short-code.clear-lock",
+                "tags": [
+                    "ShortCode"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClearShortCodeLockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "locked_seconds": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "locked_seconds"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/analytics/staff": {
             "get": {
                 "operationId": "analytics.staff",
@@ -17733,6 +17837,26 @@
                     "deleted_at"
                 ],
                 "title": "CategoryResource"
+            },
+            "ClearShortCodeLockRequest": {
+                "type": "object",
+                "description": "POST /short-code/clear-lock: whose lock (user_id, optional: without it only this device's lock is lifted) and the PIN of the\nmanager or admin who allows it (their short code: 4 to 6 digits, typed on the pad).",
+                "properties": {
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pin": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4,6}$"
+                    }
+                },
+                "required": [
+                    "pin"
+                ],
+                "title": "ClearShortCodeLockRequest"
             },
             "CosignCountRequest": {
                 "type": "object",
@@ -20576,7 +20700,8 @@
                                 "print.create",
                                 "print.view",
                                 "system.view",
-                                "branding.manage"
+                                "branding.manage",
+                                "pad.clear_lock"
                             ]
                         }
                     },
@@ -21395,7 +21520,8 @@
                                 "print.create",
                                 "print.view",
                                 "system.view",
-                                "branding.manage"
+                                "branding.manage",
+                                "pad.clear_lock"
                             ]
                         }
                     },

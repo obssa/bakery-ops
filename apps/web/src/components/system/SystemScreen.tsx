@@ -18,6 +18,7 @@ import { BrandCard } from "./BrandCard";
 import { ClockCard } from "./ClockCard";
 import { CountingRulesLink } from "./CountingRulesLink";
 import { DemoLoginCard } from "./DemoLoginCard";
+import { SetupStatus } from "./SetupStatus";
 
 // Admin > System (step 5.5c, phase-5 plan 4.4; system.view, the admin): the health of the host the bakery runs on, polled every 30 s with
 // an ETag (lib/live/system.ts). The scheduler's heartbeat, the backups and the weekly restore drill, the queue, the disk the receipt photos
@@ -47,6 +48,7 @@ export function SystemScreen({ titleAm }: { titleAm?: string }) {
     <>
       <PageHeader title={t("title")} intro={t("intro")} twin={titleAm ? { text: titleAm, lang: "am" } : undefined} />
       <div className="flex flex-col gap-6">
+        <SetupStatus />
         <BrandCard />
         <ClockCard />
         <CountingRulesLink />

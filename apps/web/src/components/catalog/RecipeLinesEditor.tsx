@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useItems, useUnits } from "@/lib/api/hooks";
 import type { Locale, Recipe, RecipeSpec } from "@/lib/api/types";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
+import { useUnitText } from "@/lib/useUnitText";
 import { Button, IconButton, Select, TextInput } from "../ui";
 
 // A recipe's ingredient lines as a form (phase-6/new-item-recipe): one row per ingredient, its quantity per yield, the unit, the waste
@@ -90,6 +91,7 @@ export function RecipeLinesEditor({
   errorId?: string;
   disabled?: boolean;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("recipe");
   const tc = useTranslations("common");
   const locale = useLocale() as Locale;
@@ -102,7 +104,7 @@ export function RecipeLinesEditor({
 
   const unitOptions = (units.data ?? []).map((unit) => (
     <option key={unit.id} value={unit.id}>
-      {unit.code}
+      {unitText(unit.code)}
     </option>
   ));
 

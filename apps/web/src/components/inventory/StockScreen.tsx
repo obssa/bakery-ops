@@ -6,6 +6,8 @@ import { useState } from "react";
 import { EmptyRow, Notice, SearchBox, TableCard, Toolbar, ToolbarSelect } from "@/components/admin/kit";
 import { Button, Chip, PageHeader } from "@/components/ui";
 import { useLocations, useStock, useStockAlerts, type StockAlert } from "@/lib/api/inventory";
+import { useUnitText } from "@/lib/useUnitText";
+import { NewPlaceButton } from "./NewPlace";
 import { InventoryNav, QueryBox, qty, useStamp, useNamer } from "./shared";
 
 // Admin > Inventory > Stock (Phase 2, step 2.8b): the balances of one place (on hand, reserved, available, in the base
@@ -38,6 +40,7 @@ function StateChip({ state }: { state: StockAlert["type"] | null }) {
 }
 
 export function StockScreen({ titleAm }: { titleAm?: string }) {
+  const unitText = useUnitText();
   const stamp = useStamp();
   const t = useTranslations("inventory");
   const params = useSearchParams();
@@ -62,7 +65,7 @@ export function StockScreen({ titleAm }: { titleAm?: string }) {
 
   return (
     <>
-      <PageHeader title={t("stock.title")} intro={t("stock.intro")} twin={titleAm ? { text: titleAm, lang: "am" } : undefined} />
+      <PageHeader title={t("stock.title")} intro={t("stock.intro")} twin={titleAm ? { text: titleAm, lang: "am" } : undefined} actions={<NewPlaceButton />} />
       <div className="flex flex-col gap-6">
         <InventoryNav />
         <Toolbar>
@@ -121,9 +124,9 @@ export function StockScreen({ titleAm }: { titleAm?: string }) {
                           <th scope="row" className="font-semibold text-neutral-900">
                             {name(line)}
                           </th>
-                          <td className="whitespace-nowrap text-right tabular-nums">{qty(line.on_hand, line.base_unit_code)}</td>
-                          <td className="whitespace-nowrap text-right tabular-nums text-neutral-600">{qty(line.reserved, line.base_unit_code)}</td>
-                          <td className="whitespace-nowrap text-right font-semibold tabular-nums">{qty(line.available, line.base_unit_code)}</td>
+                          <td className="whitespace-nowrap text-right tabular-nums">{qty(line.on_hand, unitText(line.base_unit_code))}</td>
+                          <td className="whitespace-nowrap text-right tabular-nums text-neutral-600">{qty(line.reserved, unitText(line.base_unit_code))}</td>
+                          <td className="whitespace-nowrap text-right font-semibold tabular-nums">{qty(line.available, unitText(line.base_unit_code))}</td>
                           <td>
                             <StateChip state={flag(line.item_id, line.location_id)} />
                           </td>
@@ -168,8 +171,8 @@ export function StockScreen({ titleAm }: { titleAm?: string }) {
                         <StateChip state={alert.type} />
                       </td>
                       <td className="whitespace-nowrap tabular-nums text-neutral-700">{stamp(alert.active_since)}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{qty(alert.available_at_start, alert.item?.unit ?? "")}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{alert.item && alert.threshold_qty !== null ? qty(alert.threshold_qty, alert.item.unit) : "—"}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{qty(alert.available_at_start, unitText(alert.item?.unit ?? ""))}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{alert.item && alert.threshold_qty !== null ? qty(alert.threshold_qty, unitText(alert.item.unit)) : "—"}</td>
                     </tr>
                   ))
                 )}

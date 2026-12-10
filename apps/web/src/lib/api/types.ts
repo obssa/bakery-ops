@@ -241,6 +241,8 @@ export interface ItemChanges {
   is_active?: boolean;
   refundable?: boolean;
   refund_restock?: boolean;
+  /** the station a product made in batches is baked at (lib/itemStations.ts) */
+  production_station_id?: number | null;
 }
 
 /** Laravel resource collections */
@@ -260,6 +262,8 @@ export interface NewItem {
   /** step 4.5g: the two refund settings; left out, the API gives the natural values (refundable; back into stock when sold from stock) */
   refundable?: boolean;
   refund_restock?: boolean;
+  /** the station a product made in batches is baked at (lib/itemStations.ts) */
+  production_station_id?: number | null;
 }
 
 /** PATCH /items/{item}: the refund settings the product page changes (step 4.5g). */
@@ -325,7 +329,26 @@ export interface Station {
   name_en: string;
   name_am: string;
   requires_overseer: boolean;
+  /** whether the station opens and closes shifts (a store does not unless told to) */
+  tracks_shifts: boolean;
   sort: number;
+}
+
+/** POST /stations (people.manage): one station per code, named in both languages. */
+export interface NewStation {
+  code: StationCode;
+  name_en: string;
+  name_am: string;
+  requires_overseer: boolean;
+  tracks_shifts: boolean;
+  sort?: number;
+}
+
+/** One row of PUT /users/{id}/stations: where a person works, whether they count there, whether they oversee batches there. */
+export interface StationAssignment {
+  station_id: number;
+  can_count: boolean;
+  is_overseer: boolean;
 }
 
 export interface LineModifier {
@@ -857,6 +880,21 @@ export interface ShortCodeVerified {
   user: { id: number; name: string; photo_url: string | null; locale: Locale };
   permissions: string[];
   acting_session: { id: number; started_at: string; expires_at: string };
+}
+
+/**
+ * GET /short-code/people (ADR 0035): a person the pad's lock screen offers under "Who are you?", the people of the branch who hold a pad
+ * code, by name. `locked_seconds`: how long their own lock still runs when it was read (0: not locked); five wrong codes lock that person only.
+ */
+export interface PadPerson {
+  id: number;
+  name: string;
+  locked_seconds: number;
+}
+
+/** POST /short-code/clear-lock (ADR 0035): the person whose lock a manager's or the admin's PIN lifted (null when only the tablet's was). */
+export interface PadLockCleared {
+  data: PadPerson | null;
 }
 
 /** The 422 body of a refused line: `line_client_uuid` says which line it is about (orders.item.not_sellable ...). */

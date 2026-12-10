@@ -33,6 +33,9 @@ const PAGES = new Set<string>([
   "/admin/analytics/me",
   // step 4.5f: the audit log (?id= opens a row; the filters ride along)
   "/admin/audit",
+  // the shifts console: a count's review (?count=), and the overview the chain_broken line opens (?location= rides along)
+  "/admin/shifts",
+  "/admin/shifts/review",
 ]);
 
 // The API's notification registry names the stock paths it had before the admin Inventory pages existed (stock alerts:
@@ -57,7 +60,9 @@ export function resolveDeepLink(link: string | null): ResolvedLink | null {
     return null;
   }
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
-  const target = ALIASES[pathname] ?? pathname;
+  let target = ALIASES[pathname] ?? pathname;
+  // the API names a count by /admin/shifts?count={id} (count_submitted, variance_decided): the count's own page is its review
+  if (target === "/admin/shifts" && url.searchParams.has("count")) target = "/admin/shifts/review";
   if (!PAGES.has(target)) return null;
   return { pathname: target, query: Object.fromEntries(url.searchParams.entries()) };
 }

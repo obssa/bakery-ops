@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { CashBlock, Count, Locale } from "@/lib/api/types";
-import { signedMoney, tallyKeys, toBank } from "@/lib/cash";
+import { cashRefundsOf, signedMoney, tallyKeys, toBank } from "@/lib/cash";
 import { compareDecimal, multiplyDecimal } from "@/lib/decimal";
+import { ResponsiveTableBox } from "../admin/kit";
 import { reasonName } from "./CountLines";
 import { openingFloatOf, varianceTone } from "./CashDeclaration";
 
@@ -19,13 +20,14 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
   const closing = count.type === "closing";
   const currency = cash.currency;
   const opening = openingFloatOf(cash);
+  const givenBack = cashRefundsOf(cash.cash_sales_total, cash.channels.map((row) => ({ code: row.code, sum: row.expected_sum })));
   const bank = closing ? toBank(cash.counted_total, cash.float_left_total) : null;
   const held = tallyKeys(cash.denominations).filter((key) => cash.denominations[key] > 0);
   const differs = compareDecimal(cash.variance_total, "0", 2) !== 0;
 
   return (
     <div className="space-y-5">
-      <div className="overflow-x-auto">
+      <ResponsiveTableBox caption={t("cash_side_caption")}>
         <table className="w-full min-w-[36rem] border-collapse text-left">
           <caption className="sr-only">{t("cash_side_caption")}</caption>
           <thead>
@@ -52,7 +54,15 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
                 <th scope="row" className="px-3 py-3 text-left text-base font-normal text-neutral-700">
                   {t("cash_sales")}
                 </th>
-                <td className="px-3 py-3 text-right text-base">{cash.cash_sales_total}</td>
+                <td className="px-3 py-3 text-right text-base">{givenBack ? givenBack.taken : cash.cash_sales_total}</td>
+              </tr>
+            ) : null}
+            {closing && givenBack ? (
+              <tr>
+                <th scope="row" className="px-3 py-3 text-left text-base font-normal text-neutral-700">
+                  {t("cash_refunds")}
+                </th>
+                <td className="px-3 py-3 text-right text-base">{signedMoney(`-${givenBack.refunds}`)}</td>
               </tr>
             ) : null}
             {!closing && cash.carried_float_total !== null ? (
@@ -99,7 +109,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
             ) : null}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTableBox>
 
       <section aria-label={t("cash_denominations")} className="space-y-2">
         <h3 className="text-base font-semibold text-neutral-900">{t("cash_denominations")}</h3>
@@ -119,7 +129,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
       {closing && cash.channels.length > 0 ? (
         <section aria-label={t("cash_channels_title")} className="space-y-2">
           <h3 className="text-base font-semibold text-neutral-900">{t("cash_channels_title")}</h3>
-          <div className="overflow-x-auto">
+          <ResponsiveTableBox caption={t("cash_channels_title")}>
             <table className="w-full min-w-[36rem] border-collapse text-left">
               <caption className="sr-only">{t("cash_channels_title")}</caption>
               <thead>
@@ -155,7 +165,7 @@ export function CashSummaryView({ count, cash }: { count: Count; cash: CashBlock
                 ))}
               </tbody>
             </table>
-          </div>
+          </ResponsiveTableBox>
         </section>
       ) : null}
 

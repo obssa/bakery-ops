@@ -8,6 +8,7 @@ import { requestProduction } from "@/lib/api/production";
 import type { Locale } from "@/lib/api/types";
 import { isQuantityText, trimDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Button, Field, Modal, Select, TextInput } from "../ui";
 
 // "New batch" in the board's head (the Production board, step 6.3c): ask for a product to be made, by hand, as the till's display-case
@@ -16,6 +17,7 @@ import { Alert, Button, Field, Modal, Select, TextInput } from "../ui";
 // The products offered are the ones a production station makes (to stock), at the station the board shows when it shows one.
 
 export function NewBatchDialog({ stationId, onClose, onAsked }: { stationId: number | "all"; onClose: () => void; onAsked: () => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("production");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
@@ -86,9 +88,9 @@ export function NewBatchDialog({ stationId, onClose, onAsked }: { stationId: num
           )}
         </Field>
         <Field
-          label={chosen ? t("new_batch_qty_in", { unit: chosen.unit }) : t("new_batch_qty")}
+          label={chosen ? t("new_batch_qty_in", { unit: unitText(chosen.unit) }) : t("new_batch_qty")}
           optionalLabel={t("optional")}
-          hint={chosen?.batch ? t("new_batch_qty_hint", { qty: trimDecimal(chosen.batch), unit: chosen.unit }) : undefined}
+          hint={chosen?.batch ? t("new_batch_qty_hint", { qty: trimDecimal(chosen.batch), unit: unitText(chosen.unit) }) : undefined}
           error={invalid === "qty" ? t("need_qty") : errorText.field(failure, "qty")}
         >
           {(props) => <TextInput {...props} controlSize="lg" inputMode="decimal" value={qty} onChange={(event) => setQty(event.target.value)} />}

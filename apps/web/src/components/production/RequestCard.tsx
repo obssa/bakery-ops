@@ -17,6 +17,7 @@ import { useSession } from "@/lib/session";
 import { useClock, useDateFormat } from "@/lib/useDates";
 import { useNow } from "@/lib/useNow";
 import { useWaitText } from "@/lib/useWaitText";
+import { useUnitText } from "@/lib/useUnitText";
 import { ICON_STROKE } from "../icons";
 import { Button, Chip, ProductImage } from "../ui";
 import { focusRing } from "../styles";
@@ -111,6 +112,7 @@ export function RequestCard({
   onOpen: (request: ProductionRequest, focus?: "finish") => void;
   onChanged: () => void;
 }) {
+  const unitText = useUnitText();
   const clock = useClock();
   const t = useTranslations("production");
   const o = useTranslations("outbox");
@@ -125,7 +127,7 @@ export function RequestCard({
 
   const name = locale === "am" ? request.product.name_am : request.product.name_en;
   const other = locale === "am" ? null : request.product.name_am;
-  const unit = request.product.unit;
+  const unit = unitText(request.product.unit);
   const batch = request.batch;
   const move = cardMove(me, request);
   const column = columnOf(request) ?? "requested";

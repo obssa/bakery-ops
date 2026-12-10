@@ -98,6 +98,10 @@ final class PermissionRegistry
         // 2026_11_15_100000_grant_branding_permission. branding.manage: PUT /brand and POST and DELETE /brand/logo, the business name and logo
         // the app shows (every signed-in person reads them in GET /me).
         'branding.manage' => ['admin'],
+        // Phase 6 follow-up (per-waiter pad locks, Ramin 2026-12-10, ADR 0035), through the grant-only migration
+        // 2026_12_10_100000_grant_pad_clear_lock_permission. pad.clear_lock: the PIN that POST /short-code/clear-lock asks for, a manager's or
+        // the admin's, lifting a waiter's short-code lock (and the pad's own) before its 15 minutes run out.
+        'pad.clear_lock' => ['admin', 'manager'],
     ];
 
     /**

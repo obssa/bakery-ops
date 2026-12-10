@@ -188,6 +188,11 @@ test.describe("pay-refund", () => {
       const unit = form.getByLabel("Unit", { exact: true });
       const pcs = await unit.getByRole("option", { name: /\(pcs\)$/ }).first().getAttribute("value");
       await unit.selectOption(pcs ?? "");
+      // made in batches, it is baked at a station (phase-6/setup-gaps): its batches are planned there; a branch with no kitchen, bar,
+      // cake room or bakery yet says so instead, and the product is created without one
+      const bakedAt = form.getByLabel("Baked at", { exact: true });
+      await expect(bakedAt.or(form.getByText("Add a kitchen, bar, cake room or bakery station first"))).toBeVisible({ timeout: 30_000 });
+      if (await bakedAt.count()) await bakedAt.selectOption({ index: 1 });
       // the create opens the product's own page (was the form's own line), which says so
       await form.getByRole("button", { name: "Create product" }).click();
       await expect(page.getByRole("status").filter({ hasText: `Created “${nameEn}”.` })).toBeVisible({ timeout: 30_000 });

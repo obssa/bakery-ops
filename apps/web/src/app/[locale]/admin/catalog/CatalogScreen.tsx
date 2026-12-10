@@ -4,6 +4,7 @@ import { ChevronRight, Tags, LayoutGrid, List, Plus, Search, X } from "lucide-re
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState, type FormEvent } from "react";
+import { ResponsiveTableBox } from "@/components/admin/kit";
 import { ICON_STROKE } from "@/components/icons";
 import { ProductCard, type ProductCardItem } from "@/components/pad/ProductCard";
 import { focusRing } from "@/components/styles";
@@ -18,6 +19,7 @@ import { groupDigits } from "@/lib/analytics";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
 import { useSeen } from "@/lib/useSeen";
+import { useUnitText } from "@/lib/useUnitText";
 
 // Admin > Catalog (Phase 0 step 0.7; step 6.4a, fresh-counter.md 4.3 and the CatalogList board): both inventories, one at a time.
 //   - The title row: "Catalog" with its Amharic twin, a line that counts the products and those still without a photo, and "Add product"
@@ -39,7 +41,7 @@ import { useSeen } from "@/lib/useSeen";
 type View = "table" | "grid";
 
 const KINDS: readonly ItemKind[] = ["ingredient", "product"];
-const SECTION = "overflow-x-auto rounded-[18px] border border-neutral-200 bg-white";
+const SECTION = "relative overflow-x-auto rounded-[18px] border border-neutral-200 bg-white";
 const TH = "px-3 py-3.5 font-semibold";
 const TD = "px-3 py-2.5";
 
@@ -247,7 +249,7 @@ function Toolbar({
               key={value}
               href={{ pathname: "/admin/catalog", query: { kind: value } }}
               aria-current={current ? "page" : undefined}
-              className={`inline-flex h-9 items-center gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
+              className={`inline-flex h-10 items-center pointer-coarse:h-11 gap-1 rounded-[9px] px-3.5 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-150 ${
                 current ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
               } ${focusRing}`}
             >
@@ -276,7 +278,7 @@ function Toolbar({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-500 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
-          <button type="button" aria-label={t("clear_search")} onClick={() => onQuery("")} className={`-mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}>
+          <button type="button" aria-label={t("clear_search")} onClick={() => onQuery("")} className={`-mr-2 inline-flex size-10 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 ${focusRing}`}>
             <X className="size-4" strokeWidth={2} aria-hidden="true" />
           </button>
         ) : null}
@@ -313,7 +315,7 @@ function Toolbar({
                 title={label}
                 aria-pressed={pressed}
                 onClick={() => chooseView(value)}
-                className={`inline-flex size-9 items-center justify-center rounded-[9px] motion-safe:transition-colors motion-safe:duration-150 ${
+                className={`inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-[9px] motion-safe:transition-colors motion-safe:duration-150 ${
                   pressed ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100"
                 } ${focusRing}`}
               >
@@ -405,7 +407,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
   const locale = useLocale() as Locale;
   const soldFrom = useSoldFrom();
   return (
-    <section className={SECTION}>
+    <ResponsiveTableBox caption={t("items")} className={SECTION}>
       <table className="w-full min-w-[760px] border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{t("items")}</caption>
         <thead>
@@ -468,7 +470,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
                   <Link
                     href={{ pathname: "/admin/catalog", query: { item: item.id } }}
                     aria-label={t("open_item", { name: name.primary })}
-                    className={`inline-flex size-10 items-center justify-center rounded-[10px] text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 ${focusRing}`}
+                    className={`inline-flex size-10 pointer-coarse:size-11 items-center justify-center rounded-[10px] text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 ${focusRing}`}
                   >
                     <ChevronRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
                   </Link>
@@ -478,15 +480,16 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
           })}
         </tbody>
       </table>
-    </section>
+    </ResponsiveTableBox>
   );
 }
 
 function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: number | null) => Category | undefined }) {
+  const unitText = useUnitText();
   const t = useTranslations("catalog");
   const locale = useLocale() as Locale;
   return (
-    <section className={SECTION}>
+    <ResponsiveTableBox caption={t("items")} className={SECTION}>
       <table className="w-full min-w-[640px] border-collapse text-left text-[15px] text-neutral-900">
         <caption className="sr-only">{t("items")}</caption>
         <thead>
@@ -523,7 +526,7 @@ function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: 
                   </span>
                 </td>
                 <td className={`${TD} text-neutral-700`}>{category ? named(locale, category).primary : "—"}</td>
-                <td className={`${TD} text-neutral-700`}>{item.unit_code}</td>
+                <td className={`${TD} text-neutral-700`}>{unitText(item.unit_code)}</td>
                 <td className={`${TD} font-mono text-sm text-neutral-700`}>{item.sku ?? ""}</td>
                 <td className={`${TD} pr-5`}>
                   <StatusChip item={item} />
@@ -533,7 +536,7 @@ function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: 
           })}
         </tbody>
       </table>
-    </section>
+    </ResponsiveTableBox>
   );
 }
 
