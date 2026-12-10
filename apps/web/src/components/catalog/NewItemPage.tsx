@@ -15,6 +15,7 @@ import { compareDecimal, isQuantityText } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { makingStations } from "@/lib/itemStations";
 import { refundSettingsBody } from "@/lib/refund";
+import { useUnitText } from "@/lib/useUnitText";
 import { buttonClass, focusRing } from "../styles";
 import { Alert, Button, Field, Modal, MoneyInput, Select, Status, TextInput } from "../ui";
 import { Breadcrumb } from "./Breadcrumb";
@@ -72,6 +73,7 @@ export function NewItemPage() {
 }
 
 function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
+  const unitText = useUnitText();
   const t = useTranslations("catalog.new");
   const tcat = useTranslations("catalog");
   const tc = useTranslations("common");
@@ -425,10 +427,10 @@ function NewItemForm({ initialKind }: { initialKind: ItemKind }) {
           <Section title={t("recipe_title")}>
             <p className="-mt-2 text-[15px] text-neutral-600">{fulfilment === "to_order" ? t("recipe_hint_to_order") : t("recipe_hint_to_stock")}</p>
             {fulfilment === "to_order" ? (
-              <p className="text-[15px] font-medium text-neutral-800">{unitCode ? t("recipe_for_one", { unit: unitCode }) : t("recipe_for_one_unit")}</p>
+              <p className="text-[15px] font-medium text-neutral-800">{unitCode ? t("recipe_for_one", { unit: unitText(unitCode) }) : t("recipe_for_one_unit")}</p>
             ) : (
               <div className="grid gap-4 lg:grid-cols-2">
-                <Field label={t("yield_label")} hint={unitCode ? t("yield_hint", { unit: unitCode }) : t("yield_hint_unit")} error={fieldError("yield_qty")}>
+                <Field label={t("yield_label")} hint={unitCode ? t("yield_hint", { unit: unitText(unitCode) }) : t("yield_hint_unit")} error={fieldError("yield_qty")}>
                   {(props) => (
                     <TextInput
                       {...props}

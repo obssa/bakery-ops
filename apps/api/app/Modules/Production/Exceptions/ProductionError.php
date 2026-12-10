@@ -6,6 +6,7 @@ namespace App\Modules\Production\Exceptions;
 
 use App\Shared\DomainRefusal;
 use App\Shared\Http\ApiError;
+use App\Shared\I18n\UnitText;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
@@ -131,7 +132,7 @@ final class ProductionError extends RuntimeException implements DomainRefusal
         return new self('production.batch.ingredient_short', 409, ['shortfall' => $shortfall], [
             'ingredient' => ['en' => $first['ingredient']['name_en'], 'am' => $first['ingredient']['name_am']],
             'short' => self::trimmed($first['short']),
-            'unit' => $first['ingredient']['unit'],
+            'unit' => UnitText::both($first['ingredient']['unit']),
             'place' => ['en' => $place['name_en'] ?? '', 'am' => $place['name_am'] ?? ''],
             'more' => $more,
         ]);

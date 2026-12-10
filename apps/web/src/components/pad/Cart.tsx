@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale, Menu, MenuItem } from "@/lib/api/types";
 import { addDecimal, trimDecimal } from "@/lib/decimal";
 import { blocker, cartTotal, isSoldOut, lineTotalOf, setLineNotes, setQuantity, stepLine, unitPriceOf, removeLine, type Cart as CartState, type CartLine, type Refusal } from "@/lib/cart";
+import { useUnitText } from "@/lib/useUnitText";
 import { Alert, Button, Modal, ProductImage } from "../ui";
 import { controlClass, focusRing } from "../styles";
 
@@ -88,6 +89,7 @@ function LineRow({
   category: string | null;
   onChange: (change: (cart: CartState) => CartState) => void;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("pad");
   const locale = useLocale() as Locale;
   const name = locale === "am" ? line.item.name_am : line.item.name_en;
@@ -145,7 +147,7 @@ function LineRow({
           {short.map((s, index) => {
             const ingredient = (locale === "am" ? s.ingredient_name_am : s.ingredient_name_en) ?? s.ingredient_name_en ?? "";
             const station = locale === "am" ? s.station_name_am : s.station_name_en;
-            const values = { ingredient, qty: trimDecimal(s.qty_short), unit: s.unit, station: station ?? "" };
+            const values = { ingredient, qty: trimDecimal(s.qty_short), unit: unitText(s.unit), station: station ?? "" };
             return (
               <p key={`${s.ingredient_item_id}-${index}`} className="font-semibold">
                 {station ? t("shortfall_line", values) : t("shortfall_line_no_station", values)}

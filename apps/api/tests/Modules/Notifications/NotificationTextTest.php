@@ -211,17 +211,17 @@ it('says a production request and an assignment with the product, the quantity a
     expect($asked->title->en)->toBe('Please make: Black forest cake')
         ->and($asked->body->en)->toBe('12 pcs of Black forest cake requested at Cake room.')
         ->and($asked->title->am)->toBe('እባክዎ ያዘጋጁ፡ ብላክ ፎረስት ኬክ')
-        ->and($asked->body->am)->toBe('12 pcs ብላክ ፎረስት ኬክ በየኬክ ክፍል ተጠይቋል።');
+        ->and($asked->body->am)->toBe('12 ፍሬ ብላክ ፎረስት ኬክ በየኬክ ክፍል ተጠይቋል።');
 
     $ranOut = $text->render('production_requested', NotificationEvents::productionRequested(1, 5, 52, ['reason' => 'stock_out', 'qty' => '40.0000'])->payload());
     expect($ranOut->body->en)->toBe('Black forest cake ran out. Make 40 pcs at Cake room.')
-        ->and($ranOut->body->am)->toBe('ብላክ ፎረስት ኬክ አልቋል። 40 pcs በየኬክ ክፍል ያዘጋጁ።');
+        ->and($ranOut->body->am)->toBe('ብላክ ፎረስት ኬክ አልቋል። 40 ፍሬ በየኬክ ክፍል ያዘጋጁ።');
 
     $given = $text->render('production_assigned', NotificationEvents::productionAssigned(1, 6, 5, 51, ['qty' => '2.5000'])->payload());
     expect($given->title->en)->toBe('Assigned to you: Black forest cake')
         ->and($given->body->en)->toBe('Make 2.5 pcs of Black forest cake at Cake room.')
         ->and($given->title->am)->toBe('ለእርስዎ ተሰጥቷል፡ ብላክ ፎረስት ኬክ')
-        ->and($given->body->am)->toBe('2.5 pcs ብላክ ፎረስት ኬክ በየኬክ ክፍል ያዘጋጁ።');
+        ->and($given->body->am)->toBe('2.5 ፍሬ ብላክ ፎረስት ኬክ በየኬክ ክፍል ያዘጋጁ።');
 })->group('module:notifications', 'unit');
 
 it('registers the production types: informational, their channels, one inbox line per request (per assignment), the link to the board', function () {

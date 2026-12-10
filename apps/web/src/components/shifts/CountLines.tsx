@@ -6,6 +6,7 @@ import type { Count, CountLine, Locale, VarianceReason } from "@/lib/api/types";
 import type { LineEdit } from "@/lib/api/counts";
 import { isTouched, needsReason, prefillOf, signedQuantity, varianceOf } from "@/lib/counts";
 import { compareDecimal, isQuantityText, trimDecimal } from "@/lib/decimal";
+import { useUnitText } from "@/lib/useUnitText";
 import { ResponsiveTableBox } from "../admin/kit";
 import { tableNum } from "../styles";
 import { Badge, Button, Select, Table, TextInput } from "../ui";
@@ -50,10 +51,11 @@ interface RowProps {
 }
 
 function LineRow({ count, line, reasons, editable, onEdit }: RowProps) {
+  const unitText = useUnitText();
   const t = useTranslations("counts");
   const locale = useLocale() as Locale;
   const name = itemName(line, locale);
-  const unit = line.item.unit;
+  const unit = unitText(line.item.unit);
   const server = line.counted_qty === null ? "" : trimDecimal(line.counted_qty);
   const serverNote = line.note ?? "";
 

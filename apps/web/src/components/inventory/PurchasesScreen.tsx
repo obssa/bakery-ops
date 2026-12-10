@@ -28,6 +28,7 @@ import type { Item, Unit } from "@/lib/api/types";
 import { addDecimal, compareDecimal, isQuantityText, multiplyDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { InventoryNav, Pager, QueryBox, qtyFigure, useStamp, useNamer } from "./shared";
 
 // Admin > Inventory > Purchases (step 2.2b): a purchase is a draft with lines (item, quantity, unit, unit cost) until it
@@ -253,6 +254,7 @@ function StatusChip({ status }: { status: PurchaseStatus }) {
 }
 
 function CostChanges({ purchase }: { purchase: Purchase }) {
+  const unitText = useUnitText();
   const t = useTranslations("inventory");
   const name = useNamer();
   const items = useItems(null);
@@ -260,7 +262,7 @@ function CostChanges({ purchase }: { purchase: Purchase }) {
   // the costs are rates per base unit (g for a kilogram item): say which
   const rate = (value: string, id: number) => {
     const item = items.data?.find((i) => i.id === id);
-    const unit = item ? (item.base_unit_code ?? item.unit_code) : "";
+    const unit = item ? unitText(item.base_unit_code ?? item.unit_code) : "";
     return unit ? `${value} / ${unit}` : value;
   };
   const itemOf = (id: number) => purchase.lines?.find((l) => l.item.id === id)?.item;
@@ -317,6 +319,7 @@ function PurchaseLinesEditor({
   units: Unit[];
   costs: boolean;
 }) {
+  const unitText = useUnitText();
   const t = useTranslations("inventory");
   const name = useNamer();
   const patch = (index: number, change: Partial<LineDraft>) => onChange(lines.map((line, i) => (i === index ? { ...line, ...change } : line)));
@@ -381,7 +384,7 @@ function PurchaseLinesEditor({
                     {line.unitId === "" ? <option value="" /> : null}
                     {unitsFor(item, units).map((unit) => (
                       <option key={unit.id} value={unit.id}>
-                        {unit.code}
+                        {unitText(unit.code)}
                       </option>
                     ))}
                   </Select>
@@ -573,6 +576,7 @@ function PurchaseCard({
   onClosed: () => void;
   closeText: string;
 }) {
+  const unitText = useUnitText();
   const stamp = useStamp();
   const t = useTranslations("inventory");
   const name = useNamer();
@@ -734,7 +738,7 @@ function PurchaseCard({
                     {name(line.item)}
                   </th>
                   <td className="text-right tabular-nums">{qtyFigure(line.qty)}</td>
-                  <td className="text-neutral-700">{line.unit.code}</td>
+                  <td className="text-neutral-700">{unitText(line.unit.code)}</td>
                   {costs ? <td className="whitespace-nowrap text-right tabular-nums">{line.unit_cost ?? "—"}</td> : null}
                   {costs ? <td className="whitespace-nowrap text-right font-semibold tabular-nums">{line.line_total ?? "—"}</td> : null}
                 </tr>

@@ -660,6 +660,11 @@ async function managerWeekBuilt(admin: Api): Promise<void> {
   console.warn("[guide manager] the week's analytics still read as running or not built after 10 rebuilds");
 }
 
+/** A unit as the screen words it (lib/useUnitText.ts): the counting units are words, the measures symbols. */
+function unitWord(locale: GuideLocale, code: string): string {
+  return ["pcs", "slice", "tray"].includes(code) ? msg(locale, `units.${code}`) : code;
+}
+
 /** A decimal quantity one whole unit more (strings, never floats: ADR 0004). */
 function managerPlusOne(qty: string): string {
   const [whole, fraction] = qty.split(".");
@@ -1124,7 +1129,7 @@ test.describe("guide pictures: the role guides", () => {
         await shot(locale, "stock-strip", [stripRegion, ask, stripRegion.getByRole("button", { name: msg(locale, "stations.request_stock"), exact: true })]);
         await ask.click();
         const sheet = page.getByRole("dialog", { name: fmt(locale, "transfer.title", { name: named(locale, row.item) }), exact: true });
-        const qty = sheet.getByLabel(field(locale, "transfer.qty", { unit: row.unit }));
+        const qty = sheet.getByLabel(field(locale, "transfer.qty", { unit: unitWord(locale, row.unit) }));
         await qty.fill(["g", "ml"].includes(row.unit) ? "2000" : "2");
         await shot(locale, "stock-request", [qty, sheet.getByRole("button", { name: msg(locale, "transfer.send"), exact: true })]);
         await sheet.getByRole("button", { name: msg(locale, "transfer.close"), exact: true }).click();
@@ -1914,7 +1919,7 @@ test.describe("guide pictures: the role guides", () => {
         await expect(item.locator(`option[value="${moved.item_id}"]`)).toHaveCount(1, { timeout: 30_000 });
         await item.selectOption(String(moved.item_id));
         // bought by the kilo or the litre when the item is weighed or measured (the unit list offers the item's own family of units)
-        await form.getByLabel(fmt(locale, "inventory.purchases.unit_line", { n: 1 }), { exact: true }).selectOption({ label: buy.unit });
+        await form.getByLabel(fmt(locale, "inventory.purchases.unit_line", { n: 1 }), { exact: true }).selectOption({ label: unitWord(locale, buy.unit) });
         const qty = form.getByLabel(fmt(locale, "inventory.purchases.qty_line", { n: 1 }), { exact: true });
         await qty.fill(buy.qty);
         const cost = form.getByLabel(fmt(locale, "inventory.purchases.cost_line", { n: 1 }), { exact: true });

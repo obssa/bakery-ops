@@ -100,7 +100,7 @@ it('tells an assignment to the baker it names, not to the planner', function () 
         ->and($line->severity)->toBe('info')
         ->and($line->title_en)->toBe('Assigned to you: Black forest cake')
         ->and($line->body_en)->toBe('Make 12 pcs of Black forest cake at Cake room.')
-        ->and($line->body_am)->toBe('12 pcs ብላክ ፎረስት ኬክ በየኬክ ክፍል ያዘጋጁ።')
+        ->and($line->body_am)->toBe('12 ፍሬ ብላክ ፎረስት ኬክ በየኬክ ክፍል ያዘጋጁ።')
         ->and($line->deep_link)->toBe('/production?request=51')
         ->and($line->dedupe_key)->toBe('production_assigned:51:2')
         ->and($line->payload['caused_by_user_id'])->toBe($this->manager->id, 'the planner is the cause');

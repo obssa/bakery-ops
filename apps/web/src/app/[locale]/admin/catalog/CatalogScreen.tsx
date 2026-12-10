@@ -19,6 +19,7 @@ import { groupDigits } from "@/lib/analytics";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
 import { useSeen } from "@/lib/useSeen";
+import { useUnitText } from "@/lib/useUnitText";
 
 // Admin > Catalog (Phase 0 step 0.7; step 6.4a, fresh-counter.md 4.3 and the CatalogList board): both inventories, one at a time.
 //   - The title row: "Catalog" with its Amharic twin, a line that counts the products and those still without a photo, and "Add product"
@@ -484,6 +485,7 @@ function ProductTable({ rows, manage, categoryOf }: { rows: Item[]; manage: bool
 }
 
 function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: number | null) => Category | undefined }) {
+  const unitText = useUnitText();
   const t = useTranslations("catalog");
   const locale = useLocale() as Locale;
   return (
@@ -524,7 +526,7 @@ function IngredientTable({ rows, categoryOf }: { rows: Item[]; categoryOf: (id: 
                   </span>
                 </td>
                 <td className={`${TD} text-neutral-700`}>{category ? named(locale, category).primary : "—"}</td>
-                <td className={`${TD} text-neutral-700`}>{item.unit_code}</td>
+                <td className={`${TD} text-neutral-700`}>{unitText(item.unit_code)}</td>
                 <td className={`${TD} font-mono text-sm text-neutral-700`}>{item.sku ?? ""}</td>
                 <td className={`${TD} pr-5`}>
                   <StatusChip item={item} />

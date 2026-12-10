@@ -3663,8 +3663,10 @@
     "cash_piece": "{count} × {value}",
     "cash_taken": "Cash taken so far",
     "cash_taken_hint": "Cash payments in this shift",
+    "cash_taken_refunds": "{taken} in cash payments, less {refunds} given back in refunds",
     "cash_expected": "Should be in the drawer",
     "cash_expected_hint": "Opening float plus cash taken",
+    "cash_expected_refunds": "Opening float plus cash payments, less cash refunds",
     "cash_last_float": "Float the last closing left",
     "cash_last_float_hint": "What the last shift left for this one",
     "cash_last_float_none": "No closing has left a float yet",
@@ -3836,6 +3838,7 @@
     "cash_expected": "Expected",
     "cash_variance": "Difference",
     "cash_expected_closing": "Expected is the opening float {opening} plus the cash taken in the shift {sales} ({currency}).",
+    "cash_expected_closing_refunds": "Expected is the opening float {opening} plus the cash taken in the shift {taken}, less {refunds} given back in cash refunds ({currency}).",
     "cash_expected_opening": "Expected is the float the last closing left: {carried} {currency}.",
     "cash_expected_first": "No closing has left a float here yet, so the first count is taken as it stands.",
     "cash_not_declared": "Not declared yet",
@@ -3870,6 +3873,7 @@
     "cash_col_amount_in": "Amount ({currency})",
     "cash_opening_float": "Opening float",
     "cash_sales": "Cash taken in the shift",
+    "cash_refunds": "Cash refunds given back",
     "cash_carried": "Float the last closing left",
     "cash_empty_drawer": "The drawer was declared empty.",
     "cash_tally": "{count} × {value} = {amount}",
@@ -5222,6 +5226,11 @@
     "copied": "Copied.",
     "copy_failed": "The browser did not copy it: select the token and copy it.",
     "done": "Done"
+  },
+  "units": {
+    "pcs": "pcs",
+    "slice": "slice",
+    "tray": "tray"
   },
   "tables": {
     "title": "Tables",

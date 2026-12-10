@@ -3663,8 +3663,10 @@
     "cash_piece": "{count} × {value}",
     "cash_taken": "እስካሁን የተቀበለ ጥሬ ገንዘብ",
     "cash_taken_hint": "በዚህ ፈረቃ የጥሬ ገንዘብ ክፍያዎች",
+    "cash_taken_refunds": "የጥሬ ገንዘብ ክፍያዎች {taken}፣ ከዚህ ላይ ተመላሽ የተደረገ {refunds} ተቀንሶ",
     "cash_expected": "በመሳቢያው መኖር ያለበት",
     "cash_expected_hint": "የመክፈቻ ተረፍ ሲደመር የተቀበለው",
+    "cash_expected_refunds": "የመክፈቻ ተረፍ ሲደመር የጥሬ ገንዘብ ክፍያዎች፣ የጥሬ ገንዘብ ተመላሾች ተቀንሰው",
     "cash_last_float": "ያለፈው መዝጊያ የተወው ተረፍ",
     "cash_last_float_hint": "ያለፈው ፈረቃ ለዚህ የተወው",
     "cash_last_float_none": "እስካሁን ምንም መዝጊያ ተረፍ አልተወም",
@@ -3836,6 +3838,7 @@
     "cash_expected": "የሚጠበቅ",
     "cash_variance": "ልዩነት",
     "cash_expected_closing": "የሚጠበቀው የመክፈቻ ተረፍ {opening} እና በፈረቃው የተቀበለው ጥሬ ገንዘብ {sales} ድምር ነው ({currency})።",
+    "cash_expected_closing_refunds": "የሚጠበቀው የመክፈቻ ተረፍ {opening} እና በፈረቃው የተቀበለው ጥሬ ገንዘብ {taken} ድምር ሲሆን፣ በጥሬ ገንዘብ ተመላሽ የተደረገው {refunds} ተቀንሶበታል ({currency})።",
     "cash_expected_opening": "የሚጠበቀው ያለፈው መዝጊያ የተወው ተረፍ ነው፦ {carried} {currency}።",
     "cash_expected_first": "እዚህ እስካሁን ምንም መዝጊያ ተረፍ አልተወም፤ ስለዚህ የመጀመሪያው ቆጠራ እንዳለ ይወሰዳል።",
     "cash_not_declared": "ገና አልተገለጸም",
@@ -3870,6 +3873,7 @@
     "cash_col_amount_in": "መጠን ({currency})",
     "cash_opening_float": "የመክፈቻ ተረፍ",
     "cash_sales": "በፈረቃው የተቀበለ ጥሬ ገንዘብ",
+    "cash_refunds": "በጥሬ ገንዘብ ተመላሽ የተደረገ",
     "cash_carried": "ያለፈው መዝጊያ የተወው ተረፍ",
     "cash_empty_drawer": "መሳቢያው ባዶ ነው ተብሎ ተገልጿል።",
     "cash_tally": "{count} × {value} = {amount}",
@@ -5222,6 +5226,11 @@
     "copied": "ተቀድቷል።",
     "copy_failed": "አሳሹ አልቀዳውም፦ ቶክኑን መርጠው ይቅዱት።",
     "done": "ጨርሻለሁ"
+  },
+  "units": {
+    "pcs": "ፍሬ",
+    "slice": "ቁራጭ",
+    "tray": "ትሪ"
   },
   "tables": {
     "title": "ጠረጴዛዎች",

@@ -7,6 +7,7 @@ namespace App\Modules\Notifications\Support;
 use App\Modules\Notifications\Exceptions\MissingPayloadKey;
 use App\Modules\Notifications\Exceptions\UnknownNotificationType;
 use App\Shared\I18n\Bilingual;
+use App\Shared\I18n\UnitText;
 use LogicException;
 
 /**
@@ -99,14 +100,14 @@ final class NotificationText
             'stock_low' => [
                 'item' => $this->str($type, $p, $in('item_name')),
                 'place' => $this->str($type, $p, $in('location_name')),
-                'available' => $this->withUnit($this->quantity($this->str($type, $p, 'available')), $this->optional($type, $p, 'unit')),
-                'min' => $this->withUnit($this->quantity($this->str($type, $p, 'min_qty')), $this->optional($type, $p, 'unit')),
-                'reorder' => $this->withUnit($this->quantity($this->str($type, $p, 'reorder_qty')), $this->optional($type, $p, 'unit')),
+                'available' => $this->withUnit($this->quantity($this->str($type, $p, 'available')), $this->optional($type, $p, 'unit'), $locale),
+                'min' => $this->withUnit($this->quantity($this->str($type, $p, 'min_qty')), $this->optional($type, $p, 'unit'), $locale),
+                'reorder' => $this->withUnit($this->quantity($this->str($type, $p, 'reorder_qty')), $this->optional($type, $p, 'unit'), $locale),
             ],
             'transfer_requested', 'transfer_decided' => [
                 'item' => $this->str($type, $p, $in('item_name')),
                 'qty' => $this->quantity($this->str($type, $p, 'qty')),
-                'unit' => $this->str($type, $p, 'unit'),
+                'unit' => UnitText::of($this->str($type, $p, 'unit'), $locale),
                 'from' => $this->str($type, $p, $in('from_location_name')),
                 'to' => $this->str($type, $p, $in('to_location_name')),
                 'reason' => $type === 'transfer_decided' ? ($this->optional($type, $p, 'reject_reason') ?? '-') : '',
@@ -114,13 +115,13 @@ final class NotificationText
             'production_requested', 'production_assigned' => [
                 'item' => $this->str($type, $p, $in('product_name')),
                 'qty' => $this->quantity($this->str($type, $p, 'qty')),
-                'unit' => $this->str($type, $p, 'unit'),
+                'unit' => UnitText::of($this->str($type, $p, 'unit'), $locale),
                 'station' => $this->str($type, $p, $in('station_name')),
             ],
             'production_overdue' => [
                 'item' => $this->str($type, $p, $in('product_name')),
                 'qty' => $this->quantity($this->str($type, $p, 'qty')),
-                'unit' => $this->str($type, $p, 'unit'),
+                'unit' => UnitText::of($this->str($type, $p, 'unit'), $locale),
                 'station' => $this->str($type, $p, $in('station_name')),
                 'waited' => $this->waited($this->int($type, $p, 'waited_minutes'), $locale),
             ],
@@ -128,7 +129,7 @@ final class NotificationText
                 'item' => $this->str($type, $p, $in('product_name')),
                 'produced' => $this->quantity($this->str($type, $p, 'produced_qty')),
                 'waste' => $this->quantity($this->str($type, $p, 'waste_qty')),
-                'unit' => $this->str($type, $p, 'unit'),
+                'unit' => UnitText::of($this->str($type, $p, 'unit'), $locale),
                 'station' => $this->str($type, $p, $in('station_name')),
             ],
             'count_submitted' => [
@@ -223,7 +224,7 @@ final class NotificationText
             }
             $unit = $item['unit'] ?? '';
             $signed = $this->quantity($variance);
-            $parts[] = $name.' '.($signed !== '' && $signed[0] !== '-' ? '+' : '').$this->withUnit($signed, is_string($unit) ? $unit : null);
+            $parts[] = $name.' '.($signed !== '' && $signed[0] !== '-' ? '+' : '').$this->withUnit($signed, is_string($unit) ? $unit : null, $locale);
         }
         $more = $this->int($type, $p, 'variance_lines') - count($parts);
         if ($more > 0) {
@@ -353,9 +354,9 @@ final class NotificationText
     }
 
     /** 4000 and g -> "4000 g"; no unit in the payload -> "4000". */
-    private function withUnit(string $quantity, ?string $unit): string
+    private function withUnit(string $quantity, ?string $unit, string $locale): string
     {
-        return $unit === null || $unit === '' ? $quantity : $quantity.' '.$unit;
+        return $unit === null || $unit === '' ? $quantity : $quantity.' '.UnitText::of($unit, $locale);
     }
 
     /**

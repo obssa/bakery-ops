@@ -15,6 +15,7 @@ import { useErrorText } from "@/lib/errors";
 import { authed, useSession } from "@/lib/session";
 import { useActiveStation } from "@/lib/station";
 import { useClock, useIsoDay } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { CARD, Notice, TableCard } from "../admin/kit";
 import { HistoryLink } from "../audit/HistoryLink";
 import { Alert, Button, Chip, Field, HelpTip, Modal, PageHeader, Panel, Status, Textarea } from "../ui";
@@ -69,6 +70,7 @@ function BackLink() {
 type Dialog = "reject" | "unlock" | null;
 
 function Loaded({ countId, titleAm }: { countId: number; titleAm?: string }) {
+  const unitText = useUnitText();
   const clock = useClock();
   const t = useTranslations("counts");
   const isoDay = useIsoDay();
@@ -245,7 +247,7 @@ function Loaded({ countId, titleAm }: { countId: number; titleAm?: string }) {
                   <tr key={line.id} className={sign === 0 ? "text-neutral-600" : ""}>
                     <th scope="row" className="text-left font-semibold text-neutral-900">
                       {itemName(line, locale)}
-                      <span className="block text-[13px] font-normal text-neutral-600">{line.item.unit}</span>
+                      <span className="block text-[13px] font-normal text-neutral-600">{unitText(line.item.unit)}</span>
                     </th>
                     <td className="text-right tabular-nums">{trimDecimal(line.expected_qty ?? "0")}</td>
                     <td className="text-right tabular-nums">{line.counted_qty === null ? "—" : trimDecimal(line.counted_qty)}</td>

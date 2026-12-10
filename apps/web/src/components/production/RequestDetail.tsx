@@ -14,6 +14,7 @@ import { useErrorText } from "@/lib/errors";
 import { onOutboxApplied, useWaiting } from "@/lib/outbox/store";
 import { can, useSession } from "@/lib/session";
 import { useDateFormat } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { ICON_STROKE } from "../icons";
 import { RequestTransferSheet } from "../inventory/RequestTransferSheet";
 import { tableNum } from "../styles";
@@ -44,6 +45,7 @@ function shortfallOf(error: unknown): IngredientShort[] {
 }
 
 function RecipeTable({ lines, locale, onTransfer, canTransfer }: { lines: CardLine[]; locale: Locale; onTransfer: (line: CardLine) => void; canTransfer: boolean }) {
+  const unitText = useUnitText();
   const t = useTranslations("production");
   return (
     <Table>
@@ -70,15 +72,15 @@ function RecipeTable({ lines, locale, onTransfer, canTransfer }: { lines: CardLi
                 {name}
               </th>
               <td className={`py-2.5 ${tableNum}`}>
-                {trimDecimal(line.needed)} {line.ingredient.unit}
+                {trimDecimal(line.needed)} {unitText(line.ingredient.unit)}
               </td>
               <td className={`py-2.5 ${tableNum}`}>
                 {line.on_hand === null ? (
                   "–"
                 ) : (
                   <>
-                    {trimDecimal(line.on_hand)} {line.ingredient.unit}
-                    {reserved && line.available !== null ? <span className="block text-[13px] text-neutral-600">{t("available", { qty: trimDecimal(line.available), unit: line.ingredient.unit })}</span> : null}
+                    {trimDecimal(line.on_hand)} {unitText(line.ingredient.unit)}
+                    {reserved && line.available !== null ? <span className="block text-[13px] text-neutral-600">{t("available", { qty: trimDecimal(line.available), unit: unitText(line.ingredient.unit) })}</span> : null}
                   </>
                 )}
               </td>
@@ -88,7 +90,7 @@ function RecipeTable({ lines, locale, onTransfer, canTransfer }: { lines: CardLi
                 ) : short ? (
                   <>
                     <Badge tone="red">{t("short")}</Badge>
-                    <span className="block text-[13px] font-medium">{t("missing", { qty: trimDecimal(line.short_qty ?? "0"), unit: line.ingredient.unit })}</span>
+                    <span className="block text-[13px] font-medium">{t("missing", { qty: trimDecimal(line.short_qty ?? "0"), unit: unitText(line.ingredient.unit) })}</span>
                     {canTransfer && line.transfer_hint ? (
                       <Button type="button" variant="secondary" size="md" onClick={() => onTransfer(line)}>
                         {/* named by its text for readers, "Request transfer of <ingredient>" (the p2 shortfall spec reads it) */}
@@ -126,6 +128,7 @@ export function RequestDetail({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const unitText = useUnitText();
   const dates = useDateFormat();
   const t = useTranslations("production");
   const o = useTranslations("outbox");
@@ -140,7 +143,7 @@ export function RequestDetail({
   const request: ProductionRequest = card.data ?? summary;
   const name = locale === "am" ? request.product.name_am : request.product.name_en;
   const batch = request.batch;
-  const unit = request.product.unit;
+  const unit = unitText(request.product.unit);
   const { busy, error, run: runWrite } = useRequestRun(request.id, onChanged);
 
   const [produced, setProduced] = useState(() => trimDecimal(batch?.planned_qty ?? request.requested_qty));
@@ -266,7 +269,7 @@ export function RequestDetail({
           <div className="space-y-3">
             <div className="space-y-1">
               <h3 className="text-[17px] font-semibold text-neutral-900">{t("recipe", { version: recipe.version })}</h3>
-              <p className="text-[13px] text-neutral-600">{t("recipe_scaled", { yield: trimDecimal(recipe.yield.qty), target: trimDecimal(recipe.target_qty), unit: recipe.yield.unit })}</p>
+              <p className="text-[13px] text-neutral-600">{t("recipe_scaled", { yield: trimDecimal(recipe.yield.qty), target: trimDecimal(recipe.target_qty), unit: unitText(recipe.yield.unit) })}</p>
               {consume ? <p className="text-[13px] text-neutral-600">{t("ingredients_from", { place: place(consume) })}</p> : <p className="text-[13px] font-medium text-amber-800">{t("no_stock_place")}</p>}
             </div>
             <RecipeTable lines={recipe.lines} locale={locale} canTransfer={can(me, "transfers.request") && consume !== null} onTransfer={setTransfer} />
@@ -306,7 +309,7 @@ export function RequestDetail({
             <ul className="mt-2 list-disc space-y-0.5 pl-5">
               {shortages.map((line) => (
                 <li key={line.ingredient.id}>
-                  {t("short_line", { name: locale === "am" ? line.ingredient.name_am : line.ingredient.name_en, short: trimDecimal(line.short), unit: line.ingredient.unit })}
+                  {t("short_line", { name: locale === "am" ? line.ingredient.name_am : line.ingredient.name_en, short: trimDecimal(line.short), unit: unitText(line.ingredient.unit) })}
                 </li>
               ))}
             </ul>

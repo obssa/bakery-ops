@@ -10,6 +10,7 @@ import { useItemPage, type ItemPage, type Answer } from "@/lib/api/analytics";
 import type { Locale } from "@/lib/api/types";
 import { useProductImages } from "@/lib/productImages";
 import { useDateFormat } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { InnerTable, TableCard } from "../admin/kit";
 import { Bars } from "../charts/Bars";
 import { Line } from "../charts/Line";
@@ -99,6 +100,7 @@ function BackToProducts() {
 }
 
 function Header({ answer, loading, fresh }: { answer: Answer<ItemPage> | undefined; loading: boolean; fresh?: ReactNode }) {
+  const unitText = useUnitText();
   const t = useTranslations("analytics");
   const locale = useLocale() as Locale;
   const names = useNames();
@@ -109,7 +111,7 @@ function Header({ answer, loading, fresh }: { answer: Answer<ItemPage> | undefin
   const category = names.category(item);
   // the name in the other language, as the catalog's rows show it (in its own lang)
   const other = locale === "am" ? item.name_en : item.name_am;
-  const facts = [category ? t("product.category", { category }) : null, item.unit ? t("product.unit", { unit: item.unit }) : null].filter(Boolean).join(" · ");
+  const facts = [category ? t("product.category", { category }) : null, item.unit ? t("product.unit", { unit: unitText(item.unit) }) : null].filter(Boolean).join(" · ");
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-[1_1_24rem] items-center gap-4">

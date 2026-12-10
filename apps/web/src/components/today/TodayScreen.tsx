@@ -20,6 +20,7 @@ import { can, useSession } from "@/lib/session";
 import { backupState, heartbeatState, type SystemStatus } from "@/lib/system";
 import { useClock, useDateFormat } from "@/lib/useDates";
 import { useNow } from "@/lib/useNow";
+import { useUnitText } from "@/lib/useUnitText";
 import { useFreshness, useNames } from "../analytics/shared";
 import { SetupChecklist } from "./SetupChecklist";
 import { saveBlob } from "../payments/shared";
@@ -475,6 +476,7 @@ function Channels({ answer }: { answer: Answer<Overview> | undefined }) {
 const STOCK_ROWS = 4;
 
 function StockAlerts() {
+  const unitText = useUnitText();
   const t = useTranslations("today");
   const ti = useTranslations("inventory");
   const locale = useLocale() as Locale;
@@ -507,7 +509,7 @@ function StockAlerts() {
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-[15px] font-semibold text-neutral-900">{named(row.item)}</span>
                     <span className="truncate text-[13px] text-neutral-600">
-                      {row.state === "out" ? t("stock_out_line", { place }) : t("stock_left", { place, qty: groupDigits(trimDecimal(row.available)), unit: row.item.unit })}
+                      {row.state === "out" ? t("stock_out_line", { place }) : t("stock_left", { place, qty: groupDigits(trimDecimal(row.available)), unit: unitText(row.item.unit) })}
                     </span>
                   </span>
                   <Chip tone={row.state === "out" ? "red" : "amber"} className="shrink-0">

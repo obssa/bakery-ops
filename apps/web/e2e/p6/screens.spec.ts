@@ -664,7 +664,7 @@ test.describe("screens: the new item page", () => {
       await form.getByLabel(c.field_name_en).fill("Chicken sandwich");
       await form.getByLabel(c.field_name_am).fill("የዶሮ ሳንድዊች");
       const sandwich = form.getByRole("region", { name: c.new.recipe_title });
-      await expect(sandwich).toContainText(c.new.recipe_for_one.replace("{unit}", "pcs"));
+      await expect(sandwich).toContainText(c.new.recipe_for_one.replace("{unit}", MESSAGES[locale].units.pcs));
       const firstIngredient = sandwich.getByLabel(r.field_ingredient.replace("{n}", "1"));
       await expect(firstIngredient.getByRole("option")).not.toHaveCount(1, { timeout: 30_000 });
       await firstIngredient.selectOption({ index: 1 });

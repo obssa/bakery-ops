@@ -10,6 +10,7 @@ import { isQuantityText, compareDecimal, trimDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { can, useSession } from "@/lib/session";
 import { useDateFormat } from "@/lib/useDates";
+import { useUnitText } from "@/lib/useUnitText";
 import { formatWhen } from "../production/RequestCard";
 import { Alert, Button, Chip, Field, PageHeader, Panel, Select, Skeleton, Status, TextInput, type Tone } from "../ui";
 import { ACTIONS_CELL, EmptyRow, FORM_GRID, Notice, ProductThumb, TableCard, useProductLook, type ProductLook } from "./kit";
@@ -49,6 +50,7 @@ export function PlannerScreen({ titleAm }: { titleAm?: string }) {
 }
 
 function ScheduleForm() {
+  const unitText = useUnitText();
   const t = useTranslations("planner");
   const tc = useTranslations("common");
   const locale = useLocale() as Locale;
@@ -124,7 +126,7 @@ function ScheduleForm() {
         <Field
           label={t("field_qty")}
           optionalLabel={t("optional")}
-          hint={chosen?.default_batch_qty ? t("qty_hint", { qty: trimDecimal(chosen.default_batch_qty), unit: chosen.unit_code }) : t("qty_hint_none")}
+          hint={chosen?.default_batch_qty ? t("qty_hint", { qty: trimDecimal(chosen.default_batch_qty), unit: unitText(chosen.unit_code) }) : t("qty_hint_none")}
           error={errorText.field(schedule.error, "qty")}
         >
           {(props) => <TextInput {...props} controlSize="md" className="tabular-nums" inputMode="decimal" autoComplete="off" value={qty} onChange={(e) => setQty(e.target.value)} />}
@@ -229,6 +231,7 @@ function OpenRequests() {
 }
 
 function RequestRow({ request, locale, look, people }: { request: ProductionRequest; locale: Locale; look: ProductLook; people: User[] | null }) {
+  const unitText = useUnitText();
   const dates = useDateFormat();
   const t = useTranslations("planner");
   const tp = useTranslations("production");
@@ -268,7 +271,7 @@ function RequestRow({ request, locale, look, people }: { request: ProductionRequ
           </span>
         </span>
       </td>
-      <td className="whitespace-nowrap text-right font-semibold tabular-nums">{`${trimDecimal(request.requested_qty)} ${request.product.unit}`}</td>
+      <td className="whitespace-nowrap text-right font-semibold tabular-nums">{`${trimDecimal(request.requested_qty)} ${unitText(request.product.unit)}`}</td>
       <td className="whitespace-nowrap tabular-nums text-neutral-700">{request.due_at ? formatWhen(request.due_at, dates) : "—"}</td>
       <td>
         <Chip tone={PRIORITY_TONE[request.priority]} dot>

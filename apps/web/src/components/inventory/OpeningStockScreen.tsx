@@ -14,6 +14,7 @@ import { isQuantityText } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { baseUnitOf, bought, openingDelta, stocked } from "@/lib/openingStock";
 import { authed } from "@/lib/session";
+import { useUnitText } from "@/lib/useUnitText";
 import { InventoryNav, QueryBox, qty, useNamer } from "./shared";
 
 // Admin > Inventory > Opening stock (first-time setup step 9, ADR 0034): what is already on the shelves of one place on the day the bakery
@@ -61,6 +62,7 @@ export function OpeningStockScreen({ titleAm }: { titleAm?: string }) {
 }
 
 function OpeningLines({ placeId, onPlace }: { placeId: number | null; onPlace: (id: number) => void }) {
+  const unitText = useUnitText();
   const t = useTranslations("inventory");
   const errorText = useErrorText();
   const name = useNamer();
@@ -191,7 +193,7 @@ function OpeningLines({ placeId, onPlace }: { placeId: number | null; onPlace: (
               ) : (
                 shown.map((item) => {
                   const base = units.data ? baseUnitOf(item, units.data) : null;
-                  const unit = base?.code ?? item.base_unit_code ?? item.unit_code;
+                  const unit = unitText(base?.code ?? item.base_unit_code ?? item.unit_code);
                   const e = entry(item.id);
                   const state = states[item.id];
                   return (

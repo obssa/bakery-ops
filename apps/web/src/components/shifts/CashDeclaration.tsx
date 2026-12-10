@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { submitCash } from "@/lib/api/counts";
 import type { CashBlock, Count, Locale, VarianceReason } from "@/lib/api/types";
-import { cashBody, cashReview, channelsBody, parseTally, signedMoney, tallyKeys, tallyOf, tallyTotal, toBank, type CashParts, type ChannelFields } from "@/lib/cash";
+import { cashBody, cashRefundsOf, cashReview, channelsBody, parseTally, signedMoney, tallyKeys, tallyOf, tallyTotal, toBank, type CashParts, type ChannelFields } from "@/lib/cash";
 import { compareDecimal, isQuantityText, multiplyDecimal, subtractDecimal } from "@/lib/decimal";
 import { useErrorText } from "@/lib/errors";
 import { tableNum } from "../styles";
@@ -135,6 +135,7 @@ export function CashDeclaration({
   const review = cashReview(count.type, cash, reasons);
   const typedVariance = subtractDecimal(counted, cash.expected_total, 2);
   const opening = openingFloatOf(cash);
+  const givenBack = cashRefundsOf(cash.cash_sales_total, cash.channels.map((row) => ({ code: row.code, sum: row.expected_sum })));
   const bank = closing ? toBank(counted, cash.float_left_total) : null;
   const currency = cash.currency;
   const chosen = reasons.find((reason) => reason.id === cash.reason?.id) ?? null;
@@ -246,7 +247,9 @@ export function CashDeclaration({
         </dl>
         <p className="text-[13px] text-neutral-600">
           {closing
-            ? t("cash_expected_closing", { opening: opening ?? "0.00", sales: cash.cash_sales_total ?? "0.00", currency })
+            ? givenBack
+              ? t("cash_expected_closing_refunds", { opening: opening ?? "0.00", ...givenBack, currency })
+              : t("cash_expected_closing", { opening: opening ?? "0.00", sales: cash.cash_sales_total ?? "0.00", currency })
             : cash.carried_float_total !== null
               ? t("cash_expected_opening", { carried: cash.carried_float_total, currency })
               : t("cash_expected_first")}
