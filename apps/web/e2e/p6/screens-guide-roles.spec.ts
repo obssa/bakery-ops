@@ -981,17 +981,13 @@ test.describe("guide pictures: the role guides", () => {
         await countPage(locale, opening.id);
         const review = page.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true });
         await kitchenTallEnough(page, review);
-        // the text's last paragraph points at the handover above the count: its heading stays in the picture
-        await shot(
-          locale,
-          "start-count",
-          [
-            page.getByRole("button", { name: msg(locale, "counts.nothing_changed"), exact: true }),
-            page.getByRole("textbox", { name: fmt(locale, "counts.counted_for", { item: named(locale, openingLine.item) }), exact: true }),
-            review,
-          ],
-          [page.getByRole("heading", { level: 2, name: msg(locale, "counts.handover_title"), exact: true })],
-        );
+        // the handover sits above some 23 count lines: with it, Nothing changed and Review do not fit one window even at 2400 px, so the
+        // picture keeps the three marked controls and the text says where the handover is
+        await shot(locale, "start-count", [
+          page.getByRole("button", { name: msg(locale, "counts.nothing_changed"), exact: true }),
+          page.getByRole("textbox", { name: fmt(locale, "counts.counted_for", { item: named(locale, openingLine.item) }), exact: true }),
+          review,
+        ]);
       }
       // "Nothing changed": every line at the figure carried from the last closing (nothing moved at the kitchen since it was counted)
       await page.getByRole("button", { name: msg("am", "counts.nothing_changed"), exact: true }).click();
