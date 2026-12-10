@@ -51,7 +51,7 @@ final class DemoBakery
         'bar' => ['en' => 'Bar', 'am' => 'ባር', 'station' => 'bar'],
         'cake_room' => ['en' => 'Cake room', 'am' => 'የኬክ ክፍል', 'station' => 'cake_room'],
         'bakery' => ['en' => 'Bakery', 'am' => 'ዳቦ ቤት', 'station' => 'bakery'],
-        'display_case' => ['en' => 'Display case', 'am' => 'የማሳያ መደርደሪያ', 'station' => 'till'],
+        'display_case' => ['en' => 'Display case', 'am' => 'የዕቃ ማሳያ', 'station' => 'till'],
         'cash_drawer' => ['en' => 'Cash drawer', 'am' => 'የገንዘብ መሳቢያ', 'station' => 'till'],
     ];
 
