@@ -1385,6 +1385,22 @@ lock; manager closes shifts too"), ADR 0035:
 
 Claim restated at `586c928`; the tag stays on `2f6bbd9`.
 
+A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for every role), ADR 0034:
+
+- **Seven guides** under Help, in English and Amharic: Admin (daily), Manager, Cashier, Waiter, Kitchen and bar, Bakers, and Common
+  problems (40 problems, each with what to do). Each says what the role can open, the start of the shift, the main jobs step by step,
+  the end of the shift and what to do when something goes wrong; the text names each control as the screen shows it.
+- **"Guide for this page"** beside the title of each admin page opens the part of a guide that explains it (`lib/help/pageGuides.ts`;
+  `screens-help-logic.spec.ts` checks every route and anchor).
+- **Pictures:** `e2e/p6/screens-guide-roles.spec.ts` takes them on CI as each demo role, on Addis time; `shoot()` now refuses a
+  picture whose marked control is cut off or under a sticky bar, naming the marker.
+- **Found while writing them, fixed:** the kitchen and bar rail showed an order the waiter had not sent; the audit log kept two filter
+  forms after Apply; the notifications for a count and the chain check now open their pages; the planner's notice and the System page's
+  intro were corrected; the stock strip shows three whole rows (a third row was cut in half); a control's name in a guide wraps on a
+  phone; Start on the production board no longer said to check the ingredients.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
