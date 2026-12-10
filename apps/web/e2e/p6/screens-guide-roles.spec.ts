@@ -814,8 +814,11 @@ test.describe("guide pictures: the role guides", () => {
       await shot(locale, "ready-serve", [firstCard, serveFirst]);
       // handed over: every line of the order served (a button waits while its write is queued, then goes)
       const serve = firstCard.getByRole("button", { name: pattern(locale, "pad.serve_line") });
-      for (let left = await serve.count(); left > 0; left--) await serve.first().click();
-      await expect(serve).toHaveCount(0, { timeout: 30_000 });
+      // one at a time: a clicked button stays until its write is saved, so the next click waits for it to go
+      for (let left = await serve.count(); left > 0; left--) {
+        await serve.first().click();
+        await expect(serve).toHaveCount(left - 1, { timeout: 30_000 });
+      }
 
       // --- given back: the station has none of the product after all and returns the line as out of stock --------------------------------
       const secondOrder = await waiterOrderWith(waiter.api, [short.item_id, beside.item_id]);
