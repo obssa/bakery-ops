@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Modules\Audit\Contracts\AuditedAction;
 use App\Modules\Identity\Contracts\ShortCodes;
 use App\Modules\Identity\Contracts\Stations;
+use App\Modules\Identity\Exceptions\IdentityError;
 use App\Modules\Identity\Http\Requests\ReplaceUserStationsRequest;
 use App\Modules\Identity\Http\Requests\StoreUserRequest;
 use App\Modules\Identity\Http\Requests\UpdateUserRequest;
@@ -18,6 +19,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
+use Laravel\Sanctum\Contracts\HasAbilities;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * People (permission people.manage): users of the admin's branch. Every write is one AuditedAction; a user of
@@ -71,6 +74,7 @@ final class UsersController
         $context = array_filter(['role' => $request->role(), 'permissions' => $request->permissions()], fn ($v) => $v !== null);
 
         $this->audit->run(function (User $u) use ($request): User {
+            $this->keepAnAdmin($request, $u);
             $u->fill($request->changes());
             $u->save();
             $role = $request->role();
@@ -81,11 +85,63 @@ final class UsersController
             if ($permissions !== null) {
                 $u->syncPermissions($permissions);
             }
+            $this->endSessions($request, $u);
 
             return $u;
         }, $user, 'user.update', $context);
 
         return response()->json((new UserResource($user->fresh() ?? $user))->resolve($request));
+    }
+
+    /**
+     * A branch always keeps an active admin, and an admin never locks themselves out: taking away the admin role or switching off an active
+     * admin is refused for oneself (409 identity.user.self_lockout; another admin may do it) and for the branch's last active admin (409
+     * identity.user.last_admin). Runs inside the audited write's transaction with the branch's admins locked, so two admins demoting each
+     * other at once cannot both pass.
+     */
+    private function keepAnAdmin(UpdateUserRequest $request, User $user): void
+    {
+        $demoted = $request->role() !== null && $request->role() !== 'admin';
+        $switchedOff = ($request->changes()['is_active'] ?? null) === false;
+        if (! ($demoted || $switchedOff) || ! $user->is_active || ! $user->hasRole('admin')) {
+            return;
+        }
+        if ($request->user()?->getAuthIdentifier() === $user->id) {
+            throw IdentityError::selfLockout();
+        }
+        $others = User::query()
+            ->role('admin')
+            ->where('branch_id', $user->branch_id)
+            ->where('is_active', true)
+            ->whereKeyNot($user->id)
+            ->lockForUpdate()
+            ->count();
+        if ($others === 0) {
+            throw IdentityError::lastAdmin();
+        }
+    }
+
+    /**
+     * Switching a person off or giving them a new password ends the sessions they already have: their bearer tokens are deleted, so
+     * every tablet signed in as them gets a 401 on its next call and goes back to the sign-in page (lib/session.ts). Someone changing
+     * their own password keeps the token of this very request and loses the others.
+     */
+    private function endSessions(UpdateUserRequest $request, User $user): void
+    {
+        $changes = $request->changes();
+        if (($changes['is_active'] ?? null) !== false && ! array_key_exists('password', $changes)) {
+            return;
+        }
+        $tokens = $user->tokens();
+        $caller = $request->user();
+        if ($caller instanceof User && $caller->id === $user->id) {
+            /** @var HasAbilities|null $current a TransientToken under Sanctum::actingAs */
+            $current = $caller->currentAccessToken();
+            if ($current instanceof PersonalAccessToken) {
+                $tokens->whereKeyNot($current->getKey());
+            }
+        }
+        $tokens->delete();
     }
 
     public function resetShortCode(int $id): JsonResponse

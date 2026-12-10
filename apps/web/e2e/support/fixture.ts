@@ -71,6 +71,12 @@ export function loginOnce(phone: string, password: string, branchId?: number): R
   return pending;
 }
 
+/** A new password, or switching a person off, ends their sessions on the API, so the next flow must sign them in again. */
+export function forgetLogins(phone: string): void {
+  for (const key of [...logins.keys()]) if (key.startsWith(`${phone}|`)) logins.delete(key);
+  Api.forgetSessions(phone);
+}
+
 export async function findOrCreateStation(admin: Api, code: StationKind | "cake_room" | "bakery" | "till"): Promise<Station> {
   const stations = (await admin.get<{ data: Station[] }>("/stations")).data;
   const found = stations.find((s) => s.code === code);

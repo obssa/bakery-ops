@@ -180,6 +180,11 @@ test.describe("p0 admin smoke", () => {
     await breadcrumb.getByRole("link", { name: "Catalog" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Catalog" })).toBeVisible();
 
+    // the live branch keeps every run's items (thousands by now), so the list is narrowed to this run's by the search (in the browser,
+    // and a Products/Ingredients link may clear it, so it is typed again after each)
+    const narrow = (label: string) => page.getByRole("searchbox", { name: label, exact: true }).fill(run);
+    await narrow("Search the catalog");
+
     // the products, the default: the product with how it is made, not the ingredient
     const items = page.getByRole("table", { name: "Items" });
     await expect(items.getByRole("row").filter({ hasText: bread.en })).toContainText("Made in batches");
@@ -188,10 +193,12 @@ test.describe("p0 admin smoke", () => {
     // the kind filter
     await page.getByRole("link", { name: "Ingredients", exact: true }).click();
     await expect(page).toHaveURL(/[?&]kind=ingredient/);
+    await narrow("Search the catalog");
     await expect(items.getByRole("row").filter({ hasText: flour.en })).toContainText(category.en);
     await expect(items.getByRole("row").filter({ hasText: bread.en })).toHaveCount(0);
     await page.getByRole("link", { name: "Products", exact: true }).click();
     await expect(page).toHaveURL(/[?&]kind=product/);
+    await narrow("Search the catalog");
     await expect(items.getByRole("row").filter({ hasText: bread.en })).toBeVisible();
     await expect(items.getByRole("row").filter({ hasText: flour.en })).toHaveCount(0);
 
@@ -203,8 +210,10 @@ test.describe("p0 admin smoke", () => {
     await expect(page.getByRole("heading", { level: 1, name: "ካታሎግ" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "የአስተዳዳሪ ክፍሎች" }).getByRole("link", { name: "ዛሬ", exact: true })).toBeVisible();
     const itemsAm = page.getByRole("table", { name: "ዕቃዎች" });
+    await narrow("ካታሎጉን ፈልግ");
     await expect(itemsAm.getByRole("row").filter({ hasText: bread.am })).toContainText("በጅምላ ተዘጋጅቶ የሚቀመጥ");
     await page.getByRole("link", { name: "ግብዓቶች", exact: true }).click();
+    await narrow("ካታሎጉን ፈልግ");
     await expect(itemsAm.getByRole("row").filter({ hasText: flour.am })).toContainText(category.am);
 
     // and back

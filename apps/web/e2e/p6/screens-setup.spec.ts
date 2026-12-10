@@ -6,7 +6,7 @@ import { uuid } from "../support/api";
 import { fontsReady, settledAnimations } from "../support/a11y";
 import { live, requireAdmin } from "../support/env";
 import { freshDevice } from "../support/devices";
-import { ensureStaff, findOrCreateStation, ledgerReasonsOf, loginOnce, unitLookup } from "../support/fixture";
+import { ensureStaff, findOrCreateStation, forgetLogins, ledgerReasonsOf, loginOnce, unitLookup } from "../support/fixture";
 import { openAs } from "../support/pad";
 
 // The first-time setup screens (ADR 0034, plan "In-app help and the setup checklist", PR 1), on the CI stack as the E2E Test Branch's admin,
@@ -126,6 +126,8 @@ test.describe("screens: the first-time setup", () => {
       await fresh.getByLabel(t.field_password).fill(waiter.password);
       await fresh.getByRole("button", { name: t.set_password }).click();
       await expect(fresh.getByText(t.password_set.replace("{name}", waiter.name))).toBeVisible({ timeout: 15_000 });
+      // the new password ended the waiter's sessions, the ones this process keeps for the other specs included
+      forgetLogins(waiter.phone);
       await loginOnce(waiter.phone, waiter.password);
       await page.keyboard.press("Escape");
       await expect(drawer).toBeHidden();
