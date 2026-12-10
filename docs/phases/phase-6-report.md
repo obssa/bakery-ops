@@ -1405,6 +1405,19 @@ A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for ever
 
 Claim restated at `5cd4453`; the tag stays on `2f6bbd9`.
 
+Amharic units and cash refunds in plain words (Ramin agreed, 2026-12-10):
+
+- **Units:** Amharic screens, notifications and the pad's shortfall message say ፍሬ, ቁራጭ and ትሪ where they showed the codes pcs, slice
+  and tray (`lib/useUnitText.ts`, `Shared/I18n/UnitText.php`). Grams, millilitres and the rest keep their symbols, English keeps its
+  codes, and nothing stored changed.
+- **Cash refunds:** the till's cash widget, the cash declaration and the cash summary say how much was given back in cash refunds when
+  there were any, so the expected cash can be added up by hand. No figure changed.
+- **The guides' pictures were retaken** with both changes, and each number now sits on the edge of its own control, also inside another
+  marked area (the English one of the bakery's name is kept). The picture script frames a page again when something above loads late.
+- **Open with Ramin:** a native speaker's read-through of the Amharic guides and of the new refund wording.
+
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the
