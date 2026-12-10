@@ -1398,8 +1398,12 @@ A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for ever
   forms after Apply; the notifications for a count and the chain check now open their pages; the planner's notice and the System page's
   intro were corrected; the stock strip shows three whole rows (a third row was cut in half); a control's name in a guide wraps on a
   phone; Start on the production board no longer said to check the ingredients.
+- **The pictures are in:** 73 steps of the six role guides carry one in each language, and the setup guide's were retaken (the English
+  one of the bakery's name is kept). Each number sits by its own control, and a page is scrolled no further than its marked controls
+  need. Known and small: some pictures cut an unmarked card at the bottom edge, and a few are taller than a tablet's screen.
+- **Found in the pictures, fixed:** Today's "Sales by hour" cut the words morning and afternoon to "m…" and "aft…".
 
-Claim restated at `2c3a0f0`; the tag stays on `2f6bbd9`.
+Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
