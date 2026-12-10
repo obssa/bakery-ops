@@ -1416,7 +1416,7 @@ Amharic units and cash refunds in plain words (Ramin agreed, 2026-12-10):
   marked area (the English one of the bakery's name is kept). The picture script frames a page again when something above loads late.
 - **Open with Ramin:** a native speaker's read-through of the Amharic guides and of the new refund wording.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `e4866d3`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
