@@ -201,6 +201,8 @@ return [
         'table' => 'audit_log',
         'setup' => function (TestCase $t) use ($admin): array {
             $me = $admin();
+            // setting a code is an audited write: it needs an actor, and this entry runs before any other has set one
+            withActor($me->id);
             app(ShortCodes::class)->set($me, '864210');
 
             return [];

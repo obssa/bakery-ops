@@ -15455,25 +15455,7 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "locked_seconds": {
-                                                        "type": "integer"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "name",
-                                                    "locked_seconds"
-                                                ]
-                                            }
+                                            "items": {}
                                         }
                                     },
                                     "required": [
@@ -20718,7 +20700,8 @@
                                 "print.create",
                                 "print.view",
                                 "system.view",
-                                "branding.manage"
+                                "branding.manage",
+                                "pad.clear_lock"
                             ]
                         }
                     },
@@ -21537,7 +21520,8 @@
                                 "print.create",
                                 "print.view",
                                 "system.view",
-                                "branding.manage"
+                                "branding.manage",
+                                "pad.clear_lock"
                             ]
                         }
                     },

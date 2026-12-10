@@ -64,7 +64,8 @@ export function lockHeading(page: Page, labels: Partial<PadLabels> = {}) {
 
 /** The button of `name` on the "Who are you?" step: named for the person, with ", locked" (or its Amharic) after it while they are locked. */
 export function personButton(page: Page, name: string) {
-  return page.getByRole("button", { name: new RegExp(`^${escapeRegExp(name)}(?:$|[,፣])`) });
+  // inside the page's main part: the header's account button carries the signed-in pad account's name too
+  return page.getByRole("main").getByRole("button", { name: new RegExp(`^${escapeRegExp(name)}(?:$|[,፣])`) });
 }
 
 /** The keypad's heading for `name` ("Enter your code, {name}" in either language): the keypad is that person's. */
