@@ -1399,7 +1399,7 @@ A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for ever
   intro were corrected; the stock strip shows three whole rows (a third row was cut in half); a control's name in a guide wraps on a
   phone; Start on the production board no longer said to check the ingredients.
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `2c3a0f0`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
