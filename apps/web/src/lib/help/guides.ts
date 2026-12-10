@@ -255,6 +255,7 @@ export const GUIDES: readonly Guide[] = [
           { id: "checklist", points: 4, tip: true },
         ] },
       { id: "problems", steps: [
+          { id: "pad-lock", careful: true },
           { id: "pin" },
           { id: "count-stuck", tip: true },
           { id: "missing-product" },
@@ -313,6 +314,7 @@ export const GUIDES: readonly Guide[] = [
           { id: "tablet", careful: true },
         ] },
       { id: "unlock", intro: true, steps: [
+          { id: "name", tip: true, link: "/pad" },
           { id: "code", points: 1, careful: true, link: "/pad" },
         ] },
       { id: "order", intro: true, steps: [

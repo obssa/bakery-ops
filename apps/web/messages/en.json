@@ -956,6 +956,11 @@
       },
       "problems": {
         "title": "If something goes wrong",
+        "pad_lock": {
+          "title": "A waiter's pad code is locked",
+          "body": "On the pad, the locked waiter's name is marked <ui>locked</ui>. Tap the name, then <ui>A manager can clear it</ui>, type your own PIN and tap <ui>Clear the lock</ui>. The waiter can type their code again at once, and the clear is recorded in the audit log under your name.",
+          "careful": "Clear a lock only for the waiter standing in front of you: five wrong codes may mean someone was guessing."
+        },
         "pin": {
           "title": "Your PIN is refused",
           "body": "Check that you typed your own pad code. If it is right and still refused, the admin may have given you a new code: ask the admin. After five wrong tries, wait 15 minutes before trying again."
@@ -1133,18 +1138,23 @@
         },
         "tablet": {
           "title": "The pad tablet",
-          "body": "While nobody has the pad, it shows a keypad and <ui>Enter your short code</ui>. If it shows the sign-in page instead, sign in with your <ui>Phone number</ui> and <ui>Password</ui>, then open the Waiter pad.",
+          "body": "While nobody has the pad, it asks <ui>Who are you?</ui> and shows the names of everyone who has a pad code. If it shows the sign-in page instead, sign in with your <ui>Phone number</ui> and <ui>Password</ui>, then open the Waiter pad.",
           "careful": "If the tablet says <ui>This tablet is not enrolled</ui>, it has not been set up for the bakery yet. Call the admin: no order can be taken on it until then."
         }
       },
       "unlock": {
         "title": "Unlock the pad",
-        "intro": "Each waiter opens the pad with their own code, takes their orders and locks it again. While it is open, everything done on it is done in your name.",
+        "intro": "Each waiter opens the pad with their own name and code, takes their orders and locks it again. While it is open, everything done on it is done in your name.",
+        "name": {
+          "title": "Tap your name",
+          "body": "Under <ui>Who are you?</ui>, tap your own name. The keypad opens with your name at the top. If you tapped someone else's name, <ui>Back to the names</ui> brings the names back.",
+          "tip": "A name marked <ui>locked</ui> cannot unlock for now: see the careful note in the next step."
+        },
         "code": {
           "title": "Type your code",
           "body": "Type your code on the keypad. Each digit shows as a dot in <ui>Short code</ui>, never as a number, so nobody behind you can read it. <ui>Clear</ui> wipes a mistyped code. <ui>Unlock</ui> opens the pad in your name once at least 4 digits are in.",
           "p1": "A wrong code is refused with “That short code is not right.” The dots empty again: type it once more, slowly.",
-          "careful": "After five wrong codes the pad takes no code at all for 15 minutes and says “Too many wrong codes; try again in a few minutes.” This stops every waiter on that tablet, so never guess a code."
+          "careful": "After five wrong codes your code alone is locked for 15 minutes; the other waiters still unlock the pad. Ask a manager: they tap <ui>A manager can clear it</ui>, type their PIN, and you can try again at once. Never guess a code."
         }
       },
       "order": {
@@ -1230,8 +1240,8 @@
         "intro": "Lock the pad every time you step away from it, so nobody can order in your name.",
         "pad": {
           "title": "Lock it",
-          "body": "Tap <ui>Lock pad</ui> in the top bar. The pad locks at once and shows the keypad for the next waiter.",
-          "p1": "The pad also locks by itself after a minute without a touch, and in any case 10 minutes after you unlocked it. The keypad then says <ui>The pad locked after a minute without a touch.</ui> or <ui>Your session ended. Enter your code again.</ui>. Type your code to go on.",
+          "body": "Tap <ui>Lock pad</ui> in the top bar. The pad locks at once and shows the names for the next waiter.",
+          "p1": "The pad also locks by itself after a minute without a touch, and in any case 10 minutes after you unlocked it. The pad then says <ui>The pad locked after a minute without a touch.</ui> or <ui>Your session ended. Enter your code again.</ui>. Tap your name and type your code to go on.",
           "p2": "An order you had not sent is kept for you: it comes back when you unlock with your code, and no other waiter sees it.",
           "careful": "That unsent order lives only in the tablet's memory. If the page is reloaded or the tablet is signed out, it is lost, so send an order before you leave the pad for long."
         },
@@ -1591,8 +1601,8 @@
         },
         "code_wrong": {
           "title": "That short code is not right",
-          "body": "The pad did not recognise the code. Clear it, type your own 4-digit pad code again and tap <ui>Unlock</ui>. If you have forgotten it, the admin gives you a new one with <ui>Give a new pad code</ui>: it is shown only once, and the old code stops working at once.",
-          "careful": "After 5 wrong codes the pad says there were too many wrong codes, and that tablet refuses every code for 15 minutes, yours and everyone else's. A new pad code does not lift it. Wait, or use another tablet meanwhile."
+          "body": "The pad did not recognise the code. Check that you tapped your own name, then type your own 4-digit pad code again and tap <ui>Unlock</ui>. If you have forgotten it, the admin gives you a new one with <ui>Give a new pad code</ui>: it is shown only once, and the old code stops working at once.",
+          "careful": "After 5 wrong codes your code alone is locked for 15 minutes, and the pad shows <ui>A manager can clear it</ui>. A manager or the admin taps it and types their PIN, and you can try again at once; everyone else unlocks the pad as usual meanwhile. A new pad code from the admin lifts the lock too."
         },
         "pad_locked": {
           "title": "The pad locked after a minute without a touch.",
