@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { rebuildDays } from "../support/analytics";
 import { uuid, type Api } from "../support/api";
 import { freshDevice } from "../support/devices";
 import { live, run } from "../support/env";
@@ -333,6 +334,11 @@ function cashierFloat(counted: string): string {
   return cashierMoney(Math.min(cashierCents(counted), CASHIER_FLOAT * 100));
 }
 
+/** The float the guide's closing leaves: half of what the drawer holds, in whole birr, up to CASHIER_FLOAT, so the rest goes to the bank. */
+function cashierEndFloat(counted: string): string {
+  return cashierMoney(Math.min(Math.floor(cashierCents(counted) / 200) * 100, CASHIER_FLOAT * 100));
+}
+
 async function cashierCounts(api: Api, shiftId: number): Promise<CashierCount[]> {
   return (await api.get<{ data: CashierCount[] }>(`/shifts/${shiftId}/counts`)).data;
 }
@@ -521,7 +527,7 @@ function bakersAtLeast(qty: string | null, floor: number): boolean {
  * One picture of the bakers' guide. The window is scrolled to the top and, when the marked controls end below 820 px, made taller for this
  * picture only, so every marker is in it without scrolling the page under the station's sticky top bar.
  */
-async function bakersShoot(page: Page, locale: GuideLocale, name: string, targets: Locator[]): Promise<void> {
+async function bakersShoot(page: Page, locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []): Promise<void> {
   for (const target of targets) await expect(target, `${BAKERS}/${name} (${locale}): a marked control shows`).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   let bottom = 0;
@@ -532,7 +538,7 @@ async function bakersShoot(page: Page, locale: GuideLocale, name: string, target
   const tall = bottom + 48 > TABLET.height;
   if (tall) await page.setViewportSize({ width: TABLET.width, height: Math.ceil((bottom + 48) / 20) * 20 });
   try {
-    await shoot(page, locale, BAKERS, name, targets);
+    await shoot(page, locale, BAKERS, name, targets, { show });
   } finally {
     if (tall) await page.setViewportSize(TABLET);
   }
@@ -661,16 +667,20 @@ interface ManagerReorderRule {
 const MANAGER_LOW_MIN = "999999";
 
 /**
- * Something low on Today's Stock alerts, for its picture, when nothing is: an ingredient stocked at a place of no station (the store) is
- * given a reorder minimum above what is there, by a rule made for it (or its own rule, raised, when it has one). No stock moves (the ledger
- * is untouched), and nobody is told: the rule tells only "station", the people of the place's station, and the store has none. Answers how
- * to put it back (the rule made is deleted, the one raised gets its minimum and its people back), or null when something is low already.
+ * Something low on Today's Stock alerts, for its picture, when nothing is: an ingredient stocked at one of the bakery's places is given a
+ * reorder minimum above what is there, by a rule made for it (or its own rule, raised, when it has one). No stock moves (the ledger is
+ * untouched). The rule tells only "station" (the people assigned to the place's station, in the bell only: no push, no Telegram,
+ * NotifyStockLow), and every place of the demo bakery has a station (the store's is "store", DemoBakery), so the place whose station has the
+ * fewest people is taken. Answers how to put it back (the rule made is deleted, the one raised gets its minimum and its people back), or
+ * null when something is low already.
  */
 async function managerLowStock(admin: Api): Promise<(() => Promise<void>) | null> {
   if ((await admin.get<{ data: unknown[] }>("/reorder-list")).data.length > 0) return null;
-  const places = (await admin.get<{ data: { id: number; type: string; station_id: number | null }[] }>("/locations")).data.filter(
-    (p) => p.station_id === null && p.type !== "cash_drawer",
-  );
+  const people = (await admin.get<{ data: { stations?: { station_id: number }[] }[] }>("/users")).data;
+  const heard = (station: number | null) => (station === null ? 0 : people.filter((u) => (u.stations ?? []).some((s) => s.station_id === station)).length);
+  const places = (await admin.get<{ data: { id: number; type: string; station_id: number | null }[] }>("/locations")).data
+    .filter((p) => p.type !== "cash_drawer")
+    .sort((a, b) => heard(a.station_id) - heard(b.station_id));
   const ingredients = new Set((await admin.get<{ data: { id: number; is_active: boolean }[] }>("/items", { kind: "ingredient" })).data.filter((i) => i.is_active).map((i) => i.id));
   const rules = (await admin.get<{ data: ManagerReorderRule[] }>("/reorder-rules")).data;
   const candidates: { place: number; item: number; rule: ManagerReorderRule | undefined }[] = [];
@@ -682,8 +692,10 @@ async function managerLowStock(admin: Api): Promise<(() => Promise<void>) | null
       candidates.push({ place: place.id, item: line.item_id, rule: rules.find((r) => r.item.id === line.item_id && r.location?.id === place.id) });
     }
   }
-  // a rule of its own first: deleting it afterwards leaves every existing rule as it was
-  const fresh = candidates.find((c) => c.rule === undefined);
+  // the quietest place first (candidates keep the places' order); at it a rule of its own first, as deleting it afterwards leaves every
+  // existing rule as it was
+  const quietest = candidates[0]?.place;
+  const fresh = candidates.find((c) => c.place === quietest && c.rule === undefined) ?? candidates.find((c) => c.rule === undefined);
   if (fresh) {
     const made = await admin.post<{ id: number }>("/reorder-rules", { item_id: fresh.item, location_id: fresh.place, min_qty: MANAGER_LOW_MIN, reorder_qty: "1", notify_roles: ["station"] });
     return async () => {
@@ -692,7 +704,7 @@ async function managerLowStock(admin: Api): Promise<(() => Promise<void>) | null
   }
   const raised = candidates.find((c) => c.rule?.is_active)?.rule;
   if (!raised) {
-    console.warn("[guide manager] no ingredient is stocked at a place without a station: Today's Stock alerts stay empty in today-floor");
+    console.warn("[guide manager] no active ingredient is stocked at any place: Today's Stock alerts stay empty in today-floor");
     return null;
   }
   await admin.patch(`/reorder-rules/${raised.id}`, { min_qty: MANAGER_LOW_MIN, notify_roles: ["station"] });
@@ -792,6 +804,8 @@ test.describe("guide pictures: the role guides", () => {
       const card = (item: WaiterMenuEntry) =>
         page.getByRole("tabpanel").getByRole("button", { name: pattern(locale, "pad.add_item", { name: named(locale, item), price: item.price, currency: item.currency }) });
       const sent = page.getByRole("status").filter({ hasText: msg(locale, "pad.sent") });
+      // the toast stays 8 s (PadScreen NOTICE_MS), then its status line is emptied: a picture after a send waits for it to go
+      const sentGone = () => expect(sent).toHaveCount(0, { timeout: 15_000 });
 
       // --- unlock: the waiter picks their name (ADR 0035, per-waiter locks), then types their 4-digit code ---------------------------
       await openOn(page, waiter, locale, "/pad/");
@@ -867,7 +881,13 @@ test.describe("guide pictures: the role guides", () => {
       const shortLine = cart.getByRole("listitem").filter({ has: page.getByRole("textbox", { name: fmt(locale, "pad.qty_label", { name: named(locale, short) }), exact: true }) });
       const refusal = shortLine.getByRole("alert");
       await expect(refusal).toBeVisible({ timeout: 30_000 });
-      await shot(locale, "stock-short", [refusal, shortQty, cart.getByRole("button", { name: fmt(locale, "pad.decrease", { name: named(locale, short) }), exact: true }), send]);
+      // the refused send also waits in the conflict tray under the top bar (outbox, step 5.2c): the cart is kept whole beside it, from its
+      // first line to its Cancel this order
+      await shot(locale, "stock-short", [refusal, shortQty, cart.getByRole("button", { name: fmt(locale, "pad.decrease", { name: named(locale, short) }), exact: true }), send], [
+        cart.getByRole("listitem").first(),
+        // Cancel this order once the order is on the server, Clear the cart before (Cart.tsx)
+        cart.getByRole("button", { name: new RegExp(`^(${escapeRe(msg(locale, "pad.cancel_unsent"))}|${escapeRe(msg(locale, "pad.clear_cart"))})$`) }),
+      ]);
       // brought down to one, the same order goes
       await shortQty.fill("1");
       await shortQty.blur();
@@ -886,6 +906,7 @@ test.describe("guide pictures: the role guides", () => {
       const orders = ordersButton(locale);
       // the badge counts every ready line of the waiter's open orders (an earlier order of the demo waiter's may hold one too)
       await expect(orders).toContainText(new RegExp(msg(locale, "pad.ready_badge").split("{count}").map(escapeRe).join(String.raw`\d+`)), { timeout: 30_000 });
+      await sentGone();
       await shot(locale, "ready-badge", [orders, page.getByRole("button", { name: new RegExp(`^(${escapeRe(msg(locale, "pad.mute"))}|${escapeRe(msg(locale, "pad.unmute"))})$`) })]);
 
       await orders.click();
@@ -898,6 +919,7 @@ test.describe("guide pictures: the role guides", () => {
       };
       const firstCard = orderCard(firstOrder);
       const serveFirst = firstCard.getByRole("button", { name: fmt(locale, "pad.serve_line", { name: named(locale, first) }), exact: true }).first();
+      await sentGone();
       await shot(locale, "ready-serve", [firstCard, serveFirst]);
       // handed over: every line of the order served (a button waits while its write is queued, then goes)
       const serve = firstCard.getByRole("button", { name: pattern(locale, "pad.serve_line") });
@@ -913,6 +935,7 @@ test.describe("guide pictures: the role guides", () => {
       const besideLineId = secondOrder.lines.find((line) => line.item.id === beside.item_id)?.id;
       await (await waiterMaker(short.station_id ?? 0)).post(`/order-lines/${shortLineId}/reject`, { reason: "out_of_stock" });
       const returned = orderCard(secondOrder).getByText(pattern(locale, "pad.line_rejected"));
+      await sentGone();
       await shot(locale, "stock-returned", [returned]);
       // the other line given back too, so the order is cancelled and nothing of it stays on a station's rail
       await (await waiterMaker(beside.station_id ?? 0)).post(`/order-lines/${besideLineId}/reject`, { reason: "out_of_stock" });
@@ -921,6 +944,7 @@ test.describe("guide pictures: the role guides", () => {
       await drawer.getByRole("button", { name: msg(locale, "pad.close"), exact: true }).click();
       await expect(drawer).toHaveCount(0);
       const lockPad = page.getByRole("button", { name: msg(locale, "pad.lock"), exact: true });
+      await sentGone();
       await shot(locale, "lock-pad", [lockPad]);
       await lockPad.click();
       await expect(lock).toBeVisible({ timeout: 30_000 });
@@ -1209,11 +1233,18 @@ test.describe("guide pictures: the role guides", () => {
         const panel = await cashierPlace(page, nav, named(locale, drawer));
         const figures = panel.getByRole("region", { name: msg(locale, "counts.cash_figures"), exact: true });
         await expect(figures.getByText(msg(locale, "counts.cash_declared"), { exact: true })).toBeVisible();
-        await shot(locale, "start-drawer", [
-          panel.getByRole("region", { name: msg(locale, "counts.cash_denominations"), exact: true }),
-          figures,
-          panel.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true }),
-        ]);
+        // the place's heading and its chips, whole above the table
+        const place = panel.getByRole("heading", { level: 2, name: named(locale, drawer), exact: true });
+        await shot(
+          locale,
+          "start-drawer",
+          [
+            panel.getByRole("region", { name: msg(locale, "counts.cash_denominations"), exact: true }),
+            figures,
+            panel.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true }),
+          ],
+          [place],
+        );
       }
       await page.setViewportSize(TABLET);
       {
@@ -1419,7 +1450,7 @@ test.describe("guide pictures: the role guides", () => {
         const count = await cashierDrawerCount(cashier.api, closing.id, "closing");
         const tally = tallyFor(count.cash.expected_total, Object.keys(count.cash.denominations));
         await cashierDeclare(page, "am", cashier.api, closing.id, count.id, tally);
-        const float = cashierFloat(tallyTotalOf(tally));
+        const float = cashierEndFloat(tallyTotalOf(tally));
         const floatField = panel.getByLabel(field("am", "counts.cash_float_left"));
         await floatField.fill(float);
         await floatField.press("Enter");
@@ -1433,13 +1464,19 @@ test.describe("guide pictures: the role guides", () => {
         const panel = await cashierPlace(page, nav, named(locale, drawer));
         const figures = panel.getByRole("region", { name: msg(locale, "counts.cash_figures"), exact: true });
         await expect(figures.getByText(msg(locale, "counts.cash_declared"), { exact: true })).toBeVisible();
-        await shot(locale, "end-declare", [panel.getByRole("region", { name: msg(locale, "counts.cash_denominations"), exact: true }), figures]);
-        await shot(locale, "end-float", [
-          panel.getByLabel(field(locale, "counts.cash_float_left")),
-          panel.getByText(msg(locale, "counts.cash_to_bank"), { exact: true }).locator("xpath=.."),
-          panel.getByRole("region", { name: msg(locale, "counts.cash_channels_title"), exact: true }),
-          panel.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true }),
-        ]);
+        const place = panel.getByRole("heading", { level: 2, name: named(locale, drawer), exact: true });
+        await shot(locale, "end-declare", [panel.getByRole("region", { name: msg(locale, "counts.cash_denominations"), exact: true }), figures], [place]);
+        await shot(
+          locale,
+          "end-float",
+          [
+            panel.getByLabel(field(locale, "counts.cash_float_left")),
+            panel.getByText(msg(locale, "counts.cash_to_bank"), { exact: true }).locator("xpath=.."),
+            panel.getByRole("region", { name: msg(locale, "counts.cash_channels_title"), exact: true }),
+            panel.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true }),
+          ],
+          [place],
+        );
       }
       await page.setViewportSize(TABLET);
       {
@@ -1549,7 +1586,8 @@ test.describe("guide pictures: the role guides", () => {
         await produced.fill("11");
         await waste.fill("1");
         const done = form.getByRole("button", { name: msg(locale, "production.done"), exact: true });
-        await bakersShoot(page, locale, "batch-finish", [produced, waste, done]);
+        // the panel's top too: the product's photo, its name and what is to be made (RequestDetail's first row)
+        await bakersShoot(page, locale, "batch-finish", [produced, waste, done], [panel.locator(":scope > div").first()]);
         if (locale === "am") {
           await done.click();
           await expect(bakersCard(page, locale, "col_pending_confirmation", name(locale))).toBeVisible({ timeout: 30_000 });
@@ -1739,6 +1777,13 @@ test.describe("guide pictures: the role guides", () => {
     const scheduled: { productId: number; note: string }[] = [];
     let counted = false;
     let putBackStock: (() => Promise<void>) | null = null;
+    // a scheduled request of this guide's (its product and its note) cancelled, while it is still only asked for
+    const cancelScheduled = async (productId: number, asked: string) => {
+      const requests = (await manager.api.get<{ data: { id: number; status: string; note?: string | null }[] }>("/production/requests", { product_item_id: productId })).data;
+      for (const request of requests.filter((r) => r.status === "requested" && r.note === asked)) {
+        await manager.api.post(`/production/requests/${request.id}/cancel`, { reason: "Guide pictures" }).catch(() => undefined);
+      }
+    };
 
     try {
       // --- Today --------------------------------------------------------------------------------------------------------------------
@@ -1817,8 +1862,9 @@ test.describe("guide pictures: the role guides", () => {
         await expect(confirm).toBeVisible({ timeout: 30_000 });
         // the Requested table runs past a tablet's page, Reject off its edge: a wider window shows it whole
         await wholeTables(page);
+        // the whole quantity cell (the amount asked for and what the store holds under it): a ring around the second line alone crossed the first
         await shot(locale, "stock-transfer", [
-          row.getByText(pattern(locale, "inventory.transfers.source_available")),
+          row.getByRole("cell").filter({ has: page.getByText(pattern(locale, "inventory.transfers.source_available")) }),
           confirm,
           row.getByRole("button", { name: fmt(locale, "inventory.transfers.reject_named", { item: named(locale, moved) }), exact: true }),
         ]);
@@ -1881,6 +1927,9 @@ test.describe("guide pictures: the role guides", () => {
       if (!product) throw new Error("the demo bakery has no product made in batches");
       // each language's own request, with a note in its language, so the Amharic open requests mark the Amharic one
       const notes: Record<GuideLocale, string> = { en: "For the morning display case", am: "ለጠዋቱ ማሳያ" };
+      // one language at a time: its request scheduled, the open requests with it, then cancelled, so the other language's pictures never
+      // show it (a run stopped half way left its own too)
+      for (const locale of GUIDE_LOCALES) await cancelScheduled(product.id, notes[locale]);
       for (const locale of GUIDE_LOCALES) {
         await open(locale, "/admin/planner/");
         const form = page.getByRole("region", { name: msg(locale, "planner.schedule_title"), exact: true });
@@ -1902,12 +1951,12 @@ test.describe("guide pictures: the role guides", () => {
         await schedule.click();
         await expect(form.getByText(fmt(locale, "planner.scheduled", { name: named(locale, product) }), { exact: true })).toBeVisible({ timeout: 30_000 });
         scheduled.push({ productId: product.id, note: notes[locale] });
-      }
-      for (const locale of GUIDE_LOCALES) {
+
         await open(locale, "/admin/planner/");
         const list = page.getByRole("region", { name: msg(locale, "planner.open_title"), exact: true });
         const row = list.getByRole("row").filter({ hasText: notes[locale] }).filter({ hasText: named(locale, product) }).first();
         await shot(locale, "plan-open", [row, page.getByText(msg(locale, "planner.assign_needs_people"), { exact: true })]);
+        await cancelScheduled(product.id, notes[locale]);
       }
 
       // --- payments: the reconciliation, and a payment verified against the statement ---------------------------------------------------
@@ -1927,10 +1976,11 @@ test.describe("guide pictures: the role guides", () => {
         ]);
         await page.setViewportSize(TABLET);
       }
-      const recorded = (await manager.api.get<{ data: { id: number; receipt: unknown; actions?: string[] }[] }>("/payments", { status: "recorded", limit: 100 })).data.filter(
-        (p) => p.actions?.includes("verify") && p.actions.includes("dispute"),
-      );
-      const checked = recorded.find((p) => p.receipt) ?? recorded[0];
+      const recorded = (
+        await manager.api.get<{ data: { id: number; reference_no?: string | null; receipt: unknown; actions?: string[] }[] }>("/payments", { status: "recorded", limit: 200 })
+      ).data.filter((p) => p.actions?.includes("verify") && p.actions.includes("dispute"));
+      // a payment the demo bakery was seeded with (reference SEED-yymmdd-n, DemoTill) and its real receipt photo first; then any with a receipt
+      const checked = recorded.find((p) => /^SEED-\d{6}-\d+$/.test(p.reference_no ?? "") && p.receipt) ?? recorded.find((p) => p.receipt) ?? recorded[0];
       if (!checked) throw new Error("the demo bakery has no recorded payment to verify");
       for (const locale of GUIDE_LOCALES) {
         await open(locale, `/admin/payments/?payment=${checked.id}`);
@@ -1950,12 +2000,21 @@ test.describe("guide pictures: the role guides", () => {
 
       // --- analytics: the last 7 days -----------------------------------------------------------------------------------------------------
       for (const locale of GUIDE_LOCALES) {
+        // the week built here and now, as the admin may (analytics.manage; inline for 7 days): the writes of this run (a payment verified) asked
+        // for a rebuild of today, which the queue makes a minute later, and a day never built shows Not calculated yet
+        await rebuildDays(demo.admin, managerDay(-6), managerDay(0)).catch((error: unknown) => console.warn(`[guide manager] the week's analytics were not rebuilt: ${String(error)}`));
         await open(locale, "/admin/analytics/");
         const week = page.getByRole("button", { name: msg(locale, "analytics.range.preset_7"), exact: true });
         await week.click();
         await expect(week).toHaveAttribute("aria-pressed", "true");
         const revenue = page.getByRole("group", { name: msg(locale, "analytics.kpi.revenue"), exact: true });
         await expect(revenue).not.toHaveAttribute("aria-busy", "true", { timeout: 30_000 });
+        // the freshness notices gone (A rebuild is running, Not calculated yet); a picture with one is still taken, and the log says so
+        for (const notice of [msg(locale, "analytics.fresh.running"), msg(locale, "analytics.stale.title"), msg(locale, "analytics.stale.today")]) {
+          await expect(page.getByText(notice, { exact: true }))
+            .toHaveCount(0, { timeout: 90_000 })
+            .catch(() => console.warn(`[guide manager] reports-analytics (${locale}): "${notice}" still shows`));
+        }
         // Overview has no Export group (its title row holds only the freshness chip; the exports are on Sales, Payment methods, Products,
         // Stations, Staff and Shifts), so the picture marks the four controls Overview has
         await shot(locale, "reports-analytics", [
@@ -1994,12 +2053,7 @@ test.describe("guide pictures: the role guides", () => {
       // the low stock put back, the scheduled requests cancelled, the kitchen's count decided and its shift open again, for the guides and
       // specs after this one
       if (putBackStock) await putBackStock().catch((error: unknown) => console.warn(`[guide manager] the reorder rule was not put back: ${String(error)}`));
-      for (const { productId, note: asked } of scheduled) {
-        const requests = (await manager.api.get<{ data: { id: number; status: string; note?: string | null }[] }>("/production/requests", { product_item_id: productId })).data;
-        for (const request of requests.filter((r) => r.status === "requested" && r.note === asked)) {
-          await manager.api.post(`/production/requests/${request.id}/cancel`, { reason: "Guide pictures" }).catch(() => undefined);
-        }
-      }
+      for (const { productId, note: asked } of scheduled) await cancelScheduled(productId, asked).catch(() => undefined);
       if (counted) await resolvePendingCounts(demo.admin, kitchen).catch((error: unknown) => console.warn(`[guide manager] the kitchen's count was not decided: ${String(error)}`));
       await ensureOpenShift(demo.admin, kitchen).catch((error: unknown) => console.warn(`[guide manager] the kitchen's shift was not opened again: ${String(error)}`));
     }
@@ -2044,7 +2098,10 @@ test.describe("guide pictures: the role guides", () => {
       // the drawer's details and its pad code are a whole drawer apart: this picture is taken in a taller window, so both are in it, under
       // the drawer's header (the person's name), which stays in the picture
       await page.setViewportSize({ width: TABLET.width, height: 1500 });
-      await shot(locale, "people-manage", [signIn, code], [drawer.getByRole("heading", { level: 2, name: waiter.name, exact: true })]);
+      // the line under Give a new pad code (when the person has a code), kept whole at the picture's foot
+      await expect(code).toBeVisible({ timeout: 30_000 });
+      const hint = drawer.getByText(msg(locale, "people.pad_code_replace_hint"), { exact: true });
+      await shot(locale, "people-manage", [signIn, code], [drawer.getByRole("heading", { level: 2, name: waiter.name, exact: true }), ...((await hint.count()) > 0 ? [hint] : [])]);
       await page.setViewportSize(TABLET);
     }
 

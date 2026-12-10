@@ -143,7 +143,7 @@ async function boxesOf(targets: Locator[], markers = targets.length): Promise<Bo
   return boxes;
 }
 
-/** How far below the top edge (or the bars pinned along it) the topmost marked control is scrolled: room for its number and its label. */
+/** Room kept between a marked control and the bars or the window's edge it is scrolled against: for its number and its label. */
 const MARGIN = 32;
 /** What a box may lose and still count as whole: a sub-pixel edge, a border. */
 const SLACK = 2;
@@ -169,9 +169,11 @@ interface Scene {
   seen: Seen[];
   /** the foot of the bars pinned along the window's top (0 with none showing) */
   top: number;
+  /** the top of the bars pinned along the window's foot (the window's height with none showing) */
+  bottom: number;
 }
 
-/** Where each of `all` stands in the window, and the foot of the bars along its top. */
+/** Where each of `all` stands in the window, and the bars along its top and its foot. */
 async function survey(page: Page, all: Locator[]): Promise<Scene> {
   const handles = await Promise.all(all.map((target) => target.elementHandle()));
   try {
@@ -196,14 +198,18 @@ async function survey(page: Page, all: Locator[]): Promise<Scene> {
         const rect = element.getBoundingClientRect();
         if (rect.width >= 1 && rect.height >= 1) pins.push({ element, rect });
       }
-      // the bars: at least half the window wide, less than half its height, along its top, and painted there (a dialog's backdrop hides the
-      // station's top bar, which then holds nothing back)
+      // the bars: at least half the window wide, less than half its height, along its top or its foot, and painted there (a dialog's
+      // backdrop hides the station's top bar, which then holds nothing back)
       const bars = pins.filter(
         ({ element, rect }) => rect.width >= width / 2 && rect.height < height / 2 && onTop(element, rect.left + rect.width / 2, rect.top + rect.height / 2),
       );
       let top = 0;
       for (const { rect } of [...bars].sort((a, b) => a.rect.top - b.rect.top)) {
         if (rect.top <= top + 1 && rect.bottom < height / 2) top = Math.max(top, rect.bottom);
+      }
+      let bottom = height;
+      for (const { rect } of [...bars].sort((a, b) => b.rect.bottom - a.rect.bottom)) {
+        if (rect.bottom >= bottom - 1 && rect.top > height / 2) bottom = Math.min(bottom, rect.top);
       }
       const seen = elements.map((element) => {
         const rect = element.getBoundingClientRect();
@@ -247,7 +253,7 @@ async function survey(page: Page, all: Locator[]): Promise<Scene> {
           pinned: bars.some(({ element: bar }) => bar.contains(element)),
         };
       });
-      return { seen, top };
+      return { seen, top, bottom };
     }, handles);
   } finally {
     await Promise.all(handles.map((handle) => handle.dispose()));
@@ -270,6 +276,14 @@ function trouble(scene: Scene, markers: number): string[] {
   });
 }
 
+/** How much is missing at the sides, and at the tops and feet (cut off, or under a bar), of the worst placed of them. */
+function missing(scene: Scene): { sideways: number; upright: number } {
+  return {
+    sideways: Math.max(...scene.seen.map(({ cut }) => cut.left + cut.right)),
+    upright: Math.max(...scene.seen.map(({ cut, covered }) => cut.top + cut.bottom + covered.top + covered.bottom)),
+  };
+}
+
 /** Waits (3 s at most) until none of `all` moves between two looks 100 ms apart: a part that loads late (the till's drawer figure in the top bar) moves the rest. */
 async function steady(page: Page, all: Locator[], markers: number): Promise<void> {
   let last = "";
@@ -287,59 +301,78 @@ async function resize(page: Page, size: { width: number; height: number }, all: 
   await steady(page, all, markers);
 }
 
-/** Scrolls `target` to `margin` px below the top of every box that scrolls it (a dialog's, a drawer's, the page's). */
-async function scrollBelow(target: Locator, margin: number): Promise<void> {
-  // scroll-margin-top holds in every scrolling parent, so the control's label and the heading above it stay in the picture; window.scrollBy
-  // only moved the window
+/**
+ * The window, and every box that scrolls one of `all` (a dialog's body, a drawer, an order panel's lines, a table sideways), back at its
+ * top and its start: each picture starts from the same place, so the English and the Amharic one show the same part of the screen, and
+ * only what must move is moved after.
+ */
+async function toTop(page: Page, all: Locator[]): Promise<void> {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (const target of all) {
+    await target.evaluate((element) => {
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+        if (parent.scrollTop !== 0) parent.scrollTop = 0;
+        if (parent.scrollLeft !== 0) parent.scrollLeft = 0;
+      }
+    });
+  }
+}
+
+/** Scrolls `target` up to `margin` px above the foot of every box that scrolls it: as little as brings its foot into view. */
+async function scrollAbove(target: Locator, margin: number): Promise<void> {
   await target.evaluate((element, margin) => {
     const html = element as HTMLElement;
-    const before = html.style.scrollMarginTop;
-    html.style.scrollMarginTop = `${margin}px`;
-    html.scrollIntoView({ block: "start" });
-    html.style.scrollMarginTop = before;
+    const before = html.style.scrollMarginBottom;
+    html.style.scrollMarginBottom = `${margin}px`;
+    html.scrollIntoView({ block: "end", inline: "nearest" });
+    html.style.scrollMarginBottom = before;
   }, margin);
+}
+
+/** Of the ones scrolling moves (not those in a bar), the one whose foot is lowest. */
+function lowestOf(scene: Scene): number | null {
+  let best: number | null = null;
+  for (const [i, { box, pinned }] of scene.seen.entries()) {
+    if (pinned) continue;
+    if (best === null || box.y + box.height > scene.seen[best].box.y + scene.seen[best].box.height) best = i;
+  }
+  return best;
 }
 
 /**
  * Brings each of `all` (the markers, then what `show` keeps) whole into the window and clear of the bars pinned to its edges, and answers
- * where they stand; throws, naming the marker, when one cannot be. First as it always was: the first one scrolled into view and, when they
- * do not all fit or the topmost sits against the top edge, the topmost scrolled to 32 px below the top. A picture that is right then is
- * left as it is. Otherwise, in turn: the window widened (up to 1365 px) while one is cut at a side, the topmost scrolled to 32 px under the
- * bars along the top, the window made taller (up to 2400 px) while one is still cut or covered at its top or foot, and at last each one still
- * hidden scrolled into view on its own.
+ * where they stand; throws, naming the marker, when one cannot be. Every picture starts with the screen at its top (`toTop`: the window
+ * and every box that scrolls them), so the English and the Amharic picture show the same part of the screen, and a picture that is right
+ * there is taken there. Otherwise, in rounds:
+ *  - the window widened (up to 1365 px) while one is cut at a side;
+ *  - the screen scrolled only as far as the lowest one needs to clear the window's foot (and the bars along it) by 32 px;
+ *  - when that hides the highest, the window made taller by what is missing (up to 2400 px), and the screen scrolled from its top again.
+ * Last, each one still hidden is scrolled into view on its own.
  */
 async function fit(page: Page, all: Locator[], markers: number, label: string): Promise<Scene> {
-  await all[0].scrollIntoViewIfNeeded();
-  const boxes = await boxesOf(all, markers);
-  const viewport = page.viewportSize() ?? { width: 1180, height: 820 };
-  const top = boxes.reduce((best, b, i) => (b.y < boxes[best].y ? i : best), 0);
-  const outside = boxes.some((b) => b.y < 0 || b.y + b.height > viewport.height);
-  if (outside || boxes[top].y < MARGIN) await scrollBelow(all[top], MARGIN);
+  const ok = (scene: Scene) => trouble(scene, markers).length === 0;
+  await toTop(page, all);
   let scene = await survey(page, all);
-  for (let round = 0; round < 6 && trouble(scene, markers).length > 0; round++) {
-    const size = page.viewportSize() ?? viewport;
-    // cut at a side (a table wider than the page): a wider window
-    const sideways = Math.max(...scene.seen.map(({ cut }) => cut.left + cut.right));
+  for (let round = 0; round < 8 && !ok(scene); round++) {
+    const size = page.viewportSize() ?? { width: 1180, height: 820 };
+    const { sideways } = missing(scene);
     if (sideways > SLACK && size.width < MAX_WIDTH) {
       await resize(page, { width: Math.min(MAX_WIDTH, size.width + Math.ceil(sideways) + 24), height: size.height }, all, markers);
+      await toTop(page, all);
       scene = await survey(page, all);
       continue;
     }
-    // under the top bar, or past the foot: the topmost that scrolls is brought 32 px under the bars
-    const movable = scene.seen.map((seen, i) => ({ seen, i })).filter(({ seen }) => !seen.pinned);
-    if (movable.length > 0) {
-      const topmost = movable.reduce((best, next) => (next.seen.box.y < best.seen.box.y ? next : best));
-      await scrollBelow(all[topmost.i], scene.top + MARGIN);
-      scene = await survey(page, all);
-      if (trouble(scene, markers).length === 0) break;
-    }
-    // still cut or covered at a top or a foot: they do not fit, and the window grows by what is missing
-    const short = Math.max(...scene.seen.map(({ cut, covered }) => cut.top + cut.bottom + covered.top + covered.bottom));
-    if (short <= SLACK || size.height >= MAX_HEIGHT) break;
-    await resize(page, { width: size.width, height: Math.min(MAX_HEIGHT, size.height + Math.ceil(short) + MARGIN) }, all, markers);
+    const lowest = lowestOf(scene);
+    if (lowest === null) break;
+    await scrollAbove(all[lowest], size.height - scene.bottom + MARGIN);
+    scene = await survey(page, all);
+    const { upright } = missing(scene);
+    if (ok(scene) || upright <= SLACK || size.height >= MAX_HEIGHT) break;
+    await resize(page, { width: size.width, height: Math.min(MAX_HEIGHT, size.height + Math.ceil(upright) + MARGIN) }, all, markers);
+    await toTop(page, all);
     scene = await survey(page, all);
   }
-  if (trouble(scene, markers).length > 0) {
+  if (!ok(scene)) {
     for (const [i, seen] of scene.seen.entries()) {
       if (hidden(seen)) await all[i].evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
     }
@@ -351,86 +384,152 @@ async function fit(page: Page, all: Locator[], markers: number, label: string): 
 }
 
 /**
- * Draws the numbered markers over `boxes` (box i gets the number i + 1): a 3 px rounded ring in the brand red, 4 px around the control, and
- * a filled red badge with the white number just outside the ring's top-left corner, above and to the left of the control, so it never
- * hides the control's own words (a count's "14 lines", a field's label). Against the window's left edge the badge sits above the ring;
- * with no room above (the window's top, or the bars along it) it sits to the ring's left. One fixed overlay (#guide-marks) that no
- * pointer reaches.
+ * Draws the numbered markers over `targets` at `boxes` (target i gets the number i + 1): a 3 px rounded ring in the brand red, 4 px around
+ * the control, and a filled red badge with the white number beside the ring. The badge's place is chosen among ten around the ring (its
+ * four outer corners, the middle of its left and right sides, and above and below its two ends): the one that hides the fewest words and
+ * controls of the screen, stays in the window and under the bars along its top, keeps off the other rings and numbers, and sits nearer its
+ * own ring than any other, so it is clear which control it numbers; the outer top-left corner when it is as good as any. One fixed
+ * overlay (#guide-marks) that no pointer reaches.
  */
-async function draw(page: Page, boxes: Box[], barFoot: number): Promise<void> {
-  await page.evaluate(
-    ({ boxes, colour, badge, barFoot }) => {
-      const layer = document.createElement("div");
-      layer.id = "guide-marks";
-      layer.setAttribute("aria-hidden", "true");
-      Object.assign(layer.style, { position: "fixed", inset: "0", pointerEvents: "none", zIndex: "2147483647" });
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      boxes.forEach((box, i) => {
-        const ring = document.createElement("div");
-        const left = box.x - 4;
-        const top = box.y - 4;
-        Object.assign(ring.style, {
-          position: "absolute",
-          left: `${left}px`,
-          top: `${top}px`,
-          width: `${box.width + 8}px`,
-          height: `${box.height + 8}px`,
-          border: `3px solid ${colour}`,
-          borderRadius: "10px",
-          boxSizing: "border-box",
-          boxShadow: "0 0 0 2px rgba(255, 255, 255, 0.85)",
-          zIndex: "1",
-        });
-        // a control in the top bar may take its number over the bar; one under it keeps the number under it too
-        const floor = box.y >= barFoot ? barFoot + 2 : 2;
-        let x = left - badge + 3;
-        let y = top - badge + 3;
-        const above = y >= floor;
-        const beside = x >= 2;
-        if (!above && beside) y = Math.max(top, floor);
-        else if (above && !beside) x = Math.max(left, 2);
-        else if (!above && !beside) {
-          // a corner of the window: on the ring's corner, as the numbers were first drawn
-          x = Math.max(left - badge / 2, 2);
-          y = Math.max(top - badge / 2, floor);
+async function draw(page: Page, targets: Locator[], boxes: Box[], barFoot: number): Promise<void> {
+  const handles = await Promise.all(targets.map((target) => target.elementHandle()));
+  try {
+    await page.evaluate(
+      ({ elements, boxes, colour, badge, barFoot }) => {
+        type Rect = { left: number; top: number; right: number; bottom: number };
+        const width = document.documentElement.clientWidth;
+        const height = document.documentElement.clientHeight;
+        const overlap = (a: Rect, b: Rect) =>
+          Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        const gap = (a: Rect, b: Rect) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+        const showing = (r: Rect) => r.right > 0 && r.bottom > 0 && r.left < width && r.top < height;
+
+        // the words on the screen: each line of each text a reader sees (not a reader-only one, whose box is a pixel)
+        const words: Rect[] = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement;
+          if (!node.nodeValue?.trim() || !parent || !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const holder = parent.getBoundingClientRect();
+          if (holder.width < 2 || holder.height < 2) continue;
+          range.selectNodeContents(node);
+          for (const line of Array.from(range.getClientRects())) if (line.width >= 1 && line.height >= 1 && showing(line)) words.push(line);
         }
-        const number = document.createElement("div");
-        number.textContent = String(i + 1);
-        Object.assign(number.style, {
-          position: "absolute",
-          left: `${Math.min(x, width - badge - 2)}px`,
-          top: `${Math.min(y, height - badge - 2)}px`,
-          width: `${badge}px`,
-          height: `${badge}px`,
-          borderRadius: "9999px",
-          background: colour,
-          color: "#ffffff",
-          border: "2px solid #ffffff",
-          boxSizing: "border-box",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.35)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          font: "700 14px/1 Inter, system-ui, sans-serif",
-          // every number above every ring, so a ring drawn later never covers the number of a control beside it
-          zIndex: "2",
+        // the controls on the screen
+        const controls = Array.from(
+          document.querySelectorAll(
+            'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="combobox"], [role="link"]',
+          ),
+        )
+          .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+          .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+          .filter(({ rect }) => rect.width >= 2 && rect.height >= 2 && showing(rect));
+
+        const rings: Rect[] = boxes.map((box) => ({ left: box.x - 4, top: box.y - 4, right: box.x + box.width + 4, bottom: box.y + box.height + 4 }));
+        const placed: Rect[] = [];
+        const layer = document.createElement("div");
+        layer.id = "guide-marks";
+        layer.setAttribute("aria-hidden", "true");
+        Object.assign(layer.style, { position: "fixed", inset: "0", pointerEvents: "none", zIndex: "2147483647" });
+
+        boxes.forEach((box, i) => {
+          const ring = rings[i];
+          const own = elements[i];
+          // the other rings, less one around this one (a card marked with a button in it): the button's number belongs inside the card
+          const near = rings.filter(
+            (other, j) => j !== i && !(other.left <= ring.left && other.top <= ring.top && other.right >= ring.right && other.bottom >= ring.bottom),
+          );
+          const others = controls.filter(({ element }) => element !== own && !own.contains(element) && !element.contains(own)).map(({ rect }) => rect);
+          // a control in the top bar may take its number over the bar; one under it keeps the number under it too
+          const floor = box.y >= barFoot ? barFoot + 2 : 2;
+          const middle = (ring.top + ring.bottom) / 2 - badge / 2;
+          const reach = 3;
+          const spots: [number, number][] = [
+            [ring.left - badge + reach, ring.top - badge + reach],
+            [ring.right - reach, ring.top - badge + reach],
+            [ring.left - badge - 2, middle],
+            [ring.left, ring.top - badge - 2],
+            [ring.left - badge + reach, ring.bottom - reach],
+            [ring.right - reach, ring.bottom - reach],
+            [ring.right + 2, middle],
+            [ring.right - badge, ring.top - badge - 2],
+            [ring.left, ring.bottom + 2],
+            [ring.right - badge, ring.bottom + 2],
+          ];
+          let best: { x: number; y: number; score: number } | null = null;
+          spots.forEach(([x, y], order) => {
+            const spot: Rect = { left: x, top: y, right: x + badge, bottom: y + badge };
+            if (spot.left < 2 || spot.right > width - 2 || spot.top < floor || spot.bottom > height - 2) return;
+            let score = order * 15;
+            for (const word of words) score += 3 * overlap(spot, word);
+            for (const control of others) score += overlap(spot, control);
+            for (const other of near) score += 4 * overlap(spot, other);
+            for (const number of placed) if (overlap(spot, number) > 0) score += 100_000;
+            // nearer another ring than its own: which control it numbers would be a guess
+            const mine = gap(spot, ring);
+            if (near.some((other) => gap(spot, other) < mine + 6)) score += 600;
+            if (!best || score < best.score) best = { x, y, score };
+          });
+          // no spot inside the window (a control filling it): on the ring's corner, kept in the window, as the numbers were first drawn
+          const chosen: { x: number; y: number } = best ?? {
+            x: Math.min(Math.max(ring.left - badge / 2, 2), width - badge - 2),
+            y: Math.min(Math.max(ring.top - badge / 2, floor), height - badge - 2),
+          };
+          placed.push({ left: chosen.x, top: chosen.y, right: chosen.x + badge, bottom: chosen.y + badge });
+
+          const outline = document.createElement("div");
+          Object.assign(outline.style, {
+            position: "absolute",
+            left: `${ring.left}px`,
+            top: `${ring.top}px`,
+            width: `${box.width + 8}px`,
+            height: `${box.height + 8}px`,
+            border: `3px solid ${colour}`,
+            borderRadius: "10px",
+            boxSizing: "border-box",
+            boxShadow: "0 0 0 2px rgba(255, 255, 255, 0.85)",
+            zIndex: "1",
+          });
+          const number = document.createElement("div");
+          number.textContent = String(i + 1);
+          Object.assign(number.style, {
+            position: "absolute",
+            left: `${chosen.x}px`,
+            top: `${chosen.y}px`,
+            width: `${badge}px`,
+            height: `${badge}px`,
+            borderRadius: "9999px",
+            background: colour,
+            color: "#ffffff",
+            border: "2px solid #ffffff",
+            boxSizing: "border-box",
+            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.35)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            font: "700 14px/1 Inter, system-ui, sans-serif",
+            // every number above every ring, so a ring drawn later never covers the number of a control beside it
+            zIndex: "2",
+          });
+          layer.append(outline, number);
         });
-        layer.append(ring, number);
-      });
-      document.body.append(layer);
-    },
-    { boxes, colour: MARK_COLOUR, badge: BADGE, barFoot },
-  );
+        document.body.append(layer);
+      },
+      { elements: handles, boxes, colour: MARK_COLOUR, badge: BADGE, barFoot },
+    );
+  } finally {
+    await Promise.all(handles.map((handle) => handle.dispose()));
+  }
 }
 
 const moved = (a: Box, b: Box) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height)) > 1;
 
 /**
  * Draws the numbered markers over `targets` (target i gets the number i + 1), once the screen has stopped moving and every target, and
- * every control `show` keeps, is whole in the window and clear of the bars pinned to its edges (`fit`: the page scrolled, the window
- * widened or made taller when it must be); throws, naming the marker, when one cannot be. The marks are drawn, the screen looked at again,
- * and drawn anew where a control has moved since (a part that loaded late beside it).
+ * every control `show` keeps, is whole in the window and clear of the bars pinned to its edges (`fit`: the screen from its top, the window
+ * widened or made taller, the screen scrolled, as each picture needs); throws, naming the marker, when one cannot be. The marks are drawn,
+ * the screen looked at again, and drawn anew where a control has moved since (a part that loaded late beside it).
  */
 export async function mark(page: Page, targets: Locator[], options: ShotOptions & { label?: string } = {}): Promise<void> {
   await unmark(page);
@@ -442,7 +541,7 @@ export async function mark(page: Page, targets: Locator[], options: ShotOptions 
   let scene = await fit(page, all, markers, label);
   for (let attempt = 0; attempt < 3; attempt++) {
     const drawn = scene.seen.slice(0, markers).map(({ box }) => box);
-    await draw(page, drawn, scene.top);
+    await draw(page, targets, drawn, scene.top);
     const now = await survey(page, all);
     const left = trouble(now, markers);
     if (left.length > 0) throw new Error(`${label}: ${left.join("; ")} (once the markers were drawn)`);
