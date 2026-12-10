@@ -1403,7 +1403,7 @@ A guide for every role (Ramin, 2026-12-09: step by step, with pictures, for ever
   need. Known and small: some pictures cut an unmarked card at the bottom edge, and a few are taller than a tablet's screen.
 - **Found in the pictures, fixed:** Today's "Sales by hour" cut the words morning and afternoon to "m…" and "aft…".
 
-Claim restated at `PENDING`; the tag stays on `2f6bbd9`.
+Claim restated at `5cd4453`; the tag stays on `2f6bbd9`.
 
 ## What stays open after the claim
 
