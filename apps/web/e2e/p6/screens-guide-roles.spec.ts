@@ -793,10 +793,15 @@ test.describe("guide pictures: the role guides", () => {
         page.getByRole("tabpanel").getByRole("button", { name: pattern(locale, "pad.add_item", { name: named(locale, item), price: item.price, currency: item.currency }) });
       const sent = page.getByRole("status").filter({ hasText: msg(locale, "pad.sent") });
 
-      // --- unlock: the shared pad takes the waiter's 4-digit code ----------------------------------------------------------------------
+      // --- unlock: the waiter picks their name (ADR 0035, per-waiter locks), then types their 4-digit code ---------------------------
       await openOn(page, waiter, locale, "/pad/");
-      const lock = page.getByRole("heading", { name: msg(locale, "pad.enter_code"), exact: true });
+      const lock = page.getByRole("heading", { name: msg(locale, "pad.who_title"), exact: true });
       await expect(lock).toBeVisible({ timeout: 30_000 });
+      // in the page's main part: the header's account button carries a name too
+      const mine = page.getByRole("main").getByRole("button", { name: new RegExp(`^${escapeRe(waiter.name)}(?:$|[,፣])`) });
+      await shot(locale, "unlock-name", [lock, mine]);
+      await mine.click();
+      await expect(page.getByRole("heading", { name: fmt(locale, "pad.enter_code_for", { name: waiter.name }), exact: true })).toBeVisible({ timeout: 30_000 });
       for (const digit of code) await page.getByRole("button", { name: digit, exact: true }).click();
       const unlock = page.getByRole("button", { name: msg(locale, "pad.unlock"), exact: true });
       await shot(locale, "unlock-code", [page.getByRole("status", { name: msg(locale, "pad.code_label"), exact: true }), page.getByRole("button", { name: msg(locale, "pad.clear_aria"), exact: true }), unlock]);
