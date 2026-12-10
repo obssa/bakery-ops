@@ -642,6 +642,24 @@ function managerDay(offset: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Addis_Ababa" }).format(new Date(Date.now() + offset * 86_400_000));
 }
 
+/**
+ * The last 7 days built and nothing waiting, as the analytics screen will read them: GET /analytics/freshness until it answers running
+ * false and no stale day, rebuilding the week inline as the admin (analytics.manage; at most 7 days) each time it does not: a write of
+ * this run (the payment verified) asks for a rebuild of today, and a day stays "running" until it is built after the ask
+ * (RebuildQueue::waiting). Logs, and goes on, after 10 tries.
+ */
+async function managerWeekBuilt(admin: Api): Promise<void> {
+  const from = managerDay(-6);
+  const to = managerDay(0);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const fresh = await admin.get<{ running: boolean; stale_days: string[] }>("/analytics/freshness", { from, to });
+    if (!fresh.running && fresh.stale_days.length === 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    await rebuildDays(admin, from, to).catch((error: unknown) => console.warn(`[guide manager] the week's analytics were not rebuilt: ${String(error)}`));
+  }
+  console.warn("[guide manager] the week's analytics still read as running or not built after 10 rebuilds");
+}
+
 /** A decimal quantity one whole unit more (strings, never floats: ADR 0004). */
 function managerPlusOne(qty: string): string {
   const [whole, fraction] = qty.split(".");
@@ -2000,16 +2018,19 @@ test.describe("guide pictures: the role guides", () => {
 
       // --- analytics: the last 7 days -----------------------------------------------------------------------------------------------------
       for (const locale of GUIDE_LOCALES) {
-        // the week built here and now, as the admin may (analytics.manage; inline for 7 days): the writes of this run (a payment verified) asked
-        // for a rebuild of today, which the queue makes a minute later, and a day never built shows Not calculated yet
-        await rebuildDays(demo.admin, managerDay(-6), managerDay(0)).catch((error: unknown) => console.warn(`[guide manager] the week's analytics were not rebuilt: ${String(error)}`));
+        await managerWeekBuilt(demo.admin);
         await open(locale, "/admin/analytics/");
         const week = page.getByRole("button", { name: msg(locale, "analytics.range.preset_7"), exact: true });
         await week.click();
         await expect(week).toHaveAttribute("aria-pressed", "true");
         const revenue = page.getByRole("group", { name: msg(locale, "analytics.kpi.revenue"), exact: true });
         await expect(revenue).not.toHaveAttribute("aria-busy", "true", { timeout: 30_000 });
-        // the freshness notices gone (A rebuild is running, Not calculated yet); a picture with one is still taken, and the log says so
+        // the freshness feed answered (its chip: Updated just now, or so many minutes ago), then its notices gone (A rebuild is running, Not
+        // calculated yet); a picture with one is still taken, and the log says so. Checked before the feed's first answer, a notice that is
+        // not there yet passed at once and then showed in the picture.
+        await expect(page.getByText(pattern(locale, "analytics.fresh.now")).or(page.getByText(pattern(locale, "analytics.fresh.minutes"))).first())
+          .toBeVisible({ timeout: 30_000 })
+          .catch(() => console.warn(`[guide manager] reports-analytics (${locale}): the freshness chip did not show`));
         for (const notice of [msg(locale, "analytics.fresh.running"), msg(locale, "analytics.stale.title"), msg(locale, "analytics.stale.today")]) {
           await expect(page.getByText(notice, { exact: true }))
             .toHaveCount(0, { timeout: 90_000 })
