@@ -378,7 +378,9 @@ function SalesByHour({ range }: { range: AnalyticsRange }) {
               return (
                 <span key={hour} className={`min-w-0 ${shown.length > 8 && index % 2 === 1 ? "@max-[34rem]/hours:invisible" : ""}`}>
                   <span className="block">{number}</span>
-                  {part ? <span className="block truncate text-[11px] leading-tight">{part}</span> : null}
+                  {/* the word is wider than one hour's column: it runs over its neighbours, centred under its hour, since a part of the
+                      day lasts six hours and the neighbours carry no word on this line */}
+                  {part ? <span className="flex justify-center whitespace-nowrap text-[11px] leading-tight">{part}</span> : null}
                 </span>
               );
             })}
