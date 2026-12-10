@@ -107,6 +107,31 @@ async function tablet(page: Page): Promise<void> {
   page.setDefaultTimeout(30_000);
 }
 
+/** The widest a window gets for a table: just under `desk` (1366 px, globals.css), where the admin's layout changes. */
+const WIDEST = 1365;
+
+/**
+ * Widens the window (up to 1365 px) until no box in the page's main part scrolls sideways, so a table wider than a tablet's page (the
+ * audit log, the transfers, the reconciliation's days) shows whole in its picture; the caller puts the tablet's size back after it.
+ */
+async function wholeTables(page: Page): Promise<void> {
+  for (let round = 0; round < 3; round++) {
+    const over = await page.evaluate(() => {
+      let most = 0;
+      for (const element of Array.from(document.querySelectorAll("main *"))) {
+        const { overflowX } = getComputedStyle(element);
+        if (overflowX === "auto" || overflowX === "scroll") most = Math.max(most, element.scrollWidth - element.clientWidth);
+      }
+      return most;
+    });
+    const size = page.viewportSize() ?? TABLET;
+    if (over <= 4 || size.width >= WIDEST) return;
+    await page.setViewportSize({ width: Math.min(WIDEST, size.width + over + 16), height: size.height });
+    // a table measures its box again when the window changes (lib/responsiveTable.ts)
+    await page.waitForTimeout(200);
+  }
+}
+
 // --- the waiter -------------------------------------------------------------------------------------------------------------------------
 // The demo waiter on the shared pad, once in each language: the pad unlocked with a fresh 4-digit code, an order at a free table (one
 // product tapped, one through its options), sent; a second order, takeaway, sent with more of a product than the station holds, so the API
@@ -600,10 +625,11 @@ async function bakersAsk(admin: Api, bakery: DemoStation): Promise<{ request: Ba
 
 // --- the manager's day --------------------------------------------------------------------------------------------------------------
 // The demo manager (stations.all, analytics, shifts.approve, transfers.confirm, purchases.record, production.plan, payments.verify, the
-// PIN that approves voids and refunds). What the pictures need is made here: an unpaid order per language to void, a transfer the chef asks
-// for, a scheduled request, and a closing count at the kitchen that differs (the chef closes the kitchen's shift and counts one line one
-// more than expected). Everything is undone or used up by the end: the orders are voided, the transfer confirmed, the English purchase
-// confirmed and the Amharic one cancelled, the scheduled request cancelled, the count approved and the kitchen's shift open again.
+// PIN that approves voids and refunds). What the pictures need is made here: something low on the stock alerts (a reorder minimum raised,
+// when nothing is low), an unpaid order per language to void, a transfer the chef asks for, a scheduled request per language, and a closing
+// count at the kitchen that differs (the chef closes the kitchen's shift and counts one line one more than expected). Everything is undone or
+// used up by the end: the reorder rule put back, the orders voided, the transfer confirmed, the English purchase confirmed and the Amharic
+// one cancelled, the scheduled requests cancelled, the count approved and the kitchen's shift open again.
 
 /** A business day in Addis Ababa, `offset` days from today, as YYYY-MM-DD. */
 function managerDay(offset: number): string {
@@ -620,6 +646,59 @@ function managerPlusOne(qty: string): string {
 interface ManagerOrder {
   id: number;
   order_no: string | number;
+}
+
+interface ManagerReorderRule {
+  id: number;
+  item: { id: number };
+  location: { id: number } | null;
+  min_qty: string;
+  notify_roles: string[];
+  is_active: boolean;
+}
+
+/** A reorder minimum no stocked figure of the demo bakery reaches (NUMERIC(10,4): six whole digits). */
+const MANAGER_LOW_MIN = "999999";
+
+/**
+ * Something low on Today's Stock alerts, for its picture, when nothing is: an ingredient stocked at a place of no station (the store) is
+ * given a reorder minimum above what is there, by a rule made for it (or its own rule, raised, when it has one). No stock moves (the ledger
+ * is untouched), and nobody is told: the rule tells only "station", the people of the place's station, and the store has none. Answers how
+ * to put it back (the rule made is deleted, the one raised gets its minimum and its people back), or null when something is low already.
+ */
+async function managerLowStock(admin: Api): Promise<(() => Promise<void>) | null> {
+  if ((await admin.get<{ data: unknown[] }>("/reorder-list")).data.length > 0) return null;
+  const places = (await admin.get<{ data: { id: number; type: string; station_id: number | null }[] }>("/locations")).data.filter(
+    (p) => p.station_id === null && p.type !== "cash_drawer",
+  );
+  const ingredients = new Set((await admin.get<{ data: { id: number; is_active: boolean }[] }>("/items", { kind: "ingredient" })).data.filter((i) => i.is_active).map((i) => i.id));
+  const rules = (await admin.get<{ data: ManagerReorderRule[] }>("/reorder-rules")).data;
+  const candidates: { place: number; item: number; rule: ManagerReorderRule | undefined }[] = [];
+  for (const place of places) {
+    const stock = (await admin.get<{ data: { item_id: number; available: string }[] }>("/stock", { location: place.id })).data;
+    for (const line of stock) {
+      // under the minimum by a long way, whatever the unit (the whole units, as a string's digits: ADR 0004)
+      if (!ingredients.has(line.item_id) || BigInt(line.available.split(".")[0] || "0") >= BigInt(900_000)) continue;
+      candidates.push({ place: place.id, item: line.item_id, rule: rules.find((r) => r.item.id === line.item_id && r.location?.id === place.id) });
+    }
+  }
+  // a rule of its own first: deleting it afterwards leaves every existing rule as it was
+  const fresh = candidates.find((c) => c.rule === undefined);
+  if (fresh) {
+    const made = await admin.post<{ id: number }>("/reorder-rules", { item_id: fresh.item, location_id: fresh.place, min_qty: MANAGER_LOW_MIN, reorder_qty: "1", notify_roles: ["station"] });
+    return async () => {
+      await admin.delete(`/reorder-rules/${made.id}`);
+    };
+  }
+  const raised = candidates.find((c) => c.rule?.is_active)?.rule;
+  if (!raised) {
+    console.warn("[guide manager] no ingredient is stocked at a place without a station: Today's Stock alerts stay empty in today-floor");
+    return null;
+  }
+  await admin.patch(`/reorder-rules/${raised.id}`, { min_qty: MANAGER_LOW_MIN, notify_roles: ["station"] });
+  return async () => {
+    await admin.patch(`/reorder-rules/${raised.id}`, { min_qty: raised.min_qty, notify_roles: raised.notify_roles });
+  };
 }
 
 /** The demo waiter sends a takeaway order of one product made at a station, for the manager to void. */
@@ -683,12 +762,15 @@ async function adminSpareDevice(admin: Api, name: string): Promise<{ fingerprint
 test.describe("guide pictures: the role guides", () => {
   test.describe.configure({ retries: 0 });
   test.skip(live, "CI only: the guides' pictures are taken on the seeded demo bakery");
+  // a tablet in the bakery is on the bakery's time: on the runner's UTC a due time typed as 06:00 showed as 3:00 in the morning, and a
+  // purchase's date as the day before
+  test.use({ timezoneId: "Africa/Addis_Ababa" });
 
   test("waiter: the pad unlocked, an order taken and sent, a shortfall, ready items served, the pad locked", async ({ page }) => {
     test.setTimeout(600_000);
     await tablet(page);
     const GUIDE = "waiter";
-    const shot = (locale: GuideLocale, name: string, targets: Locator[]) => shoot(page, locale, GUIDE, name, targets);
+    const shot = (locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []) => shoot(page, locale, GUIDE, name, targets, { show });
     const demo = await demoBakery();
     const waiter = await demoAs("waiter");
     // a fresh code for the demo waiter, as the admin gives one in Admin > People (only its hash is kept, so it cannot be read back)
@@ -844,7 +926,7 @@ test.describe("guide pictures: the role guides", () => {
     test.setTimeout(600_000);
     await tablet(page);
     const GUIDE = "kitchen-bar";
-    const shot = (locale: GuideLocale, name: string, targets: Locator[]) => shoot(page, locale, GUIDE, name, targets);
+    const shot = (locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []) => shoot(page, locale, GUIDE, name, targets, { show });
     const demo = await demoBakery();
     const chef = await demoAs("chef");
     const waiter = await demoAs("waiter");
@@ -894,11 +976,17 @@ test.describe("guide pictures: the role guides", () => {
         await countPage(locale, opening.id);
         const review = page.getByRole("button", { name: msg(locale, "counts.review_button"), exact: true });
         await kitchenTallEnough(page, review);
-        await shot(locale, "start-count", [
-          page.getByRole("button", { name: msg(locale, "counts.nothing_changed"), exact: true }),
-          page.getByRole("textbox", { name: fmt(locale, "counts.counted_for", { item: named(locale, openingLine.item) }), exact: true }),
-          review,
-        ]);
+        // the text's last paragraph points at the handover above the count: its heading stays in the picture
+        await shot(
+          locale,
+          "start-count",
+          [
+            page.getByRole("button", { name: msg(locale, "counts.nothing_changed"), exact: true }),
+            page.getByRole("textbox", { name: fmt(locale, "counts.counted_for", { item: named(locale, openingLine.item) }), exact: true }),
+            review,
+          ],
+          [page.getByRole("heading", { level: 2, name: msg(locale, "counts.handover_title"), exact: true })],
+        );
       }
       // "Nothing changed": every line at the figure carried from the last closing (nothing moved at the kitchen since it was counted)
       await page.getByRole("button", { name: msg("am", "counts.nothing_changed"), exact: true }).click();
@@ -939,27 +1027,34 @@ test.describe("guide pictures: the role guides", () => {
         page
           .getByRole("region", { name: msg(locale, `kds.${column}`), exact: true })
           .getByRole("article", { name: fmt(locale, "kds.order_no", { no: String(sent.order_no) }), exact: true });
+      // the texts follow a ticket from column to column ("moves to Cooking"): the three columns' headings stay in these pictures, and the
+      // window grows when the ticket is too far down its column to show above the stock strip with them
+      const headings = (locale: GuideLocale) =>
+        ["column_new", "column_cooking", "column_ready"].map((column) => page.getByRole("heading", { level: 2, name: msg(locale, `kds.${column}`), exact: true }));
 
       for (const locale of GUIDE_LOCALES) {
         await display(locale);
         const card = ticket(locale, "column_new", first);
         const accept = card.getByRole("button", { name: fmt(locale, "kds.accept_line", { name: named(locale, made) }), exact: true });
-        await shot(locale, "orders-new", [card, accept, card.getByRole("button", { name: fmt(locale, "kds.reject_line", { name: named(locale, made) }), exact: true })]);
+        await shot(
+          locale,
+          "orders-new",
+          [card, accept, card.getByRole("button", { name: fmt(locale, "kds.reject_line", { name: named(locale, made) }), exact: true })],
+          headings(locale),
+        );
         if (locale === "am") await accept.click();
       }
       for (const locale of GUIDE_LOCALES) {
         await display(locale);
         const card = ticket(locale, "column_cooking", first);
         const ready = card.getByRole("button", { name: fmt(locale, "kds.ready_line", { name: named(locale, made) }), exact: true });
-        // the third ticket of its column sits behind the fixed stock strip, Ready under it: the ticket is brought to the middle of the rail
-        await card.evaluate((element) => element.scrollIntoView({ block: "center" }));
-        await shot(locale, "orders-cooking", [card, ready]);
+        await shot(locale, "orders-cooking", [card, ready], headings(locale));
         if (locale === "am") await ready.click();
       }
       for (const locale of GUIDE_LOCALES) {
         await display(locale);
         const card = ticket(locale, "column_ready", first);
-        await shot(locale, "orders-ready", [card, card.locator("p").filter({ hasText: msg(locale, "kds.status_ready") })]);
+        await shot(locale, "orders-ready", [card, card.locator("p").filter({ hasText: msg(locale, "kds.status_ready") })], headings(locale));
       }
       for (const locale of GUIDE_LOCALES) {
         await display(locale);
@@ -1067,7 +1162,7 @@ test.describe("guide pictures: the role guides", () => {
     const managerUser = demo.users.find((u) => u.roles.includes("manager"));
     if (!managerUser) throw new Error("the demo bakery has no manager");
 
-    const shot = (locale: GuideLocale, name: string, targets: Locator[]) => shoot(page, locale, GUIDE, name, targets);
+    const shot = (locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []) => shoot(page, locale, GUIDE, name, targets, { show });
     const open = (locale: GuideLocale, route: string) => openOn(page, cashier, locale, route);
     const chip = (locale: GuideLocale) => page.getByRole("region", { name: msg(locale, "shifts.region"), exact: true }).locator("button[data-shift-toggle]");
     const strip = page.getByTestId("shift-strip");
@@ -1172,11 +1267,16 @@ test.describe("guide pictures: the role guides", () => {
         await cardButton.click();
         const sheet = page.getByRole("dialog", { name: fmt(locale, "till.pay_title", { no: cash.order_no }), exact: true });
         const complete = sheet.getByRole("button", { name: msg(locale, "till.complete"), exact: true });
-        await shot(locale, "pay-method", [
-          sheet.getByRole("status", { name: msg(locale, "till.amount_due"), exact: true }),
-          sheet.getByRole("group", { name: msg(locale, "till.method"), exact: true }),
-          complete,
-        ]);
+        // the tip names All lines served and Void, at the top of the sheet beside the amount
+        await shot(
+          locale,
+          "pay-method",
+          [sheet.getByRole("status", { name: msg(locale, "till.amount_due"), exact: true }), sheet.getByRole("group", { name: msg(locale, "till.method"), exact: true }), complete],
+          [
+            sheet.getByText(msg(locale, "till.all_served"), { exact: true }),
+            sheet.getByRole("button", { name: fmt(locale, "till.void_aria", { no: cash.order_no }), exact: true }),
+          ],
+        );
 
         // cash: the next hundred above the bill handed over, and the change the sheet works out
         const due = cashierCents(cash.totals.balance);
@@ -1233,14 +1333,20 @@ test.describe("guide pictures: the role guides", () => {
         await row2.getByRole("button", { name: msg(locale, "till.exact"), exact: true }).click();
         const completeB = sheetB.getByRole("button", { name: msg(locale, "till.complete"), exact: true });
         await expect(completeB).toBeEnabled();
-        // two payments, the wallet's with its photo: taller than a tablet's screen, so this picture is taken in a taller window
+        // two payments, the wallet's with its photo: taller than a tablet's screen, so this picture is taken in a taller window; the text starts
+        // with Add a payment, which stays in it
         await page.setViewportSize({ width: TABLET.width, height: 1500 });
-        await shot(locale, "pay-split", [
-          row2,
-          row2.getByRole("button", { name: msg(locale, "till.rest_of_balance"), exact: true }),
-          sheetB.getByText(msg(locale, "till.left_to_pay"), { exact: true }).locator("xpath=.."),
-          completeB,
-        ]);
+        await shot(
+          locale,
+          "pay-split",
+          [
+            row2,
+            row2.getByRole("button", { name: msg(locale, "till.rest_of_balance"), exact: true }),
+            sheetB.getByText(msg(locale, "till.left_to_pay"), { exact: true }).locator("xpath=.."),
+            completeB,
+          ],
+          [sheetB.getByRole("button", { name: msg(locale, "till.add_payment"), exact: true })],
+        );
         await completeB.click();
         await expect(sheetB.getByText(msg(locale, "till.paid"), { exact: true })).toBeVisible();
         await sheetB.getByRole("button", { name: msg(locale, "till.done"), exact: true }).click();
@@ -1283,6 +1389,9 @@ test.describe("guide pictures: the role guides", () => {
       // --- end of the shift: Close shift, then the closing count with the cash declaration --------------------------------------------------
       for (const locale of GUIDE_LOCALES) {
         await open(locale, "/till/");
+        // the drawer's figure ("Cash in the drawer 4,815.00") loads after the chip, beside it in the top bar, and moves it: the chip's
+        // marker was drawn where the figure then stood
+        await expect(page.getByRole("region", { name: msg(locale, "shifts.cash_title"), exact: true }).getByRole("button")).toBeVisible({ timeout: 30_000 });
         const toggle = chip(locale);
         await toggle.click();
         const panel = page.getByRole("region", { name: msg(locale, "shifts.region"), exact: true }).locator("[data-shift-panel]");
@@ -1622,15 +1731,24 @@ test.describe("guide pictures: the role guides", () => {
     const waiter = await demoAs("waiter");
     const chef = await demoAs("chef");
     const kitchen = await stationOf("kitchen");
-    const shot = (locale: GuideLocale, name: string, targets: Locator[]) => shoot(page, locale, GUIDE, name, targets);
+    const shot = (locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []) => shoot(page, locale, GUIDE, name, targets, { show });
     const open = (locale: GuideLocale, route: string) => openOn(page, manager, locale, route);
     // the manager's PIN is their pad code (people.pad_code_pin_hint): a fresh one, as the admin gives it
     const { short_code: pin } = await demo.admin.post<{ short_code: string }>(`/users/${manager.id}/short-code/reset`);
-    let scheduled: { productId: number; note: string } | null = null;
+    const scheduled: { productId: number; note: string }[] = [];
     let counted = false;
+    let putBackStock: (() => Promise<void>) | null = null;
 
     try {
       // --- Today --------------------------------------------------------------------------------------------------------------------
+      // the text reads the Stock alerts' rows: something low on them when the demo bakery has nothing low now
+      putBackStock = await managerLowStock(demo.admin);
+      if (putBackStock) {
+        await expect
+          .poll(async () => (await manager.api.get<{ data: unknown[] }>("/reorder-list")).data.length, { timeout: 30_000, message: "something is low on the reorder list" })
+          .toBeGreaterThan(0);
+      }
+      const low = (await manager.api.get<{ data: unknown[] }>("/reorder-list")).data.length > 0;
       for (const locale of GUIDE_LOCALES) {
         await open(locale, "/admin/");
         const sales = page.getByRole("group", { name: msg(locale, "today.kpi_sales"), exact: true });
@@ -1642,7 +1760,15 @@ test.describe("guide pictures: the role guides", () => {
         ]);
         const shifts = page.getByRole("region", { name: msg(locale, "today.shifts_title"), exact: true });
         await expect(shifts.getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
-        await shot(locale, "today-floor", [page.getByRole("region", { name: msg(locale, "today.stock_title"), exact: true }), shifts]);
+        const stock = page.getByRole("region", { name: msg(locale, "today.stock_title"), exact: true });
+        if (low) await expect(stock.getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
+        await shot(locale, "today-floor", [stock, shifts]);
+      }
+      // the reorder rule as it was, so nothing stays low for the pictures and the specs after these
+      if (putBackStock) {
+        const putBack = putBackStock;
+        putBackStock = null;
+        await putBack();
       }
 
       // --- a void approved with the manager's PIN, on Admin > Orders: one unpaid order for each language ----------------------------------
@@ -1687,11 +1813,15 @@ test.describe("guide pictures: the role guides", () => {
         const confirmName = fmt(locale, "inventory.transfers.confirm_named", { item: named(locale, moved) });
         const row = page.getByRole("row").filter({ has: page.getByRole("button", { name: confirmName, exact: true }) }).first();
         const confirm = row.getByRole("button", { name: confirmName, exact: true });
+        await expect(confirm).toBeVisible({ timeout: 30_000 });
+        // the Requested table runs past a tablet's page, Reject off its edge: a wider window shows it whole
+        await wholeTables(page);
         await shot(locale, "stock-transfer", [
           row.getByText(pattern(locale, "inventory.transfers.source_available")),
           confirm,
           row.getByRole("button", { name: fmt(locale, "inventory.transfers.reject_named", { item: named(locale, moved) }), exact: true }),
         ]);
+        await page.setViewportSize(TABLET);
         if (locale === "am") {
           await confirm.click();
           await expect
@@ -1742,13 +1872,14 @@ test.describe("guide pictures: the role guides", () => {
         }
       }
 
-      // --- the planner: a request scheduled for tomorrow morning (English, sent; cancelled at the end), and the open requests -----------
+      // --- the planner: a request scheduled for tomorrow morning in each language (cancelled at the end), and the open requests ----------
       const products = (
         await manager.api.get<{ data: { id: number; name_en: string; name_am: string; is_active: boolean; fulfilment: string; production_station_id: number | null }[] }>("/items", { kind: "product" })
       ).data.filter((p) => p.is_active && p.fulfilment === "to_stock" && p.production_station_id !== null);
       const product = products[0];
       if (!product) throw new Error("the demo bakery has no product made in batches");
-      const note = "For the morning display case";
+      // each language's own request, with a note in its language, so the Amharic open requests mark the Amharic one
+      const notes: Record<GuideLocale, string> = { en: "For the morning display case", am: "ለጠዋቱ ማሳያ" };
       for (const locale of GUIDE_LOCALES) {
         await open(locale, "/admin/planner/");
         const form = page.getByRole("region", { name: msg(locale, "planner.schedule_title"), exact: true });
@@ -1761,19 +1892,20 @@ test.describe("guide pictures: the role guides", () => {
         await due.fill(`${managerDay(1)}T06:00`);
         const priority = form.getByLabel(field(locale, "planner.field_priority"));
         await priority.selectOption("high");
-        await form.getByLabel(field(locale, "planner.field_note")).fill(locale === "am" ? "ለጠዋቱ ማሳያ" : note);
+        const noteField = form.getByLabel(field(locale, "planner.field_note"));
+        await noteField.fill(notes[locale]);
+        // the field typed last keeps its red focus ring, which reads as a marker without a number
+        await noteField.blur();
         const schedule = form.getByRole("button", { name: msg(locale, "planner.schedule"), exact: true });
         await shot(locale, "plan-schedule", [productField, qty, due, priority, schedule]);
-        if (locale === "en") {
-          await schedule.click();
-          await expect(form.getByText(fmt(locale, "planner.scheduled", { name: product.name_en }), { exact: true })).toBeVisible({ timeout: 30_000 });
-          scheduled = { productId: product.id, note };
-        }
+        await schedule.click();
+        await expect(form.getByText(fmt(locale, "planner.scheduled", { name: named(locale, product) }), { exact: true })).toBeVisible({ timeout: 30_000 });
+        scheduled.push({ productId: product.id, note: notes[locale] });
       }
       for (const locale of GUIDE_LOCALES) {
         await open(locale, "/admin/planner/");
         const list = page.getByRole("region", { name: msg(locale, "planner.open_title"), exact: true });
-        const row = list.getByRole("row").filter({ hasText: note }).filter({ hasText: named(locale, product) }).first();
+        const row = list.getByRole("row").filter({ hasText: notes[locale] }).filter({ hasText: named(locale, product) }).first();
         await shot(locale, "plan-open", [row, page.getByText(msg(locale, "planner.assign_needs_people"), { exact: true })]);
       }
 
@@ -1782,12 +1914,17 @@ test.describe("guide pictures: the role guides", () => {
         await open(locale, "/admin/payments/reconciliation/");
         await expect(page.getByText(msg(locale, "adminPayments.reconciliation.loading"), { exact: true })).toHaveCount(0, { timeout: 30_000 });
         const range = page.getByRole("search", { name: msg(locale, "adminPayments.reconciliation.filters"), exact: true });
+        const day = page.getByRole("region", { name: pattern(locale, "adminPayments.reconciliation.day") }).first();
+        await expect(day).toBeVisible({ timeout: 30_000 });
+        // a day's table (and the totals under it) runs past a tablet's page: a wider window shows them whole
+        await wholeTables(page);
         await shot(locale, "money-reconcile", [
           range.getByLabel(field(locale, "adminPayments.reconciliation.from")),
           range.getByLabel(field(locale, "adminPayments.reconciliation.channel")),
           range.getByRole("button", { name: msg(locale, "adminPayments.reconciliation.apply"), exact: true }),
-          page.getByRole("region", { name: pattern(locale, "adminPayments.reconciliation.day") }).first(),
+          day,
         ]);
+        await page.setViewportSize(TABLET);
       }
       const recorded = (await manager.api.get<{ data: { id: number; receipt: unknown; actions?: string[] }[] }>("/payments", { status: "recorded", limit: 100 })).data.filter(
         (p) => p.actions?.includes("verify") && p.actions.includes("dispute"),
@@ -1853,9 +1990,10 @@ test.describe("guide pictures: the role guides", () => {
         }
       }
     } finally {
-      // the scheduled request cancelled, the kitchen's count decided and its shift open again, for the guides and specs after this one
-      if (scheduled) {
-        const { productId, note: asked } = scheduled;
+      // the low stock put back, the scheduled requests cancelled, the kitchen's count decided and its shift open again, for the guides and
+      // specs after this one
+      if (putBackStock) await putBackStock().catch((error: unknown) => console.warn(`[guide manager] the reorder rule was not put back: ${String(error)}`));
+      for (const { productId, note: asked } of scheduled) {
         const requests = (await manager.api.get<{ data: { id: number; status: string; note?: string | null }[] }>("/production/requests", { product_item_id: productId })).data;
         for (const request of requests.filter((r) => r.status === "requested" && r.note === asked)) {
           await manager.api.post(`/production/requests/${request.id}/cancel`, { reason: "Guide pictures" }).catch(() => undefined);
@@ -1874,7 +2012,7 @@ test.describe("guide pictures: the role guides", () => {
     const adminUser = demo.users.find((u) => u.roles.includes("admin"));
     const waiter = demo.users.find((u) => u.roles.includes("waiter"));
     if (!adminUser || !waiter) throw new Error("the demo bakery has no admin or no waiter");
-    const shot = (locale: GuideLocale, name: string, targets: Locator[]) => shoot(page, locale, GUIDE, name, targets);
+    const shot = (locale: GuideLocale, name: string, targets: Locator[], show: Locator[] = []) => shoot(page, locale, GUIDE, name, targets, { show });
     const open = (locale: GuideLocale, route: string) => openOn(page, { api: demo.admin }, locale, route);
 
     // --- Today: the shifts and the system at a glance ---------------------------------------------------------------------------------
@@ -1902,9 +2040,10 @@ test.describe("guide pictures: the role guides", () => {
       const drawer = page.getByRole("dialog", { name: fmt(locale, "people.manage_title", { name: waiter.name }) });
       const signIn = drawer.getByRole("checkbox", { name: msg(locale, "people.can_sign_in"), exact: true });
       const code = drawer.getByRole("button", { name: new RegExp(`^(${escapeRe(msg(locale, "people.pad_code_make"))}|${escapeRe(msg(locale, "people.pad_code_replace"))})$`) });
-      // the drawer's details and its pad code are a whole drawer apart: this picture is taken in a taller window, so both are in it
+      // the drawer's details and its pad code are a whole drawer apart: this picture is taken in a taller window, so both are in it, under
+      // the drawer's header (the person's name), which stays in the picture
       await page.setViewportSize({ width: TABLET.width, height: 1500 });
-      await shot(locale, "people-manage", [signIn, code]);
+      await shot(locale, "people-manage", [signIn, code], [drawer.getByRole("heading", { level: 2, name: waiter.name, exact: true })]);
       await page.setViewportSize(TABLET);
     }
 
@@ -1947,7 +2086,10 @@ test.describe("guide pictures: the role guides", () => {
       await expect(person).toHaveValue(String(adminUser.id), { timeout: 30_000 });
       const first = page.getByRole("button", { name: pattern(locale, "audit.list.open_aria") }).first();
       await expect(first).toBeVisible({ timeout: 30_000 });
+      // the log's table is wider than a tablet's page, Open off its edge: a wider window shows it whole
+      await wholeTables(page);
       await shot(locale, "audit-filter", [person, filters.getByLabel(field(locale, "audit.filters.action")), apply, first]);
+      await page.setViewportSize(TABLET);
       await first.click();
       const entry = page.getByRole("dialog", { name: pattern(locale, "audit.entry.title") });
       // "Before and after" (a change) or "Recorded values" (a new row): the heading over the entry's values
