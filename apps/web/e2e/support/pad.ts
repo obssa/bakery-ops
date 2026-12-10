@@ -38,33 +38,79 @@ export async function openPad(page: Page, account: { api: { token: string | null
   await openAs(page, account.api, path, options);
 }
 
-/** Types a short code on the pad keypad and presses the unlock button (named in the page language). */
-export async function typeCode(page: Page, code: string, unlock = "Unlock") {
+/**
+ * The pad lock screen's labels in the page language (English by default; an Amharic page passes am.json's). Since ADR 0035 the lock
+ * screen has two steps: "Who are you?" (a button per person holding a pad code) and the keypad, headed with the chosen name.
+ */
+export interface PadLabels {
+  /** the first step's heading (pad.who_title) */
+  who: string;
+  /** the keypad's unlock button (pad.unlock) */
+  unlock: string;
+  /** the keypad's way back to the names (pad.back_to_names) */
+  back: string;
+}
+
+export const PAD_EN: PadLabels = { who: "Who are you?", unlock: "Unlock", back: "Back to the names" };
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** The heading of the lock screen's first step, "Who are you?" (the pad is locked and nobody is picked yet). */
+export function lockHeading(page: Page, labels: Partial<PadLabels> = {}) {
+  return page.getByRole("heading", { name: labels.who ?? PAD_EN.who, exact: true });
+}
+
+/** The button of `name` on the "Who are you?" step: named for the person, with ", locked" (or its Amharic) after it while they are locked. */
+export function personButton(page: Page, name: string) {
+  // inside the page's main part: the header's account button carries the signed-in pad account's name too
+  return page.getByRole("main").getByRole("button", { name: new RegExp(`^${escapeRegExp(name)}(?:$|[,፣])`) });
+}
+
+/** The keypad's heading for `name` ("Enter your code, {name}" in either language): the keypad is that person's. */
+export function keypadHeading(page: Page, name: string) {
+  return page.getByRole("heading", { name: new RegExp(escapeRegExp(name)) });
+}
+
+/**
+ * Types `code` for the person `name` and presses the unlock button: on the "Who are you?" step it picks the name first; on someone
+ * else's keypad it goes back to the names first; on that person's keypad (after a wrong code) it types straight away.
+ */
+export async function typeCode(page: Page, name: string, code: string, labels: Partial<PadLabels> = {}) {
+  const { unlock, back } = { ...PAD_EN, ...labels };
+  const keypad = keypadHeading(page, name);
+  if (!(await keypad.isVisible())) {
+    const toNames = page.getByRole("button", { name: back, exact: true });
+    if (await toNames.isVisible()) await toNames.click();
+    await personButton(page, name).click();
+    await expect(keypad).toBeVisible();
+  }
   for (const digit of code) await page.getByRole("button", { name: digit, exact: true }).click();
   await page.getByRole("button", { name: unlock, exact: true }).click();
 }
 
-/** Opens /pad (English) as the pad account and unlocks it with the waiter's short code. */
+/** Opens /pad (English) as the pad account and unlocks it as the waiter: their name, then their short code. */
 export async function openPadAndUnlock(page: Page, who: { api: { token: string | null }; name: string; shortCode: string }) {
   await openPad(page, who);
   await expect(page).toHaveURL(/\/app\/en\/pad\/$/, { timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: "Enter your short code" })).toBeVisible({ timeout: 30_000 });
-  await typeCode(page, who.shortCode);
+  await expect(lockHeading(page)).toBeVisible({ timeout: 30_000 });
+  await typeCode(page, who.name, who.shortCode);
   await expect(page.getByText(`Acting: ${who.name}`)).toBeVisible({ timeout: 30_000 });
 }
 
 /**
  * Unlocks the pad again when it idle-locked while the test waited (the pad locks after 60 s without a touch, IDLE_LOCK_MS in
- * src/lib/acting.ts; on the live host a flow waits longer than that for the cron-drained queue). Types the short code only
- * when the lock screen shows, so it is safe to call whenever the pad may or may not have locked. Call it right before a pad
+ * src/lib/acting.ts; on the live host a flow waits longer than that for the cron-drained queue). Picks the name and types the short code
+ * only when the lock screen shows, so it is safe to call whenever the pad may or may not have locked. Call it right before a pad
  * assertion that follows a long wait.
  */
 export async function ensureUnlocked(page: Page, who: { name: string; shortCode: string }) {
-  const lock = page.getByRole("heading", { name: "Enter your short code" });
+  const lock = lockHeading(page);
   const acting = page.getByText(`Acting: ${who.name}`);
   await expect(lock.or(acting)).toBeVisible({ timeout: 30_000 });
   if (await lock.isVisible()) {
-    await typeCode(page, who.shortCode);
+    await typeCode(page, who.name, who.shortCode);
     await expect(acting).toBeVisible({ timeout: 30_000 });
   }
 }

@@ -882,6 +882,21 @@ export interface ShortCodeVerified {
   acting_session: { id: number; started_at: string; expires_at: string };
 }
 
+/**
+ * GET /short-code/people (ADR 0035): a person the pad's lock screen offers under "Who are you?", the people of the branch who hold a pad
+ * code, by name. `locked_seconds`: how long their own lock still runs when it was read (0: not locked); five wrong codes lock that person only.
+ */
+export interface PadPerson {
+  id: number;
+  name: string;
+  locked_seconds: number;
+}
+
+/** POST /short-code/clear-lock (ADR 0035): the person whose lock a manager's or the admin's PIN lifted (null when only the tablet's was). */
+export interface PadLockCleared {
+  data: PadPerson | null;
+}
+
 /** The 422 body of a refused line: `line_client_uuid` says which line it is about (orders.item.not_sellable ...). */
 export interface LineErrorBody extends ApiErrorBody {
   line_client_uuid?: string;

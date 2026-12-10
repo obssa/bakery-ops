@@ -20,8 +20,13 @@ use Illuminate\Support\Facades\DB;
  * manifest identity.provides: "verifyShortCode(branch, code) -> User; argon2id; 5 attempts then 15-min lockout".
  * A short code is 4-6 digits, unique per branch, stored as an argon2id hash and never shown after creation; set and
  * reset are audited user writes with the hash redacted (Audit Snapshot). Verification never says which part was
- * wrong. Failed attempts count against the entry point (branch + device fingerprint, AttemptCounter) and, when the
- * pad names the user, against that user (short_code_attempts, pin_locked_until); either lock lasts lock_minutes.
+ * wrong. Where failed attempts count depends on whether the pad named the person (the owner's decision of 2026-12-10, ADR 0035):
+ *   - named (the pad's "Who are you?" step sends user_id): only against that user (short_code_attempts, pin_locked_until),
+ *     never against the device, so one waiter's lock never stops another waiter on the same pad;
+ *   - anonymous (an older client sends the code alone): against the entry point (branch + device fingerprint, AttemptCounter),
+ *     which locks the whole tablet, as before.
+ * Either lock lasts lock_minutes. clearLock() lifts a person's lock and the device's lock early, once a manager's PIN allowed it
+ * (pad.clear_lock); people() is the pad's list of names with each person's lock.
  */
 final class ShortCodes
 {
@@ -95,19 +100,20 @@ final class ShortCodes
 
     /**
      * The user of $branchId whose code is $code. $entryPoint names where the code was typed (a device fingerprint,
-     * an IP) for the lockout; $userId, when the pad named the person, moves the lockout onto that user's row.
+     * an IP) for the anonymous lockout; $userId, when the pad named the person, checks the code against that person alone
+     * and counts a wrong one against that person alone (the entry point is neither checked nor counted).
      *
      * @throws IdentityError identity.short_code.invalid (401) or identity.short_code.locked (423)
      */
     public function verify(int $branchId, string $code, string $entryPoint, ?int $userId = null): User
     {
-        $key = "short-code:{$branchId}:{$entryPoint}";
-        if (($remaining = $this->attempts->reserve($key)) > 0) {
-            throw IdentityError::shortCodeLocked($remaining);
+        if ($userId !== null) {
+            return $this->verifyNamed($branchId, $code, $userId);
         }
 
-        if ($userId !== null) {
-            return $this->verifyNamed($branchId, $code, $key, $userId);
+        $key = $this->entryPointKey($branchId, $entryPoint);
+        if (($remaining = $this->attempts->reserve($key)) > 0) {
+            throw IdentityError::shortCodeLocked($remaining);
         }
 
         if (preg_match('/^\d{'.$this->minDigits.','.$this->maxDigits.'}$/', $code) === 1) {
@@ -130,6 +136,54 @@ final class ShortCodes
         $this->attempts->failed($key);
 
         throw IdentityError::shortCodeInvalid();
+    }
+
+    /**
+     * The pad's "Who are you?" list: the people of $branchId who can unlock it (candidates()), by name, each with the seconds their
+     * own lock still runs (0 when not locked).
+     *
+     * @return list<array{id: int, name: string, locked_seconds: int}>
+     */
+    public function people(int $branchId): array
+    {
+        $people = $this->candidates($branchId)->all();
+        usort($people, fn (User $a, User $b): int => strcasecmp($a->name, $b->name) ?: $a->id <=> $b->id);
+
+        return array_map(fn (User $user): array => self::person($user), $people);
+    }
+
+    /**
+     * @return array{id: int, name: string, locked_seconds: int}
+     */
+    public static function person(User $user): array
+    {
+        return ['id' => $user->id, 'name' => $user->name, 'locked_seconds' => $user->pinLockRemainingSeconds()];
+    }
+
+    /**
+     * Lift a lock before it runs out, once $clearedBy's PIN allowed it (the caller checked pad.clear_lock with Access::verifyPinFor):
+     * $user's own count and lock (when the pad named someone) and the anonymous lock of the device $entryPoint (its fingerprint; an
+     * empty one has none). One audited write: on $user when named, else an event on the device; either names who cleared it.
+     */
+    public function clearLock(int $branchId, string $entryPoint, ?User $user, User $clearedBy, ?int $deviceId): void
+    {
+        $key = $entryPoint === '' ? null : $this->entryPointKey($branchId, $entryPoint);
+        $deviceLocked = $key !== null && $this->attempts->lockedFor($key) > 0;
+        $context = ['cleared_by_user_id' => $clearedBy->id, 'device_lock_cleared' => $deviceLocked];
+
+        if ($user !== null) {
+            $this->audit->run(function (User $u): User {
+                $u->forceFill(['short_code_attempts' => 0, 'pin_locked_until' => null])->save();
+
+                return $u;
+            }, $user, 'user.short_code.lock_cleared', $context);
+        } else {
+            $this->audit->recordEvent('short_code.lock_cleared', 'device', $deviceId, $context);
+        }
+
+        if ($key !== null) {
+            $this->attempts->clear($key);
+        }
     }
 
     /**
@@ -157,9 +211,9 @@ final class ShortCodes
      * The named user's row is locked (FOR UPDATE) while the code is checked and the count written, so parallel wrong tries
      * against one person are taken one at a time and never check more than max_attempts codes before the lock. A lock that
      * has run out is a fresh start: the count begins again at 0 (it used to carry on from max_attempts, so one wrong try
-     * after the 15 minutes locked the person again).
+     * after the 15 minutes locked the person again). Nothing here touches the entry point's count: a named try is that person's alone.
      */
-    private function verifyNamed(int $branchId, string $code, string $key, int $userId): User
+    private function verifyNamed(int $branchId, string $code, int $userId): User
     {
         // the outcome leaves the transaction as a value: throwing inside it would roll back the count it just wrote
         /** @var array{0: 'ok'|'locked'|'invalid', 1: User|null, 2: int} $result */
@@ -193,19 +247,20 @@ final class ShortCodes
         });
         [$outcome, $user, $lockedFor] = $result;
 
-        if ($outcome === 'ok' && $user instanceof User) {
-            $this->attempts->clear($key);
-
+        if ($outcome === 'ok' && $user !== null) {
             return $user;
         }
         if ($outcome === 'locked') {
-            $this->attempts->release($key);
-
             throw IdentityError::shortCodeLocked($lockedFor);
         }
-        $this->attempts->failed($key);
 
         throw IdentityError::shortCodeInvalid();
+    }
+
+    /** The AttemptCounter key of an anonymous entry point (branch + device fingerprint). */
+    private function entryPointKey(int $branchId, string $entryPoint): string
+    {
+        return "short-code:{$branchId}:{$entryPoint}";
     }
 
     private function resetUserAttempts(User $user): void

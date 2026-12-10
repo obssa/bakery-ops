@@ -138,6 +138,21 @@ export class Api {
     return { api: new Api(session.token, origin, { phone, password, branchId }), login: session.login };
   }
 
+  /** Drops every cached session of `phone` (any origin, any branch), in this worker and in the run's file: a new password ended them. */
+  static forgetSessions(phone: string): void {
+    const ofPhone = (key: string) => key.split("|")[key.split("|").length - 2] === phone;
+    for (const key of [...sessions.keys()]) if (ofPhone(key)) sessions.delete(key);
+    const file = process.env.E2E_TOKEN_FILE;
+    if (!file || !existsSync(file)) return;
+    try {
+      const all = JSON.parse(readFileSync(file, "utf8")) as Record<string, Stored>;
+      for (const key of Object.keys(all)) if (ofPhone(key)) delete all[key];
+      writeFileSync(file, JSON.stringify(all));
+    } catch {
+      // the file is only a convenience: a dead token left in it is replaced on its first 401
+    }
+  }
+
   private static session(phone: string, password: string, branchId: number | undefined, origin: string) {
     const key = `${origin}|${phone}|${branchId ?? ""}`;
     let pending = sessions.get(key);

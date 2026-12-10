@@ -1,14 +1,15 @@
 "use client";
 
 import { create } from "zustand";
-import { request } from "./api/client";
+import { ApiError, request } from "./api/client";
 import { uuid } from "./api/idempotency";
 import type { Locale, ShortCodeVerified } from "./api/types";
 import { actingHooks, useSession } from "./session";
 import { ACTING_SESSION_HEADER } from "./outbox/logic";
 
 // The shared pad (docs/architecture.md section 6): the device is signed in as the pad account, and a waiter wakes it
-// with their short code. POST /short-code/verify starts a 10-minute acting session; every pad call then carries its id
+// by picking their name and typing their short code (ADR 0035: the name goes with the code as user_id, so five wrong codes lock that
+// waiter only, never the tablet). POST /short-code/verify starts a 10-minute acting session; every pad call then carries its id
 // in X-Acting-Session so the API stamps the waiter, not the pad account (and, like every call of the shell since step 5.1b, the
 // device's id in X-Device-Id: lib/device.ts). The session lives in memory only: a reload, a lock or the end of the session
 // leaves the pad locked, never open.
@@ -35,7 +36,8 @@ interface ActingState {
   touchedAt: number;
   /** why the pad is locked right now (null when open or never opened) */
   lockedBy: LockReason | null;
-  unlock: (code: string) => Promise<void>;
+  /** `userId`: the person picked on the lock screen, whose own lock counts a wrong code */
+  unlock: (code: string, userId: number) => Promise<void>;
   lock: (reason: LockReason) => void;
   touch: () => void;
 }
@@ -47,12 +49,12 @@ export const useActing = create<ActingState>()((set, get) => ({
   touchedAt: 0,
   lockedBy: null,
 
-  async unlock(code) {
+  async unlock(code, userId) {
     const { token, me } = useSession.getState();
     if (!token || !me) throw new Error("the pad account is not signed in");
     const verified = await request<ShortCodeVerified>("/short-code/verify", {
       method: "POST",
-      body: { code, branch_id: me.user.branch_id },
+      body: { code, user_id: userId, branch_id: me.user.branch_id },
       token,
       idempotencyKey: uuid(),
     });
@@ -98,6 +100,26 @@ export function lockDue(state: Pick<ActingState, "user" | "expiresAt" | "touched
   if (state.expiresAt !== null && now >= state.expiresAt) return "expired";
   if (now - state.touchedAt >= IDLE_LOCK_MS) return "idle";
   return null;
+}
+
+/** The 423 of a locked short code (ADR 0035: the person picked on the lock screen has their own lock). */
+export const SHORT_CODE_LOCKED_KEY = "identity.short_code.locked";
+
+/** The seconds a 423 identity.short_code.locked says the lock still runs, or null for any other failure. */
+export function lockedSecondsOf(error: unknown): number | null {
+  if (!(error instanceof ApiError) || error.status !== 423 || error.key !== SHORT_CODE_LOCKED_KEY) return null;
+  const seconds = error.body.retry_after_seconds;
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+}
+
+/** The device-clock instant a lock ends: `seconds` as the API gave them at `readAt` (device clock); 0 when not locked. */
+export function lockEndsAt(seconds: number, readAt: number): number {
+  return seconds > 0 ? readAt + seconds * 1000 : 0;
+}
+
+/** Whole minutes left of a lock that ends at `endsAt`, rounded up (10 s left is "1 minute"); 0 once it has run out. */
+export function lockMinutesLeft(endsAt: number, now: number): number {
+  return endsAt > now ? Math.ceil((endsAt - now) / 60_000) : 0;
 }
 
 /** The headers of a pad call: the acting session when a waiter has the pad (the client adds the device, lib/device.ts). */

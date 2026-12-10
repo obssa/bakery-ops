@@ -1347,6 +1347,44 @@ The setup guide's pictures, committed:
 
 Claim restated at `e940d05`; the tag stays on `2f6bbd9`.
 
+A branch always keeps an active admin (found while writing the admin's guide):
+
+- **`PATCH /users/{id}`** refuses an admin taking away their own admin role or switching off their own account (409
+  `identity.user.self_lockout`; another admin may do it), and refuses demoting or switching off the branch's last active admin, whoever
+  asks, a manager given `people.manage` as an override included (409 `identity.user.last_admin`). Admins who are switched off, and those
+  of other branches, do not count. The check runs inside the audited write with the branch's admins locked, so two admins demoting each
+  other at once cannot both pass. The person drawer already disabled these controls on one's own row and shows the API's message for
+  the rest; the API now holds the rule.
+- **Switching a person off or giving them a new password ends their sessions:** their bearer tokens are deleted, so a tablet signed in
+  as them gets a 401 and goes back to the sign-in page (before, a switched-off person's tablet stayed signed in and every call was
+  refused with a 403, and an old password's sessions went on). Someone changing their own password keeps the session they changed it in.
+- Messages in English and Amharic; three feature tests in `UsersEndpointsTest`.
+- The `@live` admin smoke narrows the catalog to its own run with the search box before looking up a row: the live catalog holds
+  thousands of items left by earlier runs, and the unfiltered lookups timed out. The setup screens spec, which gives the shared waiter a
+  new password through the person drawer, now drops the sessions the test run keeps for them (in the worker and in the run's token
+  file), since that password ends them.
+
+Claim restated at `d9453fd`; the tag stays on `2f6bbd9`.
+
+A wrong pad code locks only that waiter (Ramin, 2026-12-10: "the lock is per waiter and not every waiter; a manager clears the tablet
+lock; manager closes shifts too"), ADR 0035:
+
+- **The pad asks who you are, then your code.** `POST /short-code/verify` with `user_id` counts a wrong code against that person only
+  (`short_code_attempts`, `pin_locked_until`); the tablet's own count is neither checked nor raised, so after five wrong codes that waiter
+  waits 15 minutes while the others keep unlocking the same pad. A code sent without a name (an older client) still locks the tablet.
+- **`GET /short-code/people`** lists the branch's people holding a code, by name, each with the seconds their lock still runs; the names
+  step shows a lock on a locked person's button.
+- **A manager clears a lock:** `POST /short-code/clear-lock` with `{ user_id?, pin }` and an Idempotency-Key. The PIN must hold the new
+  `pad.clear_lock` (manager and admin, granted by a migration since a deploy runs no seeder), checked with `Access::verifyPinFor`, which
+  locks the prompt after wrong PINs as for voids and refunds. It lifts the person's lock and this tablet's own, in one audit row that
+  names the pad account as actor and the manager as acting user. The lock screen shows how many minutes are left and "A manager can clear
+  it". Pest in `PadLockClearTest`; the `@live` pad flow locks one waiter, unlocks the pad as another person, refuses a waiter's PIN and
+  clears the lock with the manager's.
+- **Managers close shifts:** already so (they count at every station through `stations.all`, and `CloseShiftTest` covers a manager
+  closing any station's shift); the action's description now says so instead of naming `shifts.manage`, which is the admin's.
+
+Claim restated at `586c928`; the tag stays on `2f6bbd9`.
+
 ## What stays open after the claim
 
 - [ ] Ramin: the open questions marked as his call (Q1 code-only sign-in, Q2 a refunds list, Q3 the branch name and switcher, Q4 that the

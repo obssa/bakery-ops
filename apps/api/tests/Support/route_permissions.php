@@ -50,6 +50,10 @@ return [
     'PUT /api/v1/brand/demo-login' => ['permission' => 'branding.manage', 'roles' => ['admin'], 'module' => 'identity'],
     // live updates (step 1.2, ADR 0009): every active user may ask; the channel rules decide which channel (403 otherwise)
     'POST /api/v1/broadcasting/auth' => ['permission' => 'identity.authenticated', 'roles' => $all, 'module' => 'identity'],
+    // the pad's lock screen (ADR 0035): any signed-in pad account lists the names and asks for a clear; the clear itself needs the PIN of
+    // someone holding pad.clear_lock (an empty body is 422 for every role, never 403)
+    'GET /api/v1/short-code/people' => ['permission' => 'identity.authenticated', 'roles' => $all, 'module' => 'identity'],
+    'POST /api/v1/short-code/clear-lock' => ['permission' => 'identity.authenticated', 'roles' => $all, 'module' => 'identity'],
 
     // Catalog (step 0.5): every role reads the catalog, only admin edits items, recipes and prices (section 7 matrix)
     'GET /api/v1/units' => ['permission' => 'catalog.view', 'roles' => $all, 'module' => 'catalog'],

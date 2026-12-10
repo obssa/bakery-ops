@@ -36,6 +36,10 @@ Route::prefix('api/v1')->middleware('api')->group(function (): void {
         // transport once one is configured; Broadcasting\ChannelRules decides the channel. It writes nothing, so it
         // carries no idempotency (tests/Support/read_like_writes.php).
         Route::post('/broadcasting/auth', BroadcastingAuthController::class)->middleware('can:identity.authenticated')->name('identity.broadcasting.auth');
+        // the pad's lock screen (ADR 0035), station routes: the names to pick from, and a manager's PIN lifting a waiter's lock. Any
+        // signed-in pad account may ask; for the clear, the PIN must hold pad.clear_lock (checked by Access::verifyPinFor in the controller).
+        Route::get('/short-code/people', [ShortCodeController::class, 'people'])->middleware(['device', 'can:identity.authenticated'])->name('identity.short-code.people');
+        Route::post('/short-code/clear-lock', [ShortCodeController::class, 'clearLock'])->middleware(['device', 'can:identity.authenticated', 'idempotency'])->name('identity.short-code.clear-lock');
 
         Route::middleware('permission:people.manage')->group(function (): void {
             Route::get('/users', [UsersController::class, 'index'])->name('identity.users.index');

@@ -18,6 +18,8 @@ return [
     ],
     'user' => [
         'inactive' => 'ይህ መለያ ተዘግቷል፤ አስተዳዳሪውን ይጠይቁ።',
+        'self_lockout' => 'የራስዎን የአስተዳዳሪ ሚና ማንሳት ወይም የራስዎን መለያ መዝጋት አይችሉም። ሌላ አስተዳዳሪ ሊያደርገው ይችላል።',
+        'last_admin' => 'ይህ የቅርንጫፉ የመጨረሻው ንቁ አስተዳዳሪ ነው። መጀመሪያ ሌላ አስተዳዳሪ ያክሉ ወይም ያብሩ።',
     ],
     'device' => [
         'required' => 'ይህ መሣሪያ የ X-Device-Id ራስጌውን መላክ አለበት።',
@@ -46,5 +48,9 @@ return [
     ],
     'pin' => [
         'rejected' => 'ያ ፒን ይህን ለማጽደቅ የተፈቀደለት ሰው አይደለም።',
+    ],
+    // the pad's lock screen (ADR 0035): a manager's or the admin's PIN lifts a waiter's lock
+    'clear_lock' => [
+        'pin_required' => 'መቆለፊያውን ለማንሳት ሥራ አስኪያጁ ወይም አስተዳዳሪው ፒን ቁጥራቸውን (ከ4 እስከ 6 አሃዝ) ማስገባት አለባቸው።',
     ],
 ];

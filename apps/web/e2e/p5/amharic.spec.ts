@@ -6,7 +6,7 @@ import { settle, sweep, typedNames, type LatinGap } from "../support/amharic";
 import { freshDevice } from "../support/devices";
 import { live } from "../support/env";
 import { loginOnce } from "../support/fixture";
-import { openAs, typeCode } from "../support/pad";
+import { keypadHeading, lockHeading, openAs, personButton, typeCode } from "../support/pad";
 
 // Phase 5 gate project p5-amharic (docs/phases/phase-5-plan.md, step 5.4a and section 7): signed in as each role, every screen of that
 // role under /app/am/ shows no Latin letter outside the allowlist of plan 10.2 D19 (support/amharic.ts). It runs in the seeded demo
@@ -81,7 +81,7 @@ interface DemoBranch {
   admin: Api;
   device: string;
   names: string[];
-  users: { id: number; phone: string; roles: string[] }[];
+  users: { id: number; phone: string; name: string; roles: string[] }[];
 }
 
 const demoPhone = process.env.DEMO_ADMIN_PHONE ?? "";
@@ -95,7 +95,7 @@ function demoBranch(): Promise<DemoBranch> {
     if (!demoPhone || !demoPassword) throw new Error("DEMO_ADMIN_PHONE and DEMO_ADMIN_PASSWORD must be set (e2e.yml): the e2e job seeds the demo bakery.");
     const { api: admin } = await loginOnce(demoPhone, demoPassword);
     const device = await freshDevice(admin, "amharic");
-    const users = (await admin.get<{ data: { id: number; phone: string; roles: string[] }[] }>("/users")).data;
+    const users = (await admin.get<{ data: { id: number; phone: string; name: string; roles: string[] }[] }>("/users")).data;
     // A device is shown by its short id (the last eight characters of its fingerprint, which hold letters): data, like a typed code.
     const devices = (await admin.get<{ data: { fingerprint: string }[] }>("/devices")).data;
     const ids = [device, ...devices.map((d) => d.fingerprint)].map(shortDeviceId);
@@ -169,14 +169,20 @@ test.describe("amharic", () => {
       let unlockPad: ((path: string) => Promise<LatinGap[]>) | undefined;
       if (role === "waiter") {
         const { short_code: code } = await demo.admin.post<{ short_code: string }>(`/users/${account.id}/short-code/reset`);
+        const name = demo.users.find((u) => u.id === account.id)?.name ?? "";
         unlockPad = async (path) => {
           if (path !== "am/pad/") return [];
-          const lock = page.getByRole("heading", { name: am.pad.enter_code });
-          await expect(lock).toBeVisible({ timeout: 30_000 });
-          await typeCode(page, code, am.pad.unlock);
-          await expect(lock).toBeHidden({ timeout: 30_000 });
+          await expect(lockHeading(page, { who: am.pad.who_title })).toBeVisible({ timeout: 30_000 });
+          // the keypad step, headed with the waiter's name (ADR 0035), is swept too
+          await personButton(page, name).click();
+          const keypad = keypadHeading(page, name);
+          await expect(keypad).toBeVisible({ timeout: 30_000 });
           await settle(page);
-          return sweep(page, demo.names);
+          const onKeypad = await sweep(page, demo.names);
+          await typeCode(page, name, code, { unlock: am.pad.unlock, back: am.pad.back_to_names });
+          await expect(keypad).toBeHidden({ timeout: 30_000 });
+          await settle(page);
+          return [...onKeypad, ...(await sweep(page, demo.names))];
         };
       }
 
