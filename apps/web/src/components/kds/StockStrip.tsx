@@ -76,7 +76,8 @@ export function StockStrip({ stationId }: { stationId: number }) {
             ) : rows.length === 0 ? (
               <p className="text-[15px] text-night-text-muted">{t("strip_empty")}</p>
             ) : (
-              <ul className="flex max-h-[7.5rem] flex-wrap gap-2 overflow-y-auto">
+              // three whole rows of 44 px chips (the 8 a strip holds fit in three on a tablet), never a row cut in half; more scroll
+              <ul className="flex max-h-[9.25rem] flex-wrap gap-2 overflow-y-auto">
                 {rows.map((row) => {
                   const name = locale === "am" ? row.item.name_am : row.item.name_en;
                   return (
