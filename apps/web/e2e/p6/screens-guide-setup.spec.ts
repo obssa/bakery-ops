@@ -171,6 +171,8 @@ test.describe("guide pictures: the first-time setup", () => {
     // --- the bakery's name and clock -----------------------------------------------------------------------------------------------
     for (const locale of GUIDE_LOCALES) {
       await open(locale, "/admin/system/");
+      // the setup checklist loads on its own above the brand and pushes it down: framed once it is there
+      await expect(page.getByRole("heading", { name: msg(locale, "setup.title"), exact: true })).toBeVisible({ timeout: 30_000 });
       const brand = page.getByTestId("system-brand");
       const nameEn = brand.getByLabel(msg(locale, "system.brand.name_en"));
       const nameAm = brand.getByLabel(msg(locale, "system.brand.name_am"));

@@ -712,7 +712,14 @@ export async function mark(page: Page, targets: Locator[], options: ShotOptions 
     await draw(page, targets, drawn, scene.top);
     const now = await survey(page, all);
     const left = trouble(now, markers);
-    if (left.length > 0) throw new Error(`${label}: ${left.join("; ")} (once the markers were drawn)`);
+    if (left.length > 0) {
+      // something above the controls loaded meanwhile and pushed them away: framed again, and refused only when that keeps happening
+      if (attempt === 2) throw new Error(`${label}: ${left.join("; ")} (once the markers were drawn)`);
+      await unmark(page);
+      await steady(page, all, markers);
+      scene = await fit(page, all, markers, label);
+      continue;
+    }
     if (!now.seen.slice(0, markers).some(({ box }, i) => moved(box, drawn[i]))) return;
     scene = now;
     await unmark(page);
