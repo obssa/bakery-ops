@@ -47,14 +47,14 @@ final class ShortfallReport
             $product = $items->get($line->item_id);
             $ingredient = $items->get($shortage->itemId);
             $station = $shortage->stationId === null ? null : $stations->get($shortage->stationId);
-            $short = self::plain($shortage->qtyShort).' '.$shortage->unit;
-            $sentence = function (string $locale) use ($product, $ingredient, $station, $line, $short): string {
+            $missing = self::plain($shortage->qtyShort);
+            $sentence = function (string $locale) use ($product, $ingredient, $station, $line, $shortage, $missing): string {
                 $key = $station instanceof Station ? 'orders.send.shortfall_line' : 'orders.send.shortfall_line_no_station';
                 $text = trans($key, [
                     'item' => (string) $product?->getAttribute('name_'.$locale),
                     'qty' => self::plain($line->qty),
                     'ingredient' => (string) $ingredient?->getAttribute('name_'.$locale),
-                    'short' => $short,
+                    'short' => $missing.' '.UnitText::of($shortage->unit, $locale),
                     'station' => (string) $station?->getAttribute('name_'.$locale),
                 ], $locale);
 
@@ -75,7 +75,7 @@ final class ShortfallReport
                 'available' => $shortage->available->toString(),
                 'qty_short' => $shortage->qtyShort->toString(),
                 'unit' => $shortage->unit,
-                'qty_short_display' => $short,
+                'qty_short_display' => $missing.' '.$shortage->unit,
                 'location_id' => $shortage->locationId,
                 'station_id' => $shortage->stationId,
                 'station_name_en' => $station?->name_en,

@@ -500,6 +500,7 @@ async function draw(page: Page, targets: Locator[], boxes: Box[], barFoot: numbe
           Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
         const away = (x: number, y: number, r: Rect) => Math.hypot(Math.max(0, r.left - x, x - r.right), Math.max(0, r.top - y, y - r.bottom));
         const grow = (r: Rect, by: number): Rect => ({ left: r.left - by, top: r.top - by, right: r.right + by, bottom: r.bottom + by });
+        const boxRect = (b: { x: number; y: number; width: number; height: number }): Rect => ({ left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height });
         const showing = (r: Rect) => r.right > 0 && r.bottom > 0 && r.left < width && r.top < height;
         // painted at that point (not under a dialog's backdrop, a bar or a drawer)
         const onTop = (element: Element, r: Rect) => {
@@ -535,7 +536,12 @@ async function draw(page: Page, targets: Locator[], boxes: Box[], barFoot: numbe
           const tag = element.tagName.toLowerCase();
           const typed = tag === "input" ? ((element as HTMLInputElement).type ?? "text") : "";
           const field = tag === "select" || tag === "textarea" || element.getAttribute("role") === "textbox" || (tag === "input" && !["checkbox", "radio", "button", "submit", "reset", "range"].includes(typed));
-          things.push({ rect, element, kind: field ? "field" : "control" });
+          // a field drawn inside a frame of its own (the search box with its icon) is as large as the frame
+          const frame = element.parentElement;
+          const held = frame?.getBoundingClientRect();
+          const framed =
+            field && frame && held && getComputedStyle(frame).borderTopWidth !== "0px" && held.height <= rect.height + 16 && frame.querySelectorAll("input, select, textarea, button").length === 1;
+          things.push({ rect: framed ? held : rect, element, kind: field ? "field" : "control" });
         }
 
         const rings: Rect[] = boxes.map((box) => ({
@@ -568,6 +574,8 @@ async function draw(page: Page, targets: Locator[], boxes: Box[], barFoot: numbe
           const near = rings.filter(
             (other, j) => j !== i && !(other.left <= ring.left && other.top <= ring.top && other.right >= ring.right && other.bottom >= ring.bottom),
           );
+          // and the ones around it: the number may sit inside such a ring or outside it, but on its line it would read as that ring's own
+          const around = rings.filter((other, j) => j !== i && !near.includes(other));
           const neighbours = things.filter((thing) => !mine(thing.element)).map((thing) => thing.rect).concat(near);
           const floor = boxes[i].y >= barFoot ? barFoot + 2 : 2;
           const middle = (ring.top + ring.bottom) / 2 - badge / 2;
@@ -597,11 +605,16 @@ async function draw(page: Page, targets: Locator[], boxes: Box[], barFoot: numbe
               const covered = overlap(spot, grow(thing.rect, 1));
               if (covered <= 0) continue;
               if (thing.kind === "control" && mine(thing.element)) continue;
+              // on its own field's edge a number hides nothing: only the value inside counts
+              if (thing.element === own && overlap(spot, grow(boxRect(boxes[i]), -8)) <= 0) continue;
               score += thing.kind === "control" ? 150 + 2 * covered : 200 + 3 * covered;
             }
             for (const other of near) {
               const covered = overlap(spot, other);
               if (covered > 0) score += 300 + 4 * covered;
+            }
+            for (const other of around) {
+              if (overlap(spot, other) > 0 && overlap(spot, grow(other, -3)) < badge * badge) score += 1_500;
             }
             for (const number of placed) if (overlap(grow(spot, 6), number) > 0) score += 100_000;
             // the nearest thing to the badge's centre must be its own control: otherwise which control it numbers is a guess
